@@ -164,10 +164,15 @@ export function pastCardFor(
     ...(listsChange(changes, PAST_CARD_FILES) ? [] : ["files"]),
   ];
   const asSent = value as Record<string, unknown>;
-  const record =
+  const planned =
     typeof asSent.body === "string" && !listsChange(changes, PLAN_STEPS_IN_BODY)
       ? { ...asSent, body: withoutPlanStepsPanel(asSent.body) }
       : asSent;
+  // A past card's actions lost their effects but kept the menu marker, which an older view cannot read.
+  const record =
+    "ending" in planned && !listsChange(changes, REQUEST_REVIEW_MENU)
+      ? { ...planned, actions: withoutReviewMenu(planned.actions) }
+      : planned;
   const carried =
     readsCarried && record.carried && typeof record.carried === "object"
       ? (record.carried as Record<string, unknown>)
@@ -371,7 +376,16 @@ export const REQUEST_REVIEW_MENU = contractChange("request-review-menu");
 
 function withoutFseventsdAction<T>(actions: T, ops: readonly string[]): T {
   if (!Array.isArray(actions)) return actions;
-  return actions.filter((action) => !ops.includes(action?.effect?.op)) as T;
+  return actions.filter(
+    (action) =>
+      !ops.includes(action?.effect?.op) &&
+      !(ops.includes(REQUEST_REVIEW_OP) && action?.menu === "review"),
+  ) as T;
+}
+
+/** A card's actions without the Request review menu, whether or not an effect still stands on it. */
+function withoutReviewMenu(actions: unknown): unknown {
+  return withoutFseventsdAction(actions, [REQUEST_REVIEW_OP]);
 }
 
 function unreadFseventsdOps(reads: CardReads): string[] {

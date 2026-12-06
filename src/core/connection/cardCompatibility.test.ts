@@ -805,4 +805,45 @@ describe("request review menu compatibility", () => {
     expect(actions(true)).toEqual(["request-review", "merge"]);
     expect(actions(false)).toEqual(["merge"]);
   });
+
+  // The past card's actions lost their effects but kept the marker: an older strict reader must not see it either.
+  it("takes the menu's marker out of a past card for a view that does not list the change", () => {
+    const past = pastCardSchema.parse({
+      id: "merge-change-42",
+      author: "crewmate",
+      title: "fix(login): keep the session",
+      meta: "INA-1",
+      body: "<p>Ready to merge.</p>",
+      actions: [
+        { id: "request-review", label: "Request review", menu: "review" },
+        { id: "merge", label: "Merge" },
+      ],
+      ending: { how: "chose", at: 2, actionId: "merge" },
+      answers: [],
+      messages: [],
+    });
+    const ids = (changes: string[]) =>
+      (pastCardFor("inf:cards:show", past, changes) as { actions: { id: string }[] }).actions.map(
+        (action) => action.id,
+      );
+    for (const channel of ["inf:cards:show", "inf:cards:past", "inf:cards:show-past"])
+      expect(
+        (pastCardFor(channel, past, []) as { actions: { id: string }[] }).actions.map((a) => a.id),
+      ).toEqual(["merge"]);
+    expect(ids(["request-review-menu"])).toEqual(["request-review", "merge"]);
+  });
+
+  it("sends a pushed card's menu only to a view that lists the change", () => {
+    const entry = {
+      seq: 1,
+      channel: "inf:cards",
+      frame: JSON.stringify({ t: "push", seq: 1, channel: "inf:cards", payload: [card] }),
+    };
+    const sent = (requestReview: boolean) =>
+      JSON.parse(
+        cardPushFor(entry, OWN_SPELLING, { ...reads, requestReview }),
+      ).payload[0].actions.map((action: { id: string }) => action.id);
+    expect(sent(false)).toEqual(["merge"]);
+    expect(sent(true)).toEqual(["request-review", "merge"]);
+  });
 });

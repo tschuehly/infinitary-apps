@@ -6,6 +6,8 @@ import { Button } from "../design";
 import { Input } from "../design/core/Input";
 import { RowMenu, type RowMenuItem } from "../design/core/RowMenu";
 
+const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
 /** A handle as GitHub spells one: letters, digits and single hyphens. */
 const HANDLE = /^@?[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 
@@ -45,6 +47,8 @@ export function ReviewMenuButton({
   const [notice, setNotice] = useState<string>();
   const [sending, setSending] = useState(false);
   const field = useRef<HTMLInputElement>(null);
+  const typedNow = useRef<string[]>([]);
+  typedNow.current = typed;
 
   // Each read belongs to the offer it was made for; a slower, older answer never replaces a newer one.
   const latest = useRef(0);
@@ -52,25 +56,35 @@ export function ReviewMenuButton({
     const mine = ++latest.current;
     try {
       const next = await window.infinitary.cards.reviewMenu(cardId);
-      if (mine === latest.current) setView(next);
+      if (mine === latest.current) {
+        setView(next);
+        // Picks follow the refreshed rows: someone no longer listed, or already asked, drops out.
+        const open = [
+          ...next.items.filter((item) => !item.asked).map((item) => item.login),
+          ...typedNow.current,
+        ];
+        setTicked((now) => now.filter((login) => open.some((entry) => same(entry, login))));
+      }
     } catch (caught) {
       if (mine === latest.current)
         setNotice(caught instanceof Error ? caught.message : String(caught));
     }
   }, [cardId]);
+  // One selection session per unchanged offer: its ticks and typed handles survive closing the menu
+  // (Someone else closes it to show the field). A result belongs to the session that sent it.
+  const session = useRef(0);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new offer of the card starts the menu over
   useEffect(() => {
+    session.current += 1;
+    setSending(false);
     setView(undefined);
     setTicked([]);
     setTyped([]);
     setNotice(undefined);
     void read();
   }, [read, offerId]);
-  // Opening reads who can be asked now, and starts the picks over with what is shown.
+  // Opening reads who can be asked now; the picks stay, and show only where the new rows still allow them.
   const opened = () => {
-    setView(undefined);
-    setTicked([]);
-    setTyped([]);
     setNotice(undefined);
     void read();
   };
@@ -78,7 +92,6 @@ export function ReviewMenuButton({
     if (typing) field.current?.focus();
   }, [typing]);
 
-  const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
   const toggle = (login: string) =>
     setTicked((now) =>
       now.some((entry) => same(entry, login))
@@ -137,6 +150,8 @@ export function ReviewMenuButton({
   const items = buildItems();
 
   async function send() {
+    const mine = session.current;
+    if (!view?.head) return;
     setSending(true);
     setNotice(undefined);
     try {
@@ -145,14 +160,25 @@ export function ReviewMenuButton({
         ...typed,
       ];
       const logins = ticked.filter((login) => shown.some((entry) => same(entry, login)));
-      const result = await window.infinitary.cards.requestReview({ cardId, logins });
+      const result = await window.infinitary.cards.requestReview({
+        cardId,
+        logins,
+        head: view.head,
+        offerId: view.offerId,
+      });
+      if (mine !== session.current) return;
       setNotice(result.refusal);
-      if (result.requested.length) setTicked([]);
+      // People the host now lists as asked leave the picks; the rest stay for another try.
+      if (result.requested.length)
+        setTicked((now) =>
+          now.filter((login) => !result.requested.some((who) => same(who, login))),
+        );
       await read();
     } catch (caught) {
-      setNotice(caught instanceof Error ? caught.message : String(caught));
+      if (mine === session.current)
+        setNotice(caught instanceof Error ? caught.message : String(caught));
     } finally {
-      setSending(false);
+      if (mine === session.current) setSending(false);
     }
   }
 

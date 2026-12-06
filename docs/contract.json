@@ -28367,6 +28367,12 @@
               ]
             }
           },
+          "head": {
+            "type": "string"
+          },
+          "offerId": {
+            "type": "string"
+          },
           "refusal": {
             "type": "string"
           }
@@ -28400,11 +28406,19 @@
                   "minLength": 1,
                   "maxLength": 100
                 }
+              },
+              "head": {
+                "type": "string",
+                "minLength": 1
+              },
+              "offerId": {
+                "type": "string"
               }
             },
             "required": [
               "cardId",
-              "logins"
+              "logins",
+              "head"
             ],
             "additionalProperties": false
           }
@@ -28421,6 +28435,12 @@
             "items": {
               "type": "string"
             }
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "uncertain": {
+            "type": "boolean"
           },
           "refusal": {
             "type": "string"

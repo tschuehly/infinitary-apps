@@ -25,7 +25,7 @@ source:
   "#links-in-a-card":
     "258c94a7e72b5fe8"
   "#merge-cards":
-    "ebd5e8839f8bd675"
+    "2dcc034bdd0e7220"
   "#things-only-you-can-do":
     "57e2669030332ef6"
   "#past-cards":
@@ -230,7 +230,7 @@ Un archivo del cambio sale de la versión que se ofrece, y la fila indica cuánd
 **Fusionar la solicitud de incorporación de cambios** la fusiona, **Revisar con cuidado** pide primero una revisión independiente, y **Descartar** abandona el trabajo.
 Cuando el servidor del proyecto todavía necesita la revisión de una persona, el botón dice **Fusionar cuando se apruebe**: tu clic se guarda, la tarea espera a los revisores que nombra, y el cambio se fusiona en cuanto lo aprueban. Si GitHub permite a tu sesión fusionar sin la revisión, el botón sigue diciendo **Fusionar la solicitud de incorporación de cambios**, la línea **Aprobación** dice que tu sesión puede fusionar sin ella, y tu clic fusiona en el acto.
 Cuando las fusiones de un proyecto necesitan revisión, su solicitud de incorporación de cambios se abre como un borrador, y el botón dice **Enviar a revisión**: tu clic la marca como lista para las personas que nombra la tarjeta, o la tarjeta dice quién puede aprobarla cuando el servicio no pide revisión a nadie, y el cambio se fusiona cuando se aprueba.
-**Solicitar revisión** aparece junto al botón de fusionar en una solicitud de cambios que aún no está aprobada. Su lista ofrece hasta cinco personas que el tripulante considera adecuadas para el cambio, cada una con una línea sobre el motivo, y solo personas que el host indica que pueden aprobar. **Otra persona** acepta un identificador que escribas. El último elemento marca un borrador como listo y pide revisión a las personas marcadas, y la tarjeta sigue abierta.
+**Solicitar revisión** aparece junto al botón de fusionar en una solicitud de cambios de GitHub que aún no está aprobada; los proyectos de GitLab y Bitbucket la reciben cuando su host también pueda aceptar la petición. Su lista ofrece hasta cinco personas que el tripulante considera adecuadas para el cambio, cada una con una línea sobre el motivo, y solo personas que el host indica que pueden aprobar. **Otra persona** acepta un identificador que escribas. El último elemento pide revisión a las personas marcadas y, si es un borrador, lo marca antes como listo. Una solicitud que ya está lista solo recibe la petición. La tarjeta sigue abierta.
 Consulta [Tu primera tarea](/es/your-first-task/) para saber qué hace cada botón mientras las comprobaciones están en curso o después de que fallan.
 
 ## Cosas que solo tú puedes hacer {#things-only-you-can-do}

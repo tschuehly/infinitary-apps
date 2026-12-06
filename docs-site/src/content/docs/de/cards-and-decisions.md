@@ -25,7 +25,7 @@ source:
   "#links-in-a-card":
     "258c94a7e72b5fe8"
   "#merge-cards":
-    "ebd5e8839f8bd675"
+    "2dcc034bdd0e7220"
   "#things-only-you-can-do":
     "57e2669030332ef6"
   "#past-cards":
@@ -230,7 +230,7 @@ Eine Datei in der Änderung stammt aus der angebotenen Version, und die Zeile sa
 **Pull Request zusammenführen** führt ihn zusammen, **Sorgfältig prüfen** bittet zuerst um ein unabhängiges Review, und **Verwerfen** gibt die Arbeit auf.
 Wenn der Host des Projekts noch das Review einer Person braucht, heißt die Schaltfläche **Zusammenführen, sobald genehmigt**: Dein Klick bleibt bestehen, die Aufgabe wartet auf die genannten Reviewer, und die Änderung wird zusammengeführt, sobald sie zustimmen. Wenn GitHub deiner Anmeldung erlaubt, ohne das Review zusammenzuführen, bleibt die Schaltfläche **Pull Request zusammenführen**, die Zeile **Genehmigung** sagt, dass deine Anmeldung ohne sie zusammenführen darf, und dein Klick führt sofort zusammen.
 Wenn das Zusammenführen in einem Projekt ein Review braucht, öffnet sich sein Pull Request als Entwurf, und die Schaltfläche lautet **Zum Review senden**: Dein Klick markiert ihn als bereit für die Reviewer, die die Karte nennt, oder die Karte sagt, wer zustimmen darf, wenn der Host niemanden fragt, und die Änderung wird zusammengeführt, sobald sie genehmigt ist.
-**Review anfordern** steht neben dem Merge-Button bei einem Pull Request, der noch nicht freigegeben ist. Das Menü bietet bis zu fünf Personen an, die das Crewmitglied für die Änderung passend hält, jeweils mit einer Zeile zum Grund, und nur Personen, die laut Host freigeben dürfen. **Jemand anderes** nimmt einen Handle an, den du tippst. Der letzte Eintrag markiert einen Entwurf als bereit und fragt die angehakten Personen an; die Karte bleibt offen.
+**Review anfordern** steht neben dem Merge-Button bei einem GitHub-Pull-Request, der noch nicht freigegeben ist; GitLab- und Bitbucket-Projekte bekommen es, sobald ihr Host die Anfrage ebenfalls annehmen kann. Das Menü bietet bis zu fünf Personen an, die das Crewmitglied für die Änderung passend hält, jeweils mit einer Zeile zum Grund, und nur Personen, die laut Host freigeben dürfen. **Jemand anderes** nimmt einen Handle an, den du tippst. Der letzte Eintrag fragt die angehakten Personen an und markiert bei einem Entwurf den Pull Request vorher als bereit. Ein bereits bereiter Pull Request bekommt nur die Anfrage. Die Karte bleibt offen.
 Unter [Deine erste Aufgabe](/de/your-first-task/) steht, was jede Schaltfläche tut, während die Überprüfungen laufen oder nachdem sie fehlgeschlagen sind.
 
 ## Dinge, die nur du tun kannst {#things-only-you-can-do}

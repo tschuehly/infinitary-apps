@@ -25,7 +25,7 @@ source:
   "#links-in-a-card":
     "258c94a7e72b5fe8"
   "#merge-cards":
-    "ebd5e8839f8bd675"
+    "2dcc034bdd0e7220"
   "#things-only-you-can-do":
     "57e2669030332ef6"
   "#past-cards":
@@ -230,7 +230,7 @@ Um arquivo da mudança vem da versão oferecida, e a linha diz quando um arquivo
 **Mesclar a solicitação de pull** mescla a mudança, **Revisar com cuidado** pede antes uma revisão independente, e **Descartar** abandona o trabalho.
 Quando o servidor do projeto ainda precisa da revisão de uma pessoa, o botão diz **Mesclar quando for aprovada**: seu clique fica guardado, a tarefa espera pelos revisores indicados, e a mudança é mesclada assim que eles aprovam. Se o GitHub deixa sua conta conectada mesclar sem a revisão, o botão continua **Mesclar a solicitação de pull**, a linha **Aprovação** diz que sua conta pode mesclar sem ela, e seu clique mescla na hora.
 Quando as mesclagens de um projeto precisam de revisão, a solicitação de pull abre como um rascunho, e o botão diz **Enviar para revisão**: seu clique a marca como pronta para quem o cartão nomeia, ou o cartão diz quem pode aprovar quando o serviço não chama ninguém, e a mudança é mesclada quando aprovada.
-**Solicitar revisão** fica ao lado do botão de mesclar em um pull request que ainda não foi aprovado. A lista oferece até cinco pessoas que o tripulante considera adequadas para a mudança, cada uma com uma linha sobre o motivo, e só pessoas que o host indica que podem aprovar. **Outra pessoa** aceita um identificador que você digitar. O último item marca um rascunho como pronto e pede a revisão das pessoas marcadas, e o cartão continua aberto.
+**Solicitar revisão** fica ao lado do botão de mesclar em um pull request do GitHub que ainda não foi aprovado; os projetos do GitLab e do Bitbucket a recebem quando o host deles também puder aceitar o pedido. A lista oferece até cinco pessoas que o tripulante considera adequadas para a mudança, cada uma com uma linha sobre o motivo, e só pessoas que o host indica que podem aprovar. **Outra pessoa** aceita um identificador que você digitar. O último item pede a revisão das pessoas marcadas e, num rascunho, marca antes o pull request como pronto. Um pull request que já está pronto só recebe o pedido. O cartão continua aberto.
 Veja [Sua primeira tarefa](/pt-br/your-first-task/) para saber o que cada botão faz enquanto as verificações rodam ou depois que elas falham.
 
 ## Coisas que só você pode fazer {#things-only-you-can-do}

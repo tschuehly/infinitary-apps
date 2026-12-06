@@ -38,6 +38,7 @@ import { isTurnReferencedFile, type TurnFile } from "@shared/pictureSets";
 import { unknownOpenCardRefusal } from "@shared/refusalList";
 import {
   REQUEST_REVIEW_OP,
+  type RequestReviewInput,
   type RequestReviewResult,
   type ReviewMenuView,
 } from "@shared/reviewMenu";
@@ -1265,8 +1266,8 @@ export class CardActions {
   }
 
   /** The captain's press on the menu's last item (docs/forge.md, "Asking for a review from the merge card"). */
-  requestReview(cardId: string, logins: readonly string[]): Promise<RequestReviewResult> {
-    return this.reviewMenus.request(cardId, logins);
+  requestReview(input: RequestReviewInput): Promise<RequestReviewResult> {
+    return this.reviewMenus.request(input);
   }
 
   /**

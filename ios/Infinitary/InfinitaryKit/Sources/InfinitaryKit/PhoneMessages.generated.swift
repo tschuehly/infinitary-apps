@@ -2222,18 +2222,23 @@ public enum PhoneMessages {
     public static func `mergeReviewHandle`() -> String { PhoneWords.format("mergeReviewHandle", []) }
     public static func `mergeReviewHostCannot`(`place`: String) -> String { PhoneWords.format("mergeReviewHostCannot", [`place`]) }
     public static func `mergeReviewIsAuthor`(`who`: String) -> String { PhoneWords.format("mergeReviewIsAuthor", [`who`]) }
+    public static func `mergeReviewMarkedReady`(`change`: String, `place`: String) -> String { PhoneWords.format("mergeReviewMarkedReady", [`change`, `place`]) }
     public static func `mergeReviewMenu`() -> String { PhoneWords.format("mergeReviewMenu", []) }
     public static func `mergeReviewNoOne`() -> String { PhoneWords.format("mergeReviewNoOne", []) }
     public static func `mergeReviewNotListed`(`place`: String) -> String { PhoneWords.format("mergeReviewNotListed", [`place`]) }
+    public static func `mergeReviewNotReady`(`place`: String) -> String { PhoneWords.format("mergeReviewNotReady", [`place`]) }
     public static func `mergeReviewNothingNew`() -> String { PhoneWords.format("mergeReviewNothingNew", []) }
     public static func `mergeReviewPickFirst`() -> String { PhoneWords.format("mergeReviewPickFirst", []) }
     public static func `mergeReviewReading`() -> String { PhoneWords.format("mergeReviewReading", []) }
+    public static func `mergeReviewReadyNotAsked`(`message`: String) -> String { PhoneWords.format("mergeReviewReadyNotAsked", [`message`]) }
     public static func `mergeReviewRequested`(`change`: String, `place`: String, `who`: String) -> String { PhoneWords.format("mergeReviewRequested", [`change`, `place`, `who`]) }
     public static func `mergeReviewSendDraft`() -> String { PhoneWords.format("mergeReviewSendDraft", []) }
     public static func `mergeReviewSendReady`() -> String { PhoneWords.format("mergeReviewSendReady", []) }
+    public static func `mergeReviewSomeNotListed`(`place`: String, `who`: String) -> String { PhoneWords.format("mergeReviewSomeNotListed", [`place`, `who`]) }
     public static func `mergeReviewSomeoneElse`() -> String { PhoneWords.format("mergeReviewSomeoneElse", []) }
     public static func `mergeReviewStrip`(`who`: String) -> String { PhoneWords.format("mergeReviewStrip", [`who`]) }
     public static func `mergeReviewSuggested`() -> String { PhoneWords.format("mergeReviewSuggested", []) }
+    public static func `mergeReviewUncertain`() -> String { PhoneWords.format("mergeReviewUncertain", []) }
     public static func `mergeReviewWouldAsk`() -> String { PhoneWords.format("mergeReviewWouldAsk", []) }
     public static func `mergeSentForReview`(`change`: String, `place`: String, `who`: String) -> String { PhoneWords.format("mergeSentForReview", [`change`, `place`, `who`]) }
     public static func `mergeSentForReviewUnnamed`(`change`: String, `place`: String) -> String { PhoneWords.format("mergeSentForReviewUnnamed", [`change`, `place`]) }
@@ -8461,18 +8466,23 @@ extension PhoneWords {
         "mergeReviewHandle": [],
         "mergeReviewHostCannot": ["place"],
         "mergeReviewIsAuthor": ["who"],
+        "mergeReviewMarkedReady": ["change", "place"],
         "mergeReviewMenu": [],
         "mergeReviewNoOne": [],
         "mergeReviewNotListed": ["place"],
+        "mergeReviewNotReady": ["place"],
         "mergeReviewNothingNew": [],
         "mergeReviewPickFirst": [],
         "mergeReviewReading": [],
+        "mergeReviewReadyNotAsked": ["message"],
         "mergeReviewRequested": ["change", "place", "who"],
         "mergeReviewSendDraft": [],
         "mergeReviewSendReady": [],
+        "mergeReviewSomeNotListed": ["place", "who"],
         "mergeReviewSomeoneElse": [],
         "mergeReviewStrip": ["who"],
         "mergeReviewSuggested": [],
+        "mergeReviewUncertain": [],
         "mergeReviewWouldAsk": [],
         "mergeSentForReview": ["change", "place", "who"],
         "mergeSentForReviewUnnamed": ["change", "place"],

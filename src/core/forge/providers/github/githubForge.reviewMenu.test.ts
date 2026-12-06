@@ -19,6 +19,7 @@ describe("GitHubForge's review menu", () => {
   // The captain's ask: a merge card can request review from picked people (INA-86).
   it("asks the picked reviewers through GitHub's requested_reviewers request, once, after the caller's last look", async () => {
     const { forge, seen } = await stub({
+      "GET /repos/octo/meter/pulls/23": () => ({ json: { ...PULL, state: "open" } }),
       "POST /repos/octo/meter/pulls/23/requested_reviewers": (call) => {
         expect(call.body).toEqual({ reviewers: ["johnsonr", "igordayen"] });
         return {
@@ -37,10 +38,27 @@ describe("GitHubForge's review menu", () => {
         throw new Error("Held before send");
       }),
     ).rejects.toThrow("Held before send");
-    expect(seen).toHaveLength(0);
+    expect(seen.filter((call) => call.method === "POST")).toHaveLength(0);
     await expect(
       forge.requestReviewers(change, ["johnsonr", "igordayen"], () => {}),
     ).resolves.toEqual(["johnsonr", "igordayen"]);
+  });
+
+  // INA-89: a request is for the version the captain saw, so a head that moved asks no one.
+  it("asks no one when the pull request's head moved since the menu was read", async () => {
+    const { forge, seen } = await stub({
+      "GET /repos/octo/meter/pulls/23": () => ({
+        json: { ...PULL, state: "open", head: { ...PULL.head, sha: "0ddba11" } },
+      }),
+    });
+    const change = {
+      number: PULL.number,
+      url: PULL.html_url,
+      branch: PULL.head.ref,
+      headSha: PULL.head.sha,
+    };
+    await expect(forge.requestReviewers(change, ["johnsonr"], () => {})).rejects.toThrow("changed");
+    expect(seen.filter((call) => call.method === "POST")).toHaveLength(0);
   });
 
   it("reads who may approve from GitHub's collaborator permission: write and above able, read cannot, unreadable unknown", async () => {

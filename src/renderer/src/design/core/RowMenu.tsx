@@ -1,5 +1,5 @@
 import type React from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePopoverPresence } from "../motion";
 import { Button } from "./Button";
@@ -130,6 +130,24 @@ export function RowMenu({
     },
     [place],
   );
+
+  // A list that fills in after the menu opened (a read still on its way) changes the panel's height:
+  // place it again so its last item stays on screen, and give focus to the first usable item when
+  // it is not already inside the panel.
+  const shape = items
+    .map((item) => ("separator" in item ? "-" : `${item.id}:${item.disabled ? 0 : 1}`))
+    .join("|");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `shape` is the signal that the items changed
+  useLayoutEffect(() => {
+    const node = menu.current;
+    if (!open || !node) return;
+    place();
+    if (!node.contains(document.activeElement))
+      (
+        node.querySelector<HTMLButtonElement>('[role="menuitemradio"][aria-checked="true"]') ??
+        node.querySelector<HTMLButtonElement>(MENU_ITEMS)
+      )?.focus();
+  }, [open, shape, place]);
 
   useEffect(() => {
     if (!open) return;

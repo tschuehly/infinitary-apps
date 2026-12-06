@@ -170,6 +170,7 @@ export class ReviewMenu {
       draft: change.draft === true || pull.readiness === "draft",
       from: crew.length ? "crew" : "host",
       items,
+      head: pull.headSha,
     };
   }
 
@@ -177,14 +178,19 @@ export class ReviewMenu {
    * The captain's press: mark a draft ready, then ask each person. Every
    * login is checked again as able, not the author and not yet asked, before
    * anything is written, so a handle typed under Someone else passes the
-   * same rule as a suggestion. `current` says whether the card the press
-   * came from is still the offer; it is read again right before each write.
-   * Only people the host reads back as asked are reported.
+   * same rule as a suggestion. `seen` is the head the displayed menu was read
+   * at and `current` says whether the card the press came from is still that
+   * offer; both are checked against a fresh read of the pull request right
+   * before each write. A draft's ready step can itself ask code owners, so
+   * the outstanding requests are read again after it and only people still
+   * new are sent. Only people the host reads back as asked are reported, and
+   * a ready step that stands is reported even when the asking fails.
    */
   async request(
     taskId: string,
     number: number,
     logins: readonly string[],
+    seen: { head: string },
     current: () => boolean = () => true,
   ): Promise<RequestReviewResult> {
     const refuse = (refusal: string): RequestReviewResult => ({ requested: [], refusal });
@@ -195,7 +201,7 @@ export class ReviewMenu {
       return refuse(m.mergeReviewHostCannot({ place: forge.place ?? "" }));
     const tasks = this.context.options.tasks;
     const recorded = tasks.get(taskId)?.delivery?.headSha;
-    if (!current() || (recorded && pull.headSha !== recorded))
+    if (!current() || pull.headSha !== seen.head || (recorded && pull.headSha !== recorded))
       return refuse(m.mergeReviewCardOld());
     const picks: string[] = [];
     for (const login of logins)
@@ -230,38 +236,127 @@ export class ReviewMenu {
     const send = () => {
       if (!current()) throw new Error(m.mergeReviewCardOld());
     };
-    let listed: string[] = [];
+    // The offer and head are read once more, from the host, right before each write.
+    const stands = async (): Promise<ForgePull | string> => {
+      if (!current()) return m.mergeReviewCardOld();
+      const latest = await this.observe(taskId, forge, number);
+      if (!latest) return m.mergeReviewFailed({ message: m.mergeReviewUncertain() });
+      if (latest.state !== "open" || latest.merged) return m.mergeReviewGone();
+      if (latest.headSha !== seen.head || !current()) return m.mergeReviewCardOld();
+      return latest;
+    };
+    let ready = false;
+    let still = able;
+    let latest = await stands();
+    if (typeof latest === "string") return refuse(latest);
     try {
-      if (draft) await forge.markReady?.(change, send);
-      listed = await forge.requestReviewers(change, able, send);
+      if (draft && latest.readiness === "draft") {
+        const marked = await forge.markReady?.(change, send);
+        if (marked?.draft !== false)
+          return refuse(
+            m.mergeReviewFailed({ message: m.mergeReviewNotReady({ place: forge.place ?? "" }) }),
+          );
+        ready = true;
+        // The ready step can ask code owners itself: read who is outstanding now.
+        latest = await stands();
+        if (typeof latest === "string")
+          return this.settled(taskId, forge, change, number, able, draft, ready, latest, problems);
+        const nowAsked = askedOf(latest);
+        still = able.filter((login) => !nowAsked.some((name) => sameLogin(name, login)));
+      }
+      if (still.length) await forge.requestReviewers(change, still, send);
     } catch (caught) {
-      // A draft made ready before the failure stays ready: read it again so the card shows that.
-      await this.observe(taskId, forge, number);
-      return refuse(m.mergeReviewFailed({ message: messageOf(caught) }));
-    }
-    const after = await this.observe(taskId, forge, number);
-    const outstanding = after?.requested ?? listed;
-    const who = able.filter((login) => outstanding.some((name) => sameLogin(name, login)));
-    if (who.length === 0) return refuse(m.mergeReviewNotListed({ place: forge.place ?? "" }));
-    tasks.delivery.recordChangeEvidence(taskId, {
-      reviewMenu: {
+      return this.settled(
+        taskId,
+        forge,
+        change,
         number,
-        suggestions: tasks.get(taskId)?.delivery?.reviewMenu?.suggestions ?? [],
-        requested: { logins: who, head: after?.headSha ?? change.headSha, at: this.context.now() },
-      },
-    });
-    const fact = said("mergeReviewRequested", {
-      change: forge.label(change),
-      place: forge.place ?? "",
-      who: formatList(who.map((login) => `@${login}`)),
-    });
-    tasks.note(taskId, englishOf(fact), {
-      news: true,
-      feed: true,
-      actor: "host",
-      data: { feedLine: true, said: fact },
-    });
-    return { requested: who, ...(problems.length ? { refusal: problems.join(" ") } : {}) };
+        able,
+        draft,
+        ready,
+        m.mergeReviewFailed({ message: messageOf(caught) }),
+        problems,
+      );
+    }
+    return this.settled(taskId, forge, change, number, able, draft, ready, undefined, problems);
+  }
+
+  /**
+   * Reads the host again and reports what stands: the picks it lists as
+   * asked, whether the draft is now ready, and in words what did not happen.
+   * An unreadable host leaves the outcome uncertain, said so before another send.
+   */
+  private async settled(
+    taskId: string,
+    forge: Forge,
+    change: ForgeChange,
+    number: number,
+    able: readonly string[],
+    wasDraft: boolean,
+    markedReady: boolean,
+    failure: string | undefined,
+    problems: readonly string[] = [],
+  ): Promise<RequestReviewResult> {
+    const tasks = this.context.options.tasks;
+    const after = await this.observe(taskId, forge, number);
+    const place = forge.place ?? "";
+    const notes = [...(failure ? [failure] : []), ...problems];
+    if (!after) {
+      const uncertain = m.mergeReviewUncertain();
+      return {
+        requested: [],
+        uncertain: true,
+        ...(markedReady ? { ready: true } : {}),
+        refusal: [...notes, uncertain].join(" "),
+      };
+    }
+    const outstanding = askedOf(after);
+    const who = able.filter((login) => outstanding.some((name) => sameLogin(name, login)));
+    // A ready step the host did not answer for still stands when the reread says the draft is ready.
+    const ready = wasDraft && (markedReady || after.readiness !== "draft");
+    const missing = able.filter((login) => !who.includes(login));
+    if (!failure && missing.length)
+      notes.push(
+        who.length === 0
+          ? m.mergeReviewNotListed({ place })
+          : m.mergeReviewSomeNotListed({
+              who: formatList(missing.map((login) => `@${login}`)),
+              place,
+            }),
+      );
+    if (failure && ready && who.length === 0)
+      notes.splice(0, 1, m.mergeReviewReadyNotAsked({ message: failure }));
+    if (who.length) {
+      tasks.delivery.recordChangeEvidence(taskId, {
+        reviewMenu: {
+          number,
+          suggestions: tasks.get(taskId)?.delivery?.reviewMenu?.suggestions ?? [],
+          requested: { logins: who, head: after.headSha, at: this.context.now() },
+        },
+      });
+    }
+    const label = forge.label(change);
+    const fact = who.length
+      ? said("mergeReviewRequested", {
+          change: label,
+          place,
+          who: formatList(who.map((login) => `@${login}`)),
+        })
+      : ready
+        ? said("mergeReviewMarkedReady", { change: label, place })
+        : undefined;
+    if (fact)
+      tasks.note(taskId, englishOf(fact), {
+        news: true,
+        feed: true,
+        actor: "host",
+        data: { feedLine: true, said: fact },
+      });
+    return {
+      requested: who,
+      ...(ready ? { ready: true } : {}),
+      ...(notes.length ? { refusal: notes.join(" ") } : {}),
+    };
   }
 
   private async observe(

@@ -16,6 +16,8 @@ const change: ForgeChange = {
   draft: true,
 } as ForgeChange;
 
+const seen = { head: change.headSha };
+
 const openPull = (extra: Partial<ForgePull> = {}): ForgePull =>
   ({
     number: 42,
@@ -38,19 +40,42 @@ function setup(
 ) {
   const calls: string[] = [];
   let pull = first;
+  // What happens on the host while a press is in flight.
+  const hooks: {
+    access?: () => void;
+    ready?: (patch: (extra: Partial<ForgePull>) => void) => void;
+    failAsk?: boolean;
+    /** Pull reads after this many fail. */
+    failReadAfter?: number;
+    reads?: number;
+  } = {};
+  const patch = (extra: Partial<ForgePull>) => {
+    pull = { ...pull, ...extra };
+  };
   const forge = {
     place: "GitHub",
     label: () => "#42",
     changeFor: async () => ({ ...change, draft }),
-    pull: async () => pull,
-    reviewerAccess: async (logins: string[]) =>
-      Object.fromEntries(logins.map((login) => [login, access[login] ?? "unknown"])),
+    pull: async () => {
+      hooks.reads = (hooks.reads ?? 0) + 1;
+      if (hooks.failReadAfter !== undefined && hooks.reads > hooks.failReadAfter)
+        throw new Error("host unreachable");
+      return pull;
+    },
+    reviewerAccess: async (logins: string[]) => {
+      hooks.access?.();
+      return Object.fromEntries(logins.map((login) => [login, access[login] ?? "unknown"]));
+    },
     markReady: async (_c: ForgeChange, beforeSend: () => void) => {
       beforeSend();
       calls.push("ready");
+      pull = { ...pull, readiness: "clean" };
+      hooks.ready?.(patch);
+      return { ...change, draft: false };
     },
     requestReviewers: async (_c: ForgeChange, logins: string[], beforeSend: () => void) => {
       beforeSend();
+      if (hooks.failAsk) throw new Error("GitHub said no");
       calls.push(`ask ${logins.join(",")}`);
       pull = { ...pull, requested: [...(pull.requested ?? []), ...logins] };
       return pull.requested ?? [];
@@ -73,7 +98,7 @@ function setup(
     now: () => 1,
   } as unknown as ChangeContext;
   const checks = { observeReview: vi.fn() } as unknown as ChangeChecks;
-  return { menu: new ReviewMenu(context, checks), calls, tasks, checks };
+  return { menu: new ReviewMenu(context, checks), calls, tasks, checks, hooks, patch };
 }
 
 describe("ReviewMenu", () => {
@@ -94,15 +119,15 @@ describe("ReviewMenu", () => {
       { bob: "able", dave: "able" },
       openPull({ requested: ["dave"] }),
     );
-    const result = await menu.request("t", 42, ["bob", "dave"]);
+    const result = await menu.request("t", 42, ["bob", "dave"], seen);
     expect(calls).toEqual(["ready", "ask bob"]);
     expect(result.requested).toEqual(["bob"]);
-    expect(checks.observeReview).toHaveBeenCalledOnce();
+    expect(checks.observeReview).toHaveBeenCalled();
   });
 
   it("refuses a typed handle that cannot approve and sends nothing on a ready pull request", async () => {
     const { menu, calls } = setup({ eve: "cannot" }, openPull({ readiness: "clean" }), false);
-    const result = await menu.request("t", 42, ["eve"]);
+    const result = await menu.request("t", 42, ["eve"], seen);
     expect(calls).toEqual([]);
     expect(result.requested).toEqual([]);
     expect(result.refusal).toContain("@eve");
@@ -110,7 +135,7 @@ describe("ReviewMenu", () => {
 
   it("sends nothing, not even the ready step, when no pick can be asked", async () => {
     const { menu, calls, tasks } = setup({ eve: "cannot" }, openPull({ requested: ["dave"] }));
-    const result = await menu.request("t", 42, ["eve", "dave", "alice"]);
+    const result = await menu.request("t", 42, ["eve", "dave", "alice"], seen);
     expect(calls).toEqual([]);
     expect(result.requested).toEqual([]);
     expect(result.refusal).toContain("@eve");
@@ -119,9 +144,74 @@ describe("ReviewMenu", () => {
 
   it("sends nothing when the card stopped being the offer before the write", async () => {
     const { menu, calls } = setup({ bob: "able" });
-    const result = await menu.request("t", 42, ["bob"], () => false);
+    const result = await menu.request("t", 42, ["bob"], seen, () => false);
     expect(calls).toEqual([]);
     expect(result.refusal).toContain("behind its pull request");
+  });
+
+  // Intent: the press is consent for the menu the captain saw (INA-89: the exact displayed offer and head).
+  it("asks no one for a menu read at another head of the pull request", async () => {
+    const { menu, calls } = setup({ bob: "able" });
+    const result = await menu.request("t", 42, ["bob"], { head: "b".repeat(40) });
+    expect(calls).toEqual([]);
+    expect(result.refusal).toContain("behind its pull request");
+  });
+
+  it("writes nothing when the offer is replaced while the access check is in flight", async () => {
+    const { menu, calls, hooks } = setup({ bob: "able" });
+    let offer = true;
+    hooks.access = () => {
+      offer = false;
+    };
+    const result = await menu.request("t", 42, ["bob"], seen, () => offer);
+    expect(calls).toEqual([]);
+    expect(result.refusal).toContain("behind its pull request");
+  });
+
+  it("writes nothing when the pull request moves to a new head while the access check is in flight", async () => {
+    const { menu, calls, hooks, patch } = setup({ bob: "able" });
+    hooks.access = () => patch({ headSha: "c".repeat(40) });
+    const result = await menu.request("t", 42, ["bob"], seen);
+    expect(calls).toEqual([]);
+    expect(result.refusal).toContain("behind its pull request");
+  });
+
+  it("asks only the people the ready step did not already ask, and counts those it did", async () => {
+    const { menu, calls, hooks } = setup({ bob: "able", dave: "able" });
+    hooks.ready = (patch) => patch({ requested: ["bob"] });
+    const result = await menu.request("t", 42, ["bob", "dave"], seen);
+    expect(calls).toEqual(["ready", "ask dave"]);
+    expect(result.requested).toEqual(["bob", "dave"]);
+    expect(result.ready).toBe(true);
+  });
+
+  it("ends with the ready step alone when the ready step already asked every pick", async () => {
+    const { menu, calls, hooks, tasks } = setup({ bob: "able" });
+    hooks.ready = (patch) => patch({ requested: ["bob"] });
+    const result = await menu.request("t", 42, ["bob"], seen);
+    expect(calls).toEqual(["ready"]);
+    expect(result).toEqual({ requested: ["bob"], ready: true });
+    expect(tasks.note).toHaveBeenCalledOnce();
+  });
+
+  it("keeps a draft made ready when the asking then fails, and says so", async () => {
+    const { menu, calls, hooks } = setup({ bob: "able" });
+    hooks.failAsk = true;
+    const result = await menu.request("t", 42, ["bob"], seen);
+    expect(calls).toEqual(["ready"]);
+    expect(result.requested).toEqual([]);
+    expect(result.ready).toBe(true);
+    expect(result.refusal).toContain("ready for review");
+    expect(result.refusal).toContain("GitHub said no");
+  });
+
+  it("calls the outcome uncertain when the host cannot be read back after a write", async () => {
+    const { menu, hooks } = setup({ bob: "able" }, openPull({ readiness: "clean" }), false);
+    hooks.failAsk = true;
+    hooks.failReadAfter = 2;
+    const result = await menu.request("t", 42, ["bob"], seen);
+    expect(result.uncertain).toBe(true);
+    expect(result.requested).toEqual([]);
   });
 
   // The captain: "not only draft but normal pull request as well" - a non-draft pull request only asks, with no ready step.
@@ -131,7 +221,7 @@ describe("ReviewMenu", () => {
       openPull({ requested: ["dave"], readiness: "clean" }),
       false,
     );
-    const result = await menu.request("t", 42, ["bob"]);
+    const result = await menu.request("t", 42, ["bob"], seen);
     expect(calls).toEqual(["ask bob"]);
     expect(result.requested).toEqual(["bob"]);
   });

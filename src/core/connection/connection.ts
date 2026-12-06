@@ -941,8 +941,11 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           value:
             channel === "inf:cards:list"
               ? legacyCardSnapshot(value, client.cardReads)
-              : channel === "inf:cards:show" && value && typeof value === "object"
-                ? // The live card it shows is a card like any listed: the same view of its fields and actions.
+              : channel === "inf:cards:show" &&
+                  value &&
+                  typeof value === "object" &&
+                  !("ending" in value)
+                ? // A live card is a card like any listed: the same view of its fields and actions. A past card keeps its own shape.
                   (
                     legacyCardSnapshot(
                       [threadAnswerFor(channel, value, client.cardReads, client.sharedCards)],

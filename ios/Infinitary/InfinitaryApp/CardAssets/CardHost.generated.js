@@ -65051,6 +65051,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${who} opened this pull request, so I did not ask them.`;
   }
+  function mergeReviewMarkedReady(input2) {
+    const change = input2.change;
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم وضع علامة جاهز للمراجعة على ${change} في ${place}.`;
+      case "de":
+        return `${change} auf ${place} zum Review freigegeben.`;
+      case "es":
+        return `Marqué ${change} como listo para revisión en ${place}.`;
+      case "fr":
+        return `${change} est marquée prête pour relecture sur ${place}.`;
+      case "ja":
+        return `${place} の ${change} をレビュー可能にしました。`;
+      case "ko":
+        return `${place}의 ${change}을(를) 리뷰 준비 상태로 바꿨습니다.`;
+      case "pt-BR":
+        return `Marquei ${change} como pronto para revisão em ${place}.`;
+      case "vi":
+        return `Đã đánh dấu ${change} sẵn sàng để review trên ${place}.`;
+      case "zh-Hans":
+        return `已在 ${place} 上将 ${change} 标记为可供评审。`;
+      case "zh-Hant":
+        return `已在 ${place} 上將 ${change} 標記為可供審查。`;
+      case "en-XA":
+        return `[Ṁáŕķéð ${change} ŕéáðý ƒöŕ ŕéṽîéŵ öñ ${place}. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Marked ‬${change}‮ ready for review on ‬${place}‮.‬`;
+    }
+    return `Marked ${change} ready for review on ${place}.`;
+  }
   function mergeReviewMenu() {
     switch (currentLanguage()) {
       case "ar":
@@ -65139,6 +65170,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${place} did not list them as asked, so nothing is recorded as requested.`;
   }
+  function mergeReviewNotReady(input2) {
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يؤكد ${place} أن المسودة جاهزة.`;
+      case "de":
+        return `${place} hat nicht bestätigt, dass der Entwurf bereit ist.`;
+      case "es":
+        return `${place} no confirmó que el borrador esté listo.`;
+      case "fr":
+        return `${place} n’a pas confirmé que le brouillon est prêt.`;
+      case "ja":
+        return `${place} はドラフトが準備完了になったことを確認しませんでした。`;
+      case "ko":
+        return `${place}이(가) 초안이 준비되었다고 확인하지 않았습니다.`;
+      case "pt-BR":
+        return `${place} não confirmou que o rascunho está pronto.`;
+      case "vi":
+        return `${place} không xác nhận bản nháp đã sẵn sàng.`;
+      case "zh-Hans":
+        return `${place} 未确认草稿已就绪。`;
+      case "zh-Hant":
+        return `${place} 未確認草稿已就緒。`;
+      case "en-XA":
+        return `[${place} ðîð ñöţ çöñƒîŕɱ ţĥé ðŕáƒţ îš ŕéáðý. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${place}‮ did not confirm the draft is ready.‬`;
+    }
+    return `${place} did not confirm the draft is ready.`;
+  }
   function mergeReviewNothingNew() {
     switch (currentLanguage()) {
       case "ar":
@@ -65225,6 +65286,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Reading who can review…‬`;
     }
     return `Reading who can review…`;
+  }
+  function mergeReviewReadyNotAsked(input2) {
+    const message = input2.message;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المسودة الآن جاهزة للمراجعة، لكنني لم أستطع طلب المراجعة من أحد: ${message}`;
+      case "de":
+        return `Der Entwurf ist jetzt bereit zum Review, aber ich konnte niemanden anfragen: ${message}`;
+      case "es":
+        return `El borrador ya está listo para revisión, pero no pude pedírselo a nadie: ${message}`;
+      case "fr":
+        return `Le brouillon est prêt pour relecture, mais je n’ai pu solliciter personne : ${message}`;
+      case "ja":
+        return `ドラフトはレビュー可能になりましたが、誰にも依頼できませんでした: ${message}`;
+      case "ko":
+        return `초안은 이제 리뷰 준비 상태이지만 아무에게도 요청하지 못했습니다: ${message}`;
+      case "pt-BR":
+        return `O rascunho agora está pronto para revisão, mas não consegui pedir a ninguém: ${message}`;
+      case "vi":
+        return `Bản nháp đã sẵn sàng để review, nhưng tôi không thể nhờ ai: ${message}`;
+      case "zh-Hans":
+        return `草稿现已可供评审，但我无法请求任何人：${message}`;
+      case "zh-Hant":
+        return `草稿現已可供審查，但我無法請求任何人：${message}`;
+      case "en-XA":
+        return `[Ţĥé ðŕáƒţ îš ñöŵ ŕéáðý ƒöŕ ŕéṽîéŵ, ƀûţ Î çöûļð ñöţ ášķ áñýöñé: ${message} ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The draft is now ready for review, but I could not ask anyone: ‬${message}`;
+    }
+    return `The draft is now ready for review, but I could not ask anyone: ${message}`;
   }
   function mergeReviewRequested(input2) {
     const change = input2.change;
@@ -65316,6 +65407,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Request review`;
   }
+  function mergeReviewSomeNotListed(input2) {
+    const place = input2.place;
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يدرج ${place} ${who} كمطلوب منهم.`;
+      case "de":
+        return `${place} hat ${who} nicht als angefragt aufgeführt.`;
+      case "es":
+        return `${place} no listó a ${who} como solicitado.`;
+      case "fr":
+        return `${place} n’a pas listé ${who} comme sollicité.`;
+      case "ja":
+        return `${place} は ${who} を依頼済みとして一覧しませんでした。`;
+      case "ko":
+        return `${place}이(가) ${who}을(를) 요청됨으로 표시하지 않았습니다.`;
+      case "pt-BR":
+        return `${place} não listou ${who} como solicitado.`;
+      case "vi":
+        return `${place} không liệt kê ${who} là đã được nhờ.`;
+      case "zh-Hans":
+        return `${place} 未将 ${who} 列为已请求。`;
+      case "zh-Hant":
+        return `${place} 未將 ${who} 列為已請求。`;
+      case "en-XA":
+        return `[${place} ðîð ñöţ ļîšţ ${who} áš ášķéð. ~~~~~~~~]`;
+      case "ar-XB":
+        return `${place}‮ did not list ‬${who}‮ as asked.‬`;
+    }
+    return `${place} did not list ${who} as asked.`;
+  }
   function mergeReviewSomeoneElse() {
     switch (currentLanguage()) {
       case "ar":
@@ -65403,6 +65525,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Suggested, best fit first‬`;
     }
     return `Suggested, best fit first`;
+  }
+  function mergeReviewUncertain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم أتمكن من إعادة قراءة طلب السحب، فلا أعرف ما أُرسل. افتح القائمة مجددًا قبل طلب آخر.`;
+      case "de":
+        return `Ich konnte den Pull Request nicht zurücklesen und weiß nicht, was gesendet wurde. Öffne das Menü erneut, bevor du noch einmal anfragst.`;
+      case "es":
+        return `No pude leer de vuelta el pull request, así que no sé qué se envió. Abre el menú de nuevo antes de otra solicitud.`;
+      case "fr":
+        return `Je n’ai pas pu relire la pull request, donc j’ignore ce qui a été envoyé. Rouvrez le menu avant une nouvelle demande.`;
+      case "ja":
+        return `プルリクエストを読み戻せなかったため、何が送られたか分かりません。再度依頼する前にメニューを開き直してください。`;
+      case "ko":
+        return `풀 리퀘스트를 다시 읽지 못해 무엇이 전송되었는지 알 수 없습니다. 다시 요청하기 전에 메뉴를 다시 여세요.`;
+      case "pt-BR":
+        return `Não consegui reler o pull request, então não sei o que foi enviado. Abra o menu de novo antes de outro pedido.`;
+      case "vi":
+        return `Tôi không đọc lại được pull request nên không biết đã gửi gì. Hãy mở lại menu trước khi yêu cầu lần nữa.`;
+      case "zh-Hans":
+        return `我无法回读拉取请求，因此不知道发送了什么。请先重新打开菜单再请求。`;
+      case "zh-Hant":
+        return `我無法回讀拉取請求，因此不知道送出了什麼。請先重新開啟選單再請求。`;
+      case "en-XA":
+        return `[Î çöûļð ñöţ ŕéáð ţĥé þûļļ ŕéǫûéšţ ƀáçķ, šö Î ðö ñöţ ķñöŵ ŵĥáţ ŵáš šéñţ. Öþéñ ţĥé ɱéñû áĝáîñ ƀéƒöŕé áñöţĥéŕ ŕéǫûéšţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮I could not read the pull request back, so I do not know what was sent. Open the menu again before another request.‬`;
+    }
+    return `I could not read the pull request back, so I do not know what was sent. Open the menu again before another request.`;
   }
   function mergeReviewWouldAsk() {
     switch (currentLanguage()) {
@@ -165736,18 +165887,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergeReviewHandle,
     mergeReviewHostCannot,
     mergeReviewIsAuthor,
+    mergeReviewMarkedReady,
     mergeReviewMenu,
     mergeReviewNoOne,
     mergeReviewNotListed,
+    mergeReviewNotReady,
     mergeReviewNothingNew,
     mergeReviewPickFirst,
     mergeReviewReading,
+    mergeReviewReadyNotAsked,
     mergeReviewRequested,
     mergeReviewSendDraft,
     mergeReviewSendReady,
+    mergeReviewSomeNotListed,
     mergeReviewSomeoneElse,
     mergeReviewStrip,
     mergeReviewSuggested,
+    mergeReviewUncertain,
     mergeReviewWouldAsk,
     mergeSentForReview,
     mergeSentForReviewUnnamed,
@@ -170738,18 +170894,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergeReviewHandle": [],
     "mergeReviewHostCannot": ["place"],
     "mergeReviewIsAuthor": ["who"],
+    "mergeReviewMarkedReady": ["change", "place"],
     "mergeReviewMenu": [],
     "mergeReviewNoOne": [],
     "mergeReviewNotListed": ["place"],
+    "mergeReviewNotReady": ["place"],
     "mergeReviewNothingNew": [],
     "mergeReviewPickFirst": [],
     "mergeReviewReading": [],
+    "mergeReviewReadyNotAsked": ["message"],
     "mergeReviewRequested": ["change", "place", "who"],
     "mergeReviewSendDraft": [],
     "mergeReviewSendReady": [],
+    "mergeReviewSomeNotListed": ["place", "who"],
     "mergeReviewSomeoneElse": [],
     "mergeReviewStrip": ["who"],
     "mergeReviewSuggested": [],
+    "mergeReviewUncertain": [],
     "mergeReviewWouldAsk": [],
     "mergeSentForReview": ["change", "place", "who"],
     "mergeSentForReviewUnnamed": ["change", "place"],

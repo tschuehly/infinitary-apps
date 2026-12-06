@@ -55,6 +55,10 @@ export const reviewMenuViewSchema = z.strictObject({
   /** `crew` the crewmate's ranked suggestions; `host` who the host would ask, when it named none. */
   from: z.enum(["crew", "host"]),
   items: z.array(reviewMenuItemSchema),
+  /** The pull request's head the menu was read at; the press carries it back. */
+  head: z.string().optional(),
+  /** The card's offer the menu belongs to; the press carries it back. */
+  offerId: z.string().optional(),
   /** In words, when the menu cannot be offered now. */
   refusal: z.string().optional(),
 });
@@ -64,12 +68,19 @@ export type ReviewMenuView = z.infer<typeof reviewMenuViewSchema>;
 export const requestReviewInputSchema = z.strictObject({
   cardId: z.string().min(1).max(128),
   logins: z.array(reviewLoginSchema).min(1),
+  /** The head and offer the displayed menu was read at: a press for any other asks no one. */
+  head: z.string().min(1),
+  offerId: z.string().optional(),
 });
 export type RequestReviewInput = z.infer<typeof requestReviewInputSchema>;
 
 /** What the press did: who the host now lists as asked, or why nothing was sent. */
 export const requestReviewResultSchema = z.strictObject({
   requested: z.array(z.string()),
+  /** A draft the host now reads as ready, whether or not anyone was asked. */
+  ready: z.boolean().optional(),
+  /** The host could not be read back: reread the menu before sending again. */
+  uncertain: z.boolean().optional(),
   refusal: z.string().optional(),
 });
 export type RequestReviewResult = z.infer<typeof requestReviewResultSchema>;

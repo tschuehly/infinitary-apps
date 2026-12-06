@@ -1,6 +1,11 @@
 import { mergeEffectOf, onStage } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
-import { isReviewMenu, type RequestReviewResult, type ReviewMenuView } from "@shared/reviewMenu";
+import {
+  isReviewMenu,
+  type RequestReviewInput,
+  type RequestReviewResult,
+  type ReviewMenuView,
+} from "@shared/reviewMenu";
 import { TaskService } from "../tasks/taskService";
 import type { CrewCore } from "./crewCore";
 import type { MergeCardActions } from "./mergeCardActions";
@@ -24,7 +29,9 @@ export class CardReviewMenu {
    * card the app drew the menu on, still ready and still the task's current
    * change. Else the words the window shows.
    */
-  private cardOf(cardId: string): { taskId: string; number: number } | { refusal: string } {
+  private cardOf(
+    cardId: string,
+  ): { taskId: string; number: number; offerId: string | undefined } | { refusal: string } {
     const card = this.core.cards.shown(cardId);
     const menu = card?.actions.find(isReviewMenu);
     const number = menu?.effect?.kind === "host" ? Number(menu.effect.arg) : Number.NaN;
@@ -49,7 +56,7 @@ export class CardReviewMenu {
     // once the card is shown again, as Merge does.
     if (holdsMerge(this.merges.mergeBehind(card, associated)))
       return { refusal: m.mergeReviewCardOld() };
-    return { taskId: card.taskId, number };
+    return { taskId: card.taskId, number, offerId: card.offerId };
   }
 
   async view(cardId: string): Promise<ReviewMenuView> {
@@ -61,16 +68,18 @@ export class CardReviewMenu {
       refusal,
     });
     if ("refusal" in found) return gone(found.refusal);
-    return (
-      (await this.core.options.reviewMenu?.view(found.taskId, found.number)) ??
-      gone(m.mergeReviewCardOld())
-    );
+    const view = await this.core.options.reviewMenu?.view(found.taskId, found.number);
+    // The press carries back the offer and head this read belongs to.
+    return view ? { ...view, offerId: found.offerId } : gone(m.mergeReviewCardOld());
   }
 
   /** Marks the draft ready and asks the picked people, once; the card stays up and its strip reads the new fact. */
-  async request(cardId: string, logins: readonly string[]): Promise<RequestReviewResult> {
+  async request(input: RequestReviewInput): Promise<RequestReviewResult> {
+    const { cardId, logins, head } = input;
     const found = this.cardOf(cardId);
     if ("refusal" in found) return { requested: [], refusal: found.refusal };
+    // The press is consent for the menu it was read from, never for a later offer of the same card.
+    if (found.offerId !== input.offerId) return { requested: [], refusal: m.mergeReviewCardOld() };
     // One press at a time per task: a second press while one is on the host would ask twice.
     if (this.sending.has(found.taskId)) return { requested: [], refusal: m.mergeReviewBusy() };
     this.sending.add(found.taskId);
@@ -79,7 +88,11 @@ export class CardReviewMenu {
         found.taskId,
         found.number,
         logins,
-        () => !("refusal" in this.cardOf(cardId)),
+        { head },
+        () => {
+          const now = this.cardOf(cardId);
+          return !("refusal" in now) && now.offerId === found.offerId;
+        },
       )) ?? { requested: [], refusal: m.mergeReviewCardOld() };
       this.core.cards.refreshSettleFacts([found.taskId]);
       return result;

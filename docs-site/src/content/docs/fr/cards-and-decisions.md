@@ -25,7 +25,7 @@ source:
   "#links-in-a-card":
     "258c94a7e72b5fe8"
   "#merge-cards":
-    "ebd5e8839f8bd675"
+    "2dcc034bdd0e7220"
   "#things-only-you-can-do":
     "57e2669030332ef6"
   "#past-cards":
@@ -230,7 +230,7 @@ Un fichier de la modification vient de la version proposée, et la ligne indique
 **Fusionner la demande de tirage** la fusionne, **Revoir minutieusement** demande d’abord une revue indépendante, et **Abandonner** écarte le travail.
 Quand l’hébergeur du projet attend encore la revue d’une personne, le bouton indique **Fusionner une fois approuvée** : votre clic est conservé, la tâche attend les relecteurs qu’il nomme, et la modification est fusionnée dès qu’ils l’approuvent. Si GitHub laisse votre connexion fusionner sans la revue, le bouton reste **Fusionner la demande de tirage**, la ligne **Approbation** indique que votre connexion peut fusionner sans elle, et votre clic fusionne aussitôt.
 Quand les fusions d’un projet demandent une revue, sa demande de tirage s’ouvre en brouillon, et le bouton indique **Envoyer en revue** : votre clic la marque comme prête pour les personnes que la carte nomme, ou la carte indique qui peut l’approuver quand l’hébergeur ne sollicite personne, et la modification est fusionnée une fois approuvée.
-**Demander une relecture** se trouve à côté du bouton de fusion sur une pull request pas encore approuvée. Son menu propose jusqu’à cinq personnes que le membre d’équipage juge adaptées au changement, chacune avec une ligne sur la raison, et seulement des personnes que l’hébergeur dit pouvoir approuver. **Quelqu’un d’autre** accepte un identifiant que vous saisissez. Le dernier élément marque un brouillon comme prêt et sollicite les personnes cochées ; la carte reste ouverte.
+**Demander une relecture** se trouve à côté du bouton de fusion sur une pull request GitHub pas encore approuvée ; les projets GitLab et Bitbucket l’obtiennent quand leur hébergeur peut aussi prendre la demande. Son menu propose jusqu’à cinq personnes que le membre d’équipage juge adaptées au changement, chacune avec une ligne sur la raison, et seulement des personnes que l’hébergeur dit pouvoir approuver. **Quelqu’un d’autre** accepte un identifiant que vous saisissez. Le dernier élément sollicite les personnes cochées et, pour un brouillon, marque d’abord la pull request comme prête. Une pull request déjà prête reçoit seulement la demande. La carte reste ouverte.
 Voir [Votre première tâche](/fr/your-first-task/) pour ce que fait chaque bouton pendant que les vérifications tournent ou après leur échec.
 
 ## Ce que vous seul pouvez faire {#things-only-you-can-do}

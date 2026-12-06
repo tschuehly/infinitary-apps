@@ -1071,7 +1071,11 @@ The last item (**Mark ready and request review** on a draft, **Request review** 
 It reads the review back (`ChangeChecks.observeReview`), keeps `reviewMenu.requested`, writes an Activity line, and refreshes the card's fact strip.
 GitHub first: the action is offered only where the host implements both forge steps (`requestReviewers`, `reviewerAccess`); a project on GitLab or Bitbucket gets no menu until its forge gains them.
 "Already asked" reads the host's own list of requested reviewers (`ForgePull.requested`), whatever the pull request's merge state, so those people show ticked and dim.
-The press is bound to the card: it must still be the task's current merge offer for its own pull request and the pull request's head must be the recorded one, checked again right before each write.
+The press is bound to what the captain saw: the menu's read returns the card's offer and the pull request's head, and the press carries both back.
+A press for any other offer of the card, or a head other than the displayed and recorded one, asks no one.
+Right before each write the host reads the pull request again and checks the offer, that it is still open and its head; `GitHubForge.requestReviewers` repeats the head check, as `markReady` does.
+A draft's ready step can ask code owners itself, so the host reads who is outstanding after it and sends only the people still new; the picks the host lists as asked, whoever asked them, are what the result and the record report.
+A ready step that stands is kept when the asking then fails or cannot be read back: the notice says the pull request is ready but nobody was asked, and an unreadable host says the outcome is uncertain, so the captain opens the menu again before another request.
 One press runs per task at a time; nothing is written when no pick can be asked; and only people the host reads back as asked are reported and recorded.
 A card that is no longer on stage, or whose approval is kept, refuses the press.
 Evidence: `reviewMenu.test.ts` holds the filtering and the one ready step; `githubForge.test.ts` the two host calls.

@@ -862,6 +862,13 @@ export class GitHubForge implements Forge {
     logins: readonly string[],
     beforeSend: () => void,
   ): Promise<string[]> {
+    // The head is read again here, as the ready step does: a request is for the version the captain saw.
+    const pull = (await this.request(
+      "GET",
+      `${this.repoPath()}/pulls/${change.number}`,
+    )) as PullStateJson;
+    if (pull.head.sha !== change.headSha || pull.state !== "open")
+      throw new ForgeError("refused", "The pull request changed; read its current version first.");
     const answer = (await this.request(
       "POST",
       `${this.repoPath()}/pulls/${change.number}/requested_reviewers`,
