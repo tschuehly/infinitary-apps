@@ -82,9 +82,9 @@ import SwiftUI
         refreshGeneration += 1
         let requested = refreshGeneration
         do {
-            let request = PhoneJSON.object(target(mount))
-            let proposed = try await session.panelThreadAsk(.proposal, request)
-            let current = try await session.panelThreadAsk(.read, request)
+            let targetRequest = PhoneJSON.object(target(mount))
+            let proposed = try await session.panelThreadAsk(.proposal, targetRequest)
+            let current = try await session.panelThreadAsk(.read, targetRequest)
             guard self.mount == mount, refreshGeneration == requested else { return }
             proposal = proposed["proposal"]["id"].text == nil ? nil : proposed["proposal"]
             refusal = proposed["refusal"].text ?? current["refusal"].text
