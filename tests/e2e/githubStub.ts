@@ -203,6 +203,8 @@ export async function startGitHubStub(
   let openedReview: StubReview | undefined;
   let openedFiles: string[] | undefined;
   const readied: number[] = [];
+  const collaborators = new Map<string, string>();
+  const askedReviewers = new Map<number, string[]>();
   const reviewRequests: { number: number; reviewers: string[] }[] = [];
   let mergeButtons = { squash: true, merge: true, rebase: true };
   const reviews: Array<{ number: number; body: unknown }> = [];
@@ -765,6 +767,13 @@ export async function startGitHubStub(
           send(200, { permission: "write" });
           return;
         }
+        const collaborator = /^\/collaborators\/([^/]+)\/permission$/.exec(rest);
+        if (method === "GET" && collaborator) {
+          const permission = collaborators.get(decodeURIComponent(collaborator[1] ?? ""));
+          if (permission) send(200, { permission });
+          else send(404, { message: "Not Found" });
+          return;
+        }
         if (rest === `/issues/${STUB_OPEN_ISSUE}` && (method === "GET" || method === "PATCH")) {
           if (method === "PATCH") {
             const state = (JSON.parse(raw || "{}") as { state?: string }).state;
@@ -944,6 +953,19 @@ export async function startGitHubStub(
             draft: pull.draft === true,
             node_id: `PR_${number}`,
             user: { login: "octo-crew" },
+            // Only a pull request someone asked reviewers of lists them, as GitHub's own answer does.
+            ...(askedReviewers.has(number) || reviewsHeld.has(number)
+              ? {
+                  requested_reviewers: [
+                    ...new Set([
+                      ...(reviewsHeld.get(number)?.requested ?? []).map((who) => who.login ?? ""),
+                      ...(askedReviewers.get(number) ?? []),
+                    ]),
+                  ]
+                    .filter(Boolean)
+                    .map((login) => ({ login })),
+                }
+              : {}),
             base: { ref: "main" },
             mergeable: undecided ? null : !conflict,
             mergeable_state: undecided
@@ -963,12 +985,16 @@ export async function startGitHubStub(
           const number = Number(asking[1]);
           const reviewers = (JSON.parse(raw || "{}") as { reviewers?: string[] }).reviewers ?? [];
           reviewRequests.push({ number, reviewers });
+          askedReviewers.set(number, [...(askedReviewers.get(number) ?? []), ...reviewers]);
           const pull = [...opened.values()].find((open) => open.number === number);
           if (!pull) {
             send(404, { message: "Not Found" });
             return;
           }
-          send(201, pullJson(pull, owner, name));
+          send(201, {
+            ...pullJson(pull, owner, name),
+            requested_reviewers: (askedReviewers.get(number) ?? []).map((login) => ({ login })),
+          });
           return;
         }
         const listedFiles = /^\/pulls\/(\d+)\/files$/.exec(rest);
@@ -1518,6 +1544,12 @@ export async function startGitHubStub(
       openedFiles = files;
     },
     readied: () => [...readied],
+    setCollaborators: (permissions) => {
+      collaborators.clear();
+      for (const [login, permission] of Object.entries(permissions))
+        collaborators.set(login, permission);
+    },
+    askedOn: (number) => [...(askedReviewers.get(number) ?? [])],
     reviewRequests: () => reviewRequests.map((ask) => ({ ...ask })),
     setPullChecks: (number, runs) => {
       const pull = appOpened.find((open) => open.number === number);

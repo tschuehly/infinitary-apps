@@ -213,7 +213,12 @@ export function ReviewMenuButton({
     <span
       data-card-review-menu=""
       data-card-action-id={action.id}
-      style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)" }}
+      style={{
+        position: "relative",
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "var(--space-2)",
+      }}
     >
       {typing && (
         <Input
@@ -236,7 +241,25 @@ export function ReviewMenuButton({
         />
       )}
       {(notice ?? view?.refusal) && (
-        <span role="status" style={{ color: "var(--fg-3)", fontSize: 12.5, maxWidth: 260 }}>
+        // A small panel over the row, out of its flow: in the row a notice squeezed Discard and Merge into broken words.
+        <span
+          role="status"
+          style={{
+            position: "absolute",
+            bottom: "calc(100% + var(--space-1))",
+            insetInlineStart: 0,
+            zIndex: 5,
+            width: "max-content",
+            maxWidth: 300,
+            padding: "var(--space-1) var(--space-2)",
+            borderRadius: "var(--radius-m)",
+            border: "1px solid var(--line-1)",
+            background: "var(--bg-2)",
+            textAlign: "start",
+            color: "var(--fg-2)",
+            fontSize: 12.5,
+          }}
+        >
           {notice ?? view?.refusal}
         </span>
       )}

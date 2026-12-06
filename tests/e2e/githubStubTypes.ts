@@ -290,6 +290,10 @@ export type GitHubStub = {
   setOpenedFiles: (files: string[] | undefined) => void;
   /** Each pull request marked ready for review (`markPullRequestReadyForReview`), by number, in order. */
   readied: () => number[];
+  /** Who may approve, by login (`write`, `read`, ...): the collaborator permission GitHub answers. */
+  setCollaborators: (permissions: Record<string, string>) => void;
+  /** The pull request's reviewers as GitHub lists them now: those asked by the app's requests. */
+  askedOn: (number: number) => string[];
   /** Each review request a caller sent (`POST .../pulls/N/requested_reviewers`), in order. */
   reviewRequests: () => { number: number; reviewers: string[] }[];
   /**
