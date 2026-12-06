@@ -17,7 +17,12 @@ import {
   githubChange,
   MOCK_GITHUB_CHANGE,
 } from "./scenarios/githubChange";
-import { REVIEWER_CARD_MARKER, REVIEWER_CARD_TITLE, reviewerCard } from "./scenarios/reviewerCard";
+import {
+  REVIEWER_CARD_MARKER,
+  REVIEWER_CARD_TITLE,
+  REVIEWERS,
+  reviewerCard,
+} from "./scenarios/reviewerCard";
 import { shownCard } from "./stack";
 import { pressKey } from "./windowKeys";
 
@@ -279,8 +284,8 @@ test("github, crew reviewers: the menu lists only people who can approve, each w
     // The crewmate ranked four people; the author and who cannot approve never reach the menu.
     await expect(item(page, "@bob")).toBeVisible();
     await expect(item(page, "@dave")).toBeVisible();
-    await expect(menuOf(page)).toContainText("Changed src/meter.ts most recently");
-    await expect(menuOf(page)).toContainText("Owns the meter tests");
+    await expect(menuOf(page)).toContainText(REVIEWERS[0]?.why ?? "");
+    await expect(menuOf(page)).toContainText(REVIEWERS[3]?.why ?? "");
     await expect(menuOf(page).getByText("@octo-crew")).toHaveCount(0);
     await expect(menuOf(page).getByText("@carol")).toHaveCount(0);
     await regionShot(menuOf(page), test.info().outputPath("evidence", "menu-crew-reviewers.png"));
@@ -314,10 +319,9 @@ test("github, crew reviewers: the menu lists only people who can approve, each w
     expect(github.reviewRequests()).toEqual([{ number: 100, reviewers: ["bob"] }]);
     expect(github.readied()).toEqual([100]);
     // The card's strip now names who the approval waits on.
-    await expect(bodyIn(card.locator("[data-card-facts]")).locator("body")).toContainText(
-      "Approval waits on @alice, @bob",
-      { timeout: 20_000 },
-    );
+    await expect(
+      bodyIn(card.locator("[data-card-facts]")).locator('[data-fact="approval"]'),
+    ).toContainText(["alice", "bob"].map((login) => `@${login}`).join(", "), { timeout: 20_000 });
     // The task's activity line says whom the press asked.
     await expect(taskLine(page, "METE-1", "note").filter({ hasText: "@bob" })).toBeVisible({
       timeout: 20_000,
