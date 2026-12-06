@@ -75,6 +75,11 @@ struct PhonePanelCardPane: View {
         .onChange(of: model.session.homeHasPanelThreads) { _, available in
             if available && visible && shown { startThread() } else if !available { stopThread() }
         }
+        .onChange(of: model.panel(of: entryID), initial: true) { _, panel in
+            if visible && shown, let entry, panel?.source == "personal", (panel?.threadViews ?? []).contains(entry.view) {
+                startThread()
+            } else { stopThread() }
+        }
         .onChange(of: shown ? cardHeight : nil, initial: true) { _, height in if let height { row.height = height } }
         .onChange(of: visible, initial: true) { _, visible in if visible { model.seen(entryID) } }
         // INF-1208's direction C: only the shown card speaks for its page's text box, as a computer's card does.
