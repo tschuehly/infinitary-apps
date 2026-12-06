@@ -16,23 +16,23 @@ import { answering } from "./providerRequest";
 import { clickInBody } from "./stack";
 import { pressKey } from "./windowKeys";
 
-const answers: Record<string, string> = {
+const answers = {
   "Which edition is this?": "This is the paperback.",
   "Is this the complete translation?": "This is the complete translation.",
   "Does the paperback include a foreword?": "The paperback has a foreword.",
-};
+} as const;
 const answerEachRow: Scenario =
   () =>
   ({ isFirstmate, wantsStream, hasToolResults, latestUserTail }) => {
-    const question = Object.keys(answers).find((text) => latestUserTail.includes(text));
-    if (!isFirstmate && wantsStream && !hasToolResults && question) {
+    const match = Object.entries(answers).find(([text]) => latestUserTail.includes(text));
+    if (!isFirstmate && wantsStream && !hasToolResults && match) {
       return {
         calls: [
           {
             name: "reply",
             args: {
               card_id: "reader-anchor",
-              text: answers[question],
+              text: match[1],
               ...answering(latestUserTail),
             },
           },
