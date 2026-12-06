@@ -70008,6 +70008,387 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This panel stopped drawing.`;
   }
+  function panelThreadAnswered() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم الرد`;
+      case "de":
+        return `Beantwortet`;
+      case "es":
+        return `Respondido`;
+      case "fr":
+        return `Répondu`;
+      case "ja":
+        return `回答済み`;
+      case "ko":
+        return `답변됨`;
+      case "pt-BR":
+        return `Respondido`;
+      case "vi":
+        return `Đã trả lời`;
+      case "zh-Hans":
+        return `已回复`;
+      case "zh-Hant":
+        return `已回覆`;
+      case "en-XA":
+        return `[Åñšŵéŕéð ~~~]`;
+      case "ar-XB":
+        return `‮Answered‬`;
+    }
+    return `Answered`;
+  }
+  function panelThreadConfirm(input2) {
+    const card = input2.card;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تريد ربط الأسئلة بالمهمة ${task} وبطاقتها «${card}»؟`;
+      case "de":
+        return `Fragen mit ${task} und der Karte „${card}“ verbinden?`;
+      case "es":
+        return `¿Conectar las preguntas con ${task} y su tarjeta «${card}»?`;
+      case "fr":
+        return `Connecter les questions à ${task} et à sa carte « ${card} » ?`;
+      case "ja":
+        return `質問を${task}とそのカード「${card}」に接続しますか？`;
+      case "ko":
+        return `질문을 ${task} 및 해당 카드 “${card}”에 연결할까요?`;
+      case "pt-BR":
+        return `Conectar perguntas a ${task} e ao cartão “${card}”?`;
+      case "vi":
+        return `Kết nối câu hỏi với ${task} và thẻ “${card}” của tác vụ đó?`;
+      case "zh-Hans":
+        return `将问题连接到 ${task} 及其卡片“${card}”？`;
+      case "zh-Hant":
+        return `將問題連接到 ${task} 及其卡片「${card}」？`;
+      case "en-XA":
+        return `[Çöññéçţ ǫûéšţîöñš ţö ${task} áñð îţš çáŕð “${card}”? ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Connect questions to ‬${task}‮ and its card “‬${card}‮”?‬`;
+    }
+    return `Connect questions to ${task} and its card “${card}”?`;
+  }
+  function panelThreadConnect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ربط`;
+      case "de":
+        return `Verbinden`;
+      case "es":
+        return `Conectar`;
+      case "fr":
+        return `Connecter`;
+      case "ja":
+        return `接続`;
+      case "ko":
+        return `연결`;
+      case "pt-BR":
+        return `Conectar`;
+      case "vi":
+        return `Kết nối`;
+      case "zh-Hans":
+        return `连接`;
+      case "zh-Hant":
+        return `連接`;
+      case "en-XA":
+        return `[Çöññéçţ ~~~]`;
+      case "ar-XB":
+        return `‮Connect‬`;
+    }
+    return `Connect`;
+  }
+  function panelThreadContext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سياق الصف`;
+      case "de":
+        return `Zeilenkontext`;
+      case "es":
+        return `Contexto de la fila`;
+      case "fr":
+        return `Contexte de la ligne`;
+      case "ja":
+        return `行の情報`;
+      case "ko":
+        return `행 맥락`;
+      case "pt-BR":
+        return `Contexto da linha`;
+      case "vi":
+        return `Ngữ cảnh của hàng`;
+      case "zh-Hans":
+        return `行上下文`;
+      case "zh-Hant":
+        return `列的內容`;
+      case "en-XA":
+        return `[Ŕöŵ çöñţéẋţ ~~~~]`;
+      case "ar-XB":
+        return `‮Row context‬`;
+    }
+    return `Row context`;
+  }
+  function panelThreadDelivered() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم التسليم`;
+      case "de":
+        return `Zugestellt`;
+      case "es":
+        return `Entregado`;
+      case "fr":
+        return `Remis`;
+      case "ja":
+        return `配信済み`;
+      case "ko":
+        return `전달됨`;
+      case "pt-BR":
+        return `Entregue`;
+      case "vi":
+        return `Đã chuyển`;
+      case "zh-Hans":
+        return `已送达`;
+      case "zh-Hant":
+        return `已送達`;
+      case "en-XA":
+        return `[Ðéļîṽéŕéð ~~~]`;
+      case "ar-XB":
+        return `‮Delivered‬`;
+    }
+    return `Delivered`;
+  }
+  function panelThreadDisconnect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قطع الاتصال`;
+      case "de":
+        return `Verbindung trennen`;
+      case "es":
+        return `Desconectar`;
+      case "fr":
+        return `Déconnecter`;
+      case "ja":
+        return `接続解除`;
+      case "ko":
+        return `연결 해제`;
+      case "pt-BR":
+        return `Desconectar`;
+      case "vi":
+        return `Ngắt kết nối`;
+      case "zh-Hans":
+        return `断开连接`;
+      case "zh-Hant":
+        return `中斷連接`;
+      case "en-XA":
+        return `[Ðîšçöññéçţ ~~~~]`;
+      case "ar-XB":
+        return `‮Disconnect‬`;
+    }
+    return `Disconnect`;
+  }
+  function panelThreadOtherDraft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أرسل مسودة البطاقة الحالية أو امسحها قبل اختيار صف.`;
+      case "de":
+        return `Sende oder lösche den vorhandenen Kartenentwurf, bevor du eine Zeile auswählst.`;
+      case "es":
+        return `Envía o borra el borrador de la tarjeta antes de elegir una fila.`;
+      case "fr":
+        return `Envoyez ou effacez le brouillon de la carte avant de choisir une ligne.`;
+      case "ja":
+        return `行を選ぶ前に、カードの下書きを送信するか消去してください。`;
+      case "ko":
+        return `행을 선택하기 전에 기존 카드 초안을 보내거나 지우세요.`;
+      case "pt-BR":
+        return `Envie ou limpe o rascunho do cartão antes de escolher uma linha.`;
+      case "vi":
+        return `Gửi hoặc xóa bản nháp hiện có trước khi chọn một hàng.`;
+      case "zh-Hans":
+        return `选择行之前，请发送或清除现有卡片草稿。`;
+      case "zh-Hant":
+        return `選擇列之前，請傳送或清除現有卡片草稿。`;
+      case "en-XA":
+        return `[Šéñð öŕ çļéáŕ ţĥé éẋîšţîñĝ çáŕð ðŕáƒţ ƀéƒöŕé çĥööšîñĝ á ŕöŵ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Send or clear the existing card draft before choosing a row.‬`;
+    }
+    return `Send or clear the existing card draft before choosing a row.`;
+  }
+  function panelThreadQueued() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في قائمة الانتظار`;
+      case "de":
+        return `In Warteschlange`;
+      case "es":
+        return `En cola`;
+      case "fr":
+        return `En attente`;
+      case "ja":
+        return `送信待ち`;
+      case "ko":
+        return `대기 중`;
+      case "pt-BR":
+        return `Na fila`;
+      case "vi":
+        return `Đang chờ`;
+      case "zh-Hans":
+        return `排队中`;
+      case "zh-Hant":
+        return `佇列中`;
+      case "en-XA":
+        return `[Ǫûéûéð ~~]`;
+      case "ar-XB":
+        return `‮Queued‬`;
+    }
+    return `Queued`;
+  }
+  function panelThreadRecover() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف هذا الإرسال والاحتفاظ بالمسودة`;
+      case "de":
+        return `Diesen Versand stoppen und Entwurf behalten`;
+      case "es":
+        return `Detener este envío y conservar el borrador`;
+      case "fr":
+        return `Arrêter cet envoi et conserver le brouillon`;
+      case "ja":
+        return `この送信を中止して下書きを残す`;
+      case "ko":
+        return `이 전송을 중지하고 초안 유지`;
+      case "pt-BR":
+        return `Interromper este envio e manter o rascunho`;
+      case "vi":
+        return `Dừng gửi và giữ bản nháp`;
+      case "zh-Hans":
+        return `停止此次发送并保留草稿`;
+      case "zh-Hant":
+        return `停止此次傳送並保留草稿`;
+      case "en-XA":
+        return `[Šţöþ ţĥîš šéñð áñð ķééþ ţĥé ðŕáƒţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stop this send and keep the draft‬`;
+    }
+    return `Stop this send and keep the draft`;
+  }
+  function panelThreadRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُقبل`;
+      case "de":
+        return `Nicht angenommen`;
+      case "es":
+        return `No aceptado`;
+      case "fr":
+        return `Non accepté`;
+      case "ja":
+        return `受け付けられませんでした`;
+      case "ko":
+        return `수락되지 않음`;
+      case "pt-BR":
+        return `Não aceito`;
+      case "vi":
+        return `Không được chấp nhận`;
+      case "zh-Hans":
+        return `未接受`;
+      case "zh-Hant":
+        return `未接受`;
+      case "en-XA":
+        return `[Ñöţ áççéþţéð ~~~~]`;
+      case "ar-XB":
+        return `‮Not accepted‬`;
+    }
+    return `Not accepted`;
+  }
+  function panelThreadSwitchBlocked(input2) {
+    const first = input2.first;
+    const second = input2.second;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أرسل سؤالك عن ${first} أو امسحه قبل الانتقال إلى ${second}.`;
+      case "de":
+        return `Sende oder lösche deine Frage zu ${first}, bevor du zu ${second} wechselst.`;
+      case "es":
+        return `Envía o borra tu pregunta sobre ${first} antes de cambiar a ${second}.`;
+      case "fr":
+        return `Envoyez ou effacez votre question sur ${first} avant de passer à ${second}.`;
+      case "ja":
+        return `${second}に切り替える前に、${first}についての質問を送信するか消去してください。`;
+      case "ko":
+        return `${second}(으)로 전환하기 전에 ${first}에 관한 질문을 보내거나 지우세요.`;
+      case "pt-BR":
+        return `Envie ou apague sua pergunta sobre ${first} antes de mudar para ${second}.`;
+      case "vi":
+        return `Hãy gửi hoặc xóa câu hỏi về ${first} trước khi chuyển sang ${second}.`;
+      case "zh-Hans":
+        return `切换到 ${second} 前，请发送或清除关于 ${first} 的问题。`;
+      case "zh-Hant":
+        return `切換至 ${second} 前，請傳送或清除關於 ${first} 的問題。`;
+      case "en-XA":
+        return `[Šéñð öŕ çļéáŕ ýöûŕ ǫûéšţîöñ áƀöûţ ${first} ƀéƒöŕé šŵîţçĥîñĝ ţö ${second}. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Send or clear your question about ‬${first}‮ before switching to ‬${second}‮.‬`;
+    }
+    return `Send or clear your question about ${first} before switching to ${second}.`;
+  }
+  function panelThreadUnavailable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذه المحادثة غير متاحة.`;
+      case "de":
+        return `Diese Unterhaltung ist nicht verfügbar.`;
+      case "es":
+        return `Esta conversación no está disponible.`;
+      case "fr":
+        return `Cette conversation est indisponible.`;
+      case "ja":
+        return `この会話は利用できません。`;
+      case "ko":
+        return `이 대화를 사용할 수 없습니다.`;
+      case "pt-BR":
+        return `Esta conversa está indisponível.`;
+      case "vi":
+        return `Cuộc trò chuyện này không khả dụng.`;
+      case "zh-Hans":
+        return `此对话不可用。`;
+      case "zh-Hant":
+        return `此對話無法使用。`;
+      case "en-XA":
+        return `[Ţĥîš çöñṽéŕšáţîöñ îš ûñáṽáîļáƀļé. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This conversation is unavailable.‬`;
+    }
+    return `This conversation is unavailable.`;
+  }
+  function panelThreadUnknown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حالة التسليم غير معروفة`;
+      case "de":
+        return `Zustellung unbekannt`;
+      case "es":
+        return `Entrega desconocida`;
+      case "fr":
+        return `Remise inconnue`;
+      case "ja":
+        return `配信状況不明`;
+      case "ko":
+        return `전달 상태 알 수 없음`;
+      case "pt-BR":
+        return `Entrega desconhecida`;
+      case "vi":
+        return `Không rõ trạng thái chuyển`;
+      case "zh-Hans":
+        return `送达状态未知`;
+      case "zh-Hant":
+        return `送達狀態未知`;
+      case "en-XA":
+        return `[Ðéļîṽéŕý ûñķñöŵñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Delivery unknown‬`;
+    }
+    return `Delivery unknown`;
+  }
   function panelUnresponsiveLine() {
     switch (currentLanguage()) {
       case "ar":
@@ -165253,6 +165634,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelSettingsUsage,
     panelStillWorking,
     panelStoppedLine,
+    panelThreadAnswered,
+    panelThreadConfirm,
+    panelThreadConnect,
+    panelThreadContext,
+    panelThreadDelivered,
+    panelThreadDisconnect,
+    panelThreadOtherDraft,
+    panelThreadQueued,
+    panelThreadRecover,
+    panelThreadRefused,
+    panelThreadSwitchBlocked,
+    panelThreadUnavailable,
+    panelThreadUnknown,
     panelUnresponsiveLine,
     pastEndingAnOption,
     pastEndingAuthorWithdrawal,
@@ -170233,6 +170627,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelSettingsUsage": [],
     "panelStillWorking": [],
     "panelStoppedLine": [],
+    "panelThreadAnswered": [],
+    "panelThreadConfirm": ["card", "task"],
+    "panelThreadConnect": [],
+    "panelThreadContext": [],
+    "panelThreadDelivered": [],
+    "panelThreadDisconnect": [],
+    "panelThreadOtherDraft": [],
+    "panelThreadQueued": [],
+    "panelThreadRecover": [],
+    "panelThreadRefused": [],
+    "panelThreadSwitchBlocked": ["first", "second"],
+    "panelThreadUnavailable": [],
+    "panelThreadUnknown": [],
     "panelUnresponsiveLine": [],
     "pastEndingAnOption": [],
     "pastEndingAuthorWithdrawal": [],
@@ -173623,6 +174030,1671 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function answerWaitWords(since, now) {
     return `Answer ready · waiting ${formatDurationShort(Math.max(0, now - since))}`;
   }
+  function searchWords(words2) {
+    return words2.split(/[,、，]/).map((word) => word.trim()).filter(Boolean);
+  }
+  const KEYBOARD_COMMANDS = {
+    // The window's own commands, in the order command search lists them.
+    "commands.search": {
+      get label() {
+        return commandCommandsSearch();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "k", meta: true }]
+    },
+    // The way back from wherever focus is, a card's or a panel's frame included.
+    "focus.main-message": {
+      get label() {
+        return commandFocusMainMessage();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "l", meta: true }]
+    },
+    // The card's one field (INF-924): a reply, or words for a choice.
+    "focus.card-reply": {
+      get label() {
+        return commandFocusCardReply();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "l", meta: true, shift: true }],
+      get searchWords() {
+        return searchWords(commandFocusCardReplyWords());
+      }
+    },
+    // The shown card's own places (docs/keyboard.md, "Cards and frames"):
+    // its body to read and answer, and its buttons. No key of their own yet:
+    // chosen by name, and a person may give them one.
+    "focus.card-body": {
+      get label() {
+        return commandFocusCardBody();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // Focus only: a button is pressed by its own key, through the click's checks.
+    "focus.card-actions": {
+      get label() {
+        return commandFocusCardActions();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // The shown card's footer choices (docs/keyboard.md): ⌘1 the default,
+    // so the recommended step is always the same key, then the rest from the
+    // right edge leftward. A digit with ⌘ never types, so a reply and a card
+    // body keep their characters. The button's own click still decides: an
+    // unanswered question is not sent, and a pending or disabled button does
+    // not run.
+    "cards.choice-1": {
+      get label() {
+        return commandCardsChoice1();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: [{ key: "1", meta: true }],
+      get searchWords() {
+        return searchWords(commandCardsChoice1Words());
+      }
+    },
+    "cards.choice-2": {
+      get label() {
+        return commandCardsChoice2();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: [{ key: "2", meta: true }],
+      get searchWords() {
+        return searchWords(commandCardsChoice2Words());
+      }
+    },
+    "cards.choice-3": {
+      get label() {
+        return commandCardsChoice3();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: [{ key: "3", meta: true }],
+      get searchWords() {
+        return searchWords(commandCardsChoice3Words());
+      }
+    },
+    "cards.choice-4": {
+      get label() {
+        return commandCardsChoice4();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: [{ key: "4", meta: true }],
+      get searchWords() {
+        return searchWords(commandCardsChoice4Words());
+      }
+    },
+    // The window's parts in turn (docs/keyboard.md, "Parts of the window"):
+    // F6 as other desktop apps move between their panes. A function key needs
+    // no modifier; on a Mac it may need Fn, so it can be changed like any key.
+    "regions.next": {
+      get label() {
+        return commandRegionsNext();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "F6" }]
+    },
+    "regions.previous": {
+      get label() {
+        return commandRegionsPrevious();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "F6", shift: true }]
+    },
+    // The part of the window in a direction from the one focus is in
+    // (docs/keyboard.md, "Parts of the window"), read from where each part is
+    // drawn now. No key of their own: chosen by name, or given one.
+    "regions.left": {
+      get label() {
+        return commandRegionsLeft();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRegionsLeftWords());
+      }
+    },
+    "regions.down": {
+      get label() {
+        return commandRegionsDown();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRegionsDownWords());
+      }
+    },
+    "regions.up": {
+      get label() {
+        return commandRegionsUp();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRegionsUpWords());
+      }
+    },
+    "regions.right": {
+      get label() {
+        return commandRegionsRight();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRegionsRightWords());
+      }
+    },
+    // A key of a person's own for the arrows, Home, End, the page keys and
+    // Escape (docs/keyboard.md, "Moving by a key of your own"): each presses
+    // its key where focus is, so it does what that key does there. The main
+    // process runs them, because only it can press a real key in the window's
+    // page. No key of their own: given one, or chosen by name.
+    "move.left": {
+      get label() {
+        return commandMoveLeft();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMoveLeftWords());
+      }
+    },
+    "move.down": {
+      get label() {
+        return commandMoveDown();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMoveDownWords());
+      }
+    },
+    "move.up": {
+      get label() {
+        return commandMoveUp();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMoveUpWords());
+      }
+    },
+    "move.right": {
+      get label() {
+        return commandMoveRight();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMoveRightWords());
+      }
+    },
+    "move.first": {
+      get label() {
+        return commandMoveFirst();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMoveFirstWords());
+      }
+    },
+    "move.last": {
+      get label() {
+        return commandMoveLast();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMoveLastWords());
+      }
+    },
+    "move.page-up": {
+      get label() {
+        return commandMovePageUp();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMovePageUpWords());
+      }
+    },
+    "move.page-down": {
+      get label() {
+        return commandMovePageDown();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMovePageDownWords());
+      }
+    },
+    cancel: {
+      get label() {
+        return commandCancel();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCancelWords());
+      }
+    },
+    "crew.browse": {
+      get label() {
+        return commandCrewBrowse();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "c", meta: true, shift: true }]
+    },
+    "computers.previous": {
+      get label() {
+        return commandComputersPrevious();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    "computers.next": {
+      get label() {
+        return commandComputersNext();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // The top bar's project pill (docs/project-focus.md): its row opens with
+    // focus on the pills, and focus leaves by name.
+    "project-focus.open": {
+      get label() {
+        return commandProjectFocusOpen();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "p", meta: true, shift: true }],
+      get searchWords() {
+        return searchWords(commandProjectFocusOpenWords());
+      }
+    },
+    "project-focus.clear": {
+      get label() {
+        return commandProjectFocusClear();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandProjectFocusClearWords());
+      }
+    },
+    // ⇧⌘[ as a Mac reports it while ⌘ is down (`[` with Shift), and as the
+    // shifted character other input reports (`{` with Shift).
+    "cards.previous": {
+      get label() {
+        return commandCardsPrevious();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [
+        { key: "[", meta: true, shift: true },
+        { key: "{", meta: true, shift: true }
+      ]
+    },
+    "cards.next": {
+      get label() {
+        return commandCardsNext();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [
+        { key: "]", meta: true, shift: true },
+        { key: "}", meta: true, shift: true }
+      ]
+    },
+    // INF-4541: "N new" in keys - the next new card besides the shown one,
+    // beside ⇧⌘] for the next card; ⌥ held as a Mac reports it while ⌘ is down.
+    "cards.next-new": {
+      get label() {
+        return commandCardsNextNew();
+      },
+      get searchWords() {
+        return searchWords(commandCardsNextNewWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [
+        { key: "]", meta: true, alt: true, shift: true },
+        { key: "}", meta: true, alt: true, shift: true }
+      ]
+    },
+    // The list view of the main stage (docs/renderer.md, "The list view"),
+    // shared by every window; the key is the switch beside the pager's.
+    "cards.view": {
+      get label() {
+        return commandCardsView();
+      },
+      get searchWords() {
+        return searchWords(commandCardsViewWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "u", meta: true, shift: true }]
+    },
+    "cards.minimize": {
+      get label() {
+        return commandCardsMinimize();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "m", meta: true, shift: true }]
+    },
+    // INF-4002: every entry on the stage gets what its own minus does, in one
+    // move; on an empty stage the same key brings back every card put aside.
+    // ⌥ means every, as ⌥⌘M minimizes every window of a Mac app.
+    "cards.minimize-all": {
+      get label() {
+        return commandCardsMinimizeAll();
+      },
+      get searchWords() {
+        return searchWords(commandCardsMinimizeAllWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "m", meta: true, alt: true, shift: true }]
+    },
+    "cards.done": {
+      get label() {
+        return commandCardsDone();
+      },
+      get searchWords() {
+        return searchWords(commandCardsDoneWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: []
+    },
+    // INF-3108: the shown decision's way to say no, the app's Decline or the
+    // author's own, chosen by name; ⌘1-⌘4 also reach it by its place.
+    "cards.decline": {
+      get label() {
+        return commandCardsDecline();
+      },
+      get searchWords() {
+        return searchWords(commandCardsDeclineWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: []
+    },
+    "cards.maximize": {
+      get label() {
+        return commandCardsMaximize();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsMaximizeWords());
+      }
+    },
+    // INF-5167's plan: ⌘F finds words in the shown card, as ⌘F finds in a
+    // page; ⇧⌘F stays Find a task. ⌘G and ⇧⌘G step through the matches, as
+    // on every Mac app.
+    "cards.find": {
+      get label() {
+        return commandCardsFind();
+      },
+      get searchWords() {
+        return searchWords(commandCardsFindWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "f", meta: true }]
+    },
+    "cards.find-next": {
+      get label() {
+        return commandCardsFindNext();
+      },
+      get searchWords() {
+        return searchWords(commandCardsFindWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "g", meta: true }]
+    },
+    "cards.find-previous": {
+      get label() {
+        return commandCardsFindPrevious();
+      },
+      get searchWords() {
+        return searchWords(commandCardsFindWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "g", meta: true, shift: true }]
+    },
+    // INF-8998's plan: Vim's / searches what is in front of the person, the
+    // shown card, or the tasks when no card is shown. One key runs one
+    // command, so this is its own command, with no key outside Vim and tmux.
+    "cards.find-or-task": {
+      get label() {
+        return commandCardsFindOrTask();
+      },
+      get searchWords() {
+        return searchWords(commandCardsFindWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // Vim's normal-mode cursor in the shown card's body (docs/keyboard.md, "Selecting words by keys").
+    "cards.cursor": {
+      get label() {
+        return commandCardsCursor();
+      },
+      get searchWords() {
+        return searchWords(commandCardsCursorWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // Vim's visual mode in the shown card's body (docs/keyboard.md, "Selecting words by keys").
+    "cards.select-words": {
+      get label() {
+        return commandCardsSelectWords();
+      },
+      get searchWords() {
+        return searchWords(commandCardsSelectWordsWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    "cards.next-revision": {
+      get label() {
+        return commandCardsNextRevision();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsNextRevisionWords());
+      }
+    },
+    // Moving between the questions a card's body asks (docs/keyboard.md,
+    // "Moving between a card's questions"): the footer's stepper in keys.
+    "cards.next-question": {
+      get label() {
+        return commandCardsNextQuestion();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "j", meta: true }],
+      get searchWords() {
+        return searchWords(commandCardsQuestionWords());
+      }
+    },
+    "cards.previous-question": {
+      get label() {
+        return commandCardsPreviousQuestion();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "j", meta: true, shift: true }],
+      get searchWords() {
+        return searchWords(commandCardsQuestionWords());
+      }
+    },
+    "cards.unanswered-question": {
+      get label() {
+        return commandCardsUnansweredQuestion();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsQuestionWords());
+      }
+    },
+    // The shown card's thread folded into the card's foot, or beside it again
+    // (docs/card-threads.md, "The shell"): ⌘\ as a sidebar is shown or hidden.
+    "cards.point-at": {
+      get label() {
+        return commandCardsPointAt();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "a", meta: true, shift: true }],
+      get searchWords() {
+        return searchWords(commandCardsPointAtWords());
+      }
+    },
+    // The picture viewer's Save to Downloads, on the picture it shows (the
+    // design skill's PictureViewer, "The picture's menu").
+    "viewer.save-picture": {
+      get label() {
+        return commandViewerSavePicture();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "s", meta: true }],
+      get searchWords() {
+        return searchWords(commandViewerSavePictureWords());
+      }
+    },
+    "cards.thread": {
+      get label() {
+        return commandCardsThread();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "\\", meta: true }],
+      get searchWords() {
+        return searchWords(commandCardsThreadWords());
+      }
+    },
+    // The shown card's jump down in its thread, while the captain reads above
+    // its foot (docs/card-threads.md, "Keeping your place"): chosen by name.
+    "cards.thread-new": {
+      get label() {
+        return commandCardsThreadNew();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsThreadNewWords());
+      }
+    },
+    // The shown card's sound strip (docs/card-authoring.md, "Sound clips"):
+    // its Play or Pause, chosen by name.
+    "cards.sound": {
+      get label() {
+        return commandCardsSound();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsSoundWords());
+      }
+    },
+    // The shown task card's tabs (docs/task-card-tabs.md): Info, Cards,
+    // Activity (INF-2261), the crewmate's session and the browser's pages,
+    // and on a card about a task its way to them (INF-358). No key of their
+    // own yet: chosen by name.
+    "cards.show-info": {
+      get label() {
+        return commandCardsShowInfo();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowInfoWords());
+      }
+    },
+    "cards.show-cards": {
+      get label() {
+        return commandCardsShowCards();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowCardsWords());
+      }
+    },
+    "cards.show-activity": {
+      get label() {
+        return commandCardsShowActivity();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowActivityWords());
+      }
+    },
+    "cards.show-crewmate": {
+      get label() {
+        return commandCardsShowCrewmate();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowCrewmateWords());
+      }
+    },
+    "browser.control": {
+      get label() {
+        return commandBrowserControl();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandBrowserControlWords());
+      }
+    },
+    // The shown browser's address field while the captain holds its page
+    // (docs/task-browser.md, "Typing an address"): ⌘L stays the way to the
+    // main message, so a browser's ⌘L, ⌘V, Enter never sends a link there.
+    "browser.address": {
+      get label() {
+        return commandBrowserAddress();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "l", meta: true, alt: true }],
+      get searchWords() {
+        return searchWords(commandBrowserAddressWords());
+      }
+    },
+    // From the request docked beside a browser's page back to the page
+    // (docs/task-browser.md, "Asking for help"); ⇧⌘L goes the other way, to
+    // the request's field. Chosen by name.
+    "browser.page": {
+      get label() {
+        return commandBrowserPage();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandBrowserPageWords());
+      }
+    },
+    // From a card docked beside a browser's page to the card itself, where its
+    // choices are (docs/task-browser.md, "A card beside the page"). Chosen by
+    // name.
+    "browser.card": {
+      get label() {
+        return commandBrowserCard();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandBrowserCardWords());
+      }
+    },
+    // The shown task record's Move to a computer (docs/helper.md, "Moving a
+    // started task"): opens its picker, which saves nothing until Move.
+    "task.move-computer": {
+      get label() {
+        return commandTaskMoveComputer();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandTaskMoveComputerWords());
+      }
+    },
+    // The shown task record's Close as done (INF-3169's plan, piece 3): opens
+    // its one confirm, which closes nothing until its own Close as done.
+    "task.close-done": {
+      get label() {
+        return commandTaskCloseDone();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandTaskCloseDoneWords());
+      }
+    },
+    // The shown task record's Edit tags (docs/task-tags.md): opens its menu
+    // of the project's tags, each ticked on or off.
+    "task.edit-tags": {
+      get label() {
+        return commandTaskEditTags();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandTaskEditTagsWords());
+      }
+    },
+    "cards.show-browser": {
+      get label() {
+        return commandCardsShowBrowser();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowBrowserWords());
+      }
+    },
+    "cards.next-tab": {
+      get label() {
+        return commandCardsNextTab();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsNextTabWords());
+      }
+    },
+    "cards.previous-tab": {
+      get label() {
+        return commandCardsPreviousTab();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsPreviousTabWords());
+      }
+    },
+    "settings.open": {
+      get label() {
+        return commandSettingsOpen();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: ",", meta: true }]
+    },
+    // Chosen by name, and from the app menu's Keyboard Settings…, which no
+    // change of keys can take away.
+    "settings.keyboard": {
+      get label() {
+        return commandSettingsKeyboard();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // Settings → Panels (INF-2344), chosen by name: no default key.
+    "settings.panels": {
+      get label() {
+        return commandSettingsPanels();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsPanelsWords());
+      }
+    },
+    // The update notice is also reached by name; opening it grants no installation consent.
+    "updates.show": {
+      get label() {
+        return commandUpdatesShow();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandUpdatesShowWords());
+      }
+    },
+    // INF-2245: the update notice's Update later, chosen by name while an
+    // update saves the crew's work; a person may give it a key.
+    "updates.later": {
+      get label() {
+        return commandUpdatesLater();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandUpdatesLaterWords());
+      }
+    },
+    // The update notice's Update now, chosen by name once an update's save
+    // passed its limit and let it go, and only then (docs/alpha.md,
+    // "Saving work before an update"); a person may give it a key.
+    "updates.now": {
+      get label() {
+        return commandUpdatesNow();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandUpdatesNowWords());
+      }
+    },
+    // INF-2073: Settings → General's Check for updates, chosen by name; a person may give it a key.
+    "updates.check": {
+      get label() {
+        return commandUpdatesCheck();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandUpdatesCheckWords());
+      }
+    },
+    // INF-4012 direction 1: on a Mac that controls another, Settings → General's
+    // row for the first mate's computer's update, chosen by name; it asks before
+    // anything installs.
+    "updates.home": {
+      get label() {
+        return commandHomeUpdate();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandHomeUpdateWords());
+      }
+    },
+    // The newest release note again (docs/release-notes.md "Reading a note
+    // again"): chosen by name, and from the Help menu's What's New, like
+    // Keyboard settings; a person may give it a key.
+    "whats-new.show": {
+      get label() {
+        return commandWhatsNewShow();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandWhatsNewShowWords());
+      }
+    },
+    // /feedback in the main message box (docs/feedback.md): chosen by name,
+    // and from the Help menu's Send Feedback; a person may give it a key.
+    "feedback.start": {
+      get label() {
+        return commandFeedbackStart();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandFeedbackStartWords());
+      }
+    },
+    // The conversation at the front, at its newest round (docs/composer.md
+    // "The conversation"): chosen by name, so it opens after the line above
+    // the input has faded too. Its id is the one the reply note had, so a key
+    // the captain bound to it keeps working.
+    "firstmate.reply": {
+      get label() {
+        return commandFirstmateReply();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandFirstmateReplyWords());
+      }
+    },
+    // Taking back the newest message within a minute of sending it
+    // (docs/composer.md "The last turn"): chosen by name, with no default key.
+    "message.take-back": {
+      get label() {
+        return commandMessageTakeBack();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMessageTakeBackWords());
+      }
+    },
+    "settings.runbooks": {
+      get label() {
+        return commandSettingsRunbooks();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsRunbooksWords());
+      }
+    },
+    "runbooks.open-folder": {
+      get label() {
+        return commandRunbooksOpenFolder();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRunbooksOpenFolderWords());
+      }
+    },
+    // Settings → Usage (docs/usage.md), chosen by name: it has no default key.
+    "settings.usage": {
+      get label() {
+        return commandSettingsUsage();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsUsageWords());
+      }
+    },
+    // Settings → Automation (docs/automation.md), chosen by name: no default key.
+    "settings.automation": {
+      get label() {
+        return commandSettingsAutomation();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsAutomationWords());
+      }
+    },
+    // Settings → Integrations (docs/integrations.md), chosen by name: no default key.
+    "settings.integrations": {
+      get label() {
+        return commandSettingsIntegrations();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsIntegrationsWords());
+      }
+    },
+    "settings.secrets": {
+      get label() {
+        return commandSettingsSecrets();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsSecretsWords());
+      },
+      section: "secrets"
+    },
+    // INF-4718's plan, piece 2: starts the ask to move secrets from another tool
+    // in the message box, for the captain to name the tool; no default key.
+    "secrets.move": {
+      get label() {
+        return commandSecretsMove();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSecretsMoveWords());
+      },
+      section: "secrets"
+    },
+    // INF-9424's plan, part 3: picks a kunchenguid/firstmate folder (or drafts
+    // the words alone in a view) and goes home with the migration ask drafted in
+    // the message box without sending; no default key.
+    "projects.move-from-firstmate": {
+      get label() {
+        return commandProjectsMoveFromFirstmate();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandProjectsMoveFromFirstmateWords());
+      }
+    },
+    // Every running automation paused at once, as Settings → Automation's
+    // Pause all does; it opens Automation so the change is seen. No default key.
+    "automation.pause-all": {
+      get label() {
+        return commandAutomationPauseAll();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandAutomationPauseAllWords());
+      }
+    },
+    // The ambient music on or off (docs/ambient-music.md), kept for this
+    // window like Settings → Appearance's switch. ⌥⌘P, P for play (INF-5053).
+    "ambient.toggle": {
+      get label() {
+        return commandAmbientToggle();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "p", meta: true, alt: true }],
+      get searchWords() {
+        return searchWords(commandAmbientToggleWords());
+      }
+    },
+    // The sound button's style list (docs/ambient-music.md), open on the
+    // chosen style; it turns the music on first if it was off. No default key.
+    "ambient.style": {
+      get label() {
+        return commandAmbientStyle();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandAmbientStyleWords());
+      }
+    },
+    // Settings → Appearance's Group crew animation by project switch
+    // (docs/crew-orbits.md, "Grouping by project"), flipped. No default key.
+    "crew-grouping.toggle": {
+      get label() {
+        return commandCrewGroupingToggle();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCrewGroupingToggleWords());
+      }
+    },
+    // Tokens or estimated dollars, everywhere in Usage at once; it opens
+    // Usage, so the switch is seen, and the core remembers the choice.
+    "usage.unit": {
+      get label() {
+        return commandUsageUnit();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandUsageUnitWords());
+      }
+    },
+    // Usage's Wrapped view (docs/usage.md, "Wrapped"): opens Usage with the
+    // picture to post. No default key.
+    "usage.wrapped": {
+      get label() {
+        return commandUsageWrapped();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandUsageWrappedWords());
+      }
+    },
+    // Every account's allowance read again, as the spent-allowance card's
+    // Recheck allowance and Subscriptions' Refresh do: a login switched
+    // elsewhere is read first (docs/quota.md "A changed login"). No default key.
+    "allowance.recheck": {
+      get label() {
+        return commandAllowanceRecheck();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandAllowanceRecheckWords());
+      }
+    },
+    // The allowance reader sheet on the first Claude Code access row of this
+    // Mac's, with focus on its command (docs/quota.md, "An allowance reader").
+    // No default key.
+    "allowance.reader": {
+      get label() {
+        return commandAllowanceReader();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandAllowanceReaderWords());
+      }
+    },
+    // Check for new models on every account of this Mac's that has a free read,
+    // as each row's menu item does, opening Subscriptions so each row says how
+    // its check ended (docs/model-lists.md, "Checking one account now"). No default key.
+    "models.check": {
+      get label() {
+        return commandModelsCheck();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandModelsCheckWords());
+      }
+    },
+    // Devices, with the first computer whose update's save passed its limit and
+    // let it go chosen and focus on its Update now (docs/devices.md, "Saving work before an
+    // update"); chosen by name, and only where Devices shows.
+    "devices.update-now": {
+      get label() {
+        return commandDevicesUpdateNow();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandDevicesUpdateNowWords());
+      },
+      section: "devices"
+    },
+    // This Mac's own SSH connections to the Macs it added by their address,
+    // each it stopped trying tried once more (docs/devices.md, "Through the
+    // home's SSH"); chosen by name, and only where Devices shows.
+    "devices.try-again": {
+      get label() {
+        return commandDevicesTryAgain();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandDevicesTryAgainWords());
+      },
+      section: "devices"
+    },
+    // Control too, as the window always took it; the menu shows the first.
+    "size.larger": {
+      get label() {
+        return commandSizeLarger();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "view",
+      keys: [
+        { key: "+", meta: true },
+        { key: "=", meta: true },
+        { key: "+", ctrl: true },
+        { key: "=", ctrl: true }
+      ]
+    },
+    "size.smaller": {
+      get label() {
+        return commandSizeSmaller();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "view",
+      keys: [
+        { key: "-", meta: true },
+        { key: "-", ctrl: true }
+      ]
+    },
+    "size.reset": {
+      get label() {
+        return commandSizeReset();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "view",
+      keys: [
+        { key: "0", meta: true },
+        { key: "0", ctrl: true }
+      ]
+    },
+    "cards.go-to": {
+      get label() {
+        return commandCardsGoTo();
+      },
+      get searchWords() {
+        return searchWords(commandCardsGoToWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    "message.delete-to-line-start": {
+      get label() {
+        return commandMessageDeleteToLineStart();
+      },
+      scope: "message-field",
+      repeat: true,
+      risk: "edit",
+      keys: [{ key: "u", ctrl: true }]
+    },
+    "message.delete-to-line-end": {
+      get label() {
+        return commandMessageDeleteToLineEnd();
+      },
+      scope: "message-field",
+      repeat: true,
+      risk: "edit",
+      keys: [{ key: "k", ctrl: true }]
+    },
+    "message.delete-word-before": {
+      get label() {
+        return commandMessageDeleteWordBefore();
+      },
+      scope: "message-field",
+      repeat: true,
+      risk: "edit",
+      keys: [{ key: "w", ctrl: true }]
+    },
+    "message.put-back-deleted": {
+      get label() {
+        return commandMessagePutBackDeleted();
+      },
+      scope: "message-field",
+      repeat: true,
+      risk: "edit",
+      keys: [{ key: "y", ctrl: true }]
+    },
+    "message.scroll-card-down": {
+      get label() {
+        return commandMessageScrollCardDown();
+      },
+      get searchWords() {
+        return searchWords(commandMessageScrollCardDownWords());
+      },
+      scope: "message-field",
+      repeat: true,
+      risk: "view",
+      keys: [{ key: "PageDown" }]
+    },
+    "message.scroll-card-up": {
+      get label() {
+        return commandMessageScrollCardUp();
+      },
+      get searchWords() {
+        return searchWords(commandMessageScrollCardUpWords());
+      },
+      scope: "message-field",
+      repeat: true,
+      risk: "view",
+      keys: [{ key: "PageUp" }]
+    },
+    "message.recall": {
+      get label() {
+        return commandMessageRecall();
+      },
+      scope: "main-message",
+      repeat: false,
+      risk: "edit",
+      keys: [{ key: "ArrowUp" }, { key: "p", ctrl: true }]
+    }
+  };
+  function isWindowCommand(id2) {
+    return KEYBOARD_COMMANDS[id2].scope === "window";
+  }
+  function isShellCommand(id2) {
+    const command = KEYBOARD_COMMANDS[id2];
+    return command.runs === "shell";
+  }
+  const COMMAND_IDS = Object.keys(KEYBOARD_COMMANDS);
+  COMMAND_IDS.filter(isShellCommand);
+  COMMAND_IDS.filter(
+    (id2) => isWindowCommand(id2) && !isShellCommand(id2)
+  );
+  function systemChord(chord, system) {
+    if (system === "mac" || !chord.meta && !chord.ctrl) return chord;
+    if (chord.ctrl) return null;
+    return {
+      key: chord.key,
+      ctrl: true,
+      ...chord.alt ? { alt: true } : {},
+      ...chord.shift ? { shift: true } : {}
+    };
+  }
+  function systemKeys(keys, system) {
+    if (system === "mac") return keys;
+    const pressed2 = [];
+    for (const binding of keys) {
+      const first = systemChord(binding, system);
+      const second = binding.second ? systemChord(binding.second, system) : void 0;
+      if (!first || second === null) continue;
+      const next2 = {
+        ...first,
+        ...second ? { second } : {},
+        ...binding.when ? { when: binding.when } : {}
+      };
+      if (!pressed2.some((kept) => JSON.stringify(kept) === JSON.stringify(next2))) pressed2.push(next2);
+    }
+    return pressed2;
+  }
+  function catalogKeys(id2, system = "mac") {
+    return systemKeys(KEYBOARD_COMMANDS[id2].keys, system);
+  }
+  function catalogBindings(system) {
+    return Object.fromEntries(
+      COMMAND_IDS.map((id2) => [id2, catalogKeys(id2, system)])
+    );
+  }
+  catalogBindings("mac");
+  const PANEL_CARD_WIDTHS = ["regular", "wide", "full"];
+  const panelCardWidthSchema = _enum(PANEL_CARD_WIDTHS);
+  const PANEL_CARD_HEIGHTS = ["content", "fill"];
+  const panelCardHeightSchema = _enum(PANEL_CARD_HEIGHTS);
+  const PANEL_HEADER_ICONS = [
+    "open",
+    "search",
+    "add",
+    "list",
+    "note",
+    "filter",
+    "clock",
+    "chart"
+  ];
+  const panelHeaderIconSchema = _enum(PANEL_HEADER_ICONS);
+  const PANEL_HEADER_MAX = 3;
+  const PANEL_COMMANDS_MAX = 16;
+  const PANEL_CARD_VIEWS_MAX = 16;
+  const PANEL_CARD_DATA_MAX_BYTES = 3072;
+  const PANEL_CARD_KEPT_MAX_BYTES = 4096;
+  const PANEL_NAME_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+  const panelNameSchema = string().min(1).max(32).regex(PANEL_NAME_PATTERN, "kebab-case");
+  const PANEL_CARD_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/;
+  const panelCardIdSchema = string().regex(PANEL_CARD_ID_PATTERN, "a plain id");
+  const panelCardTitleSchema = string().min(1).max(80);
+  const storeValueSchema$1 = lazy(
+    () => union([
+      _null(),
+      boolean(),
+      number().finite(),
+      string(),
+      array(storeValueSchema$1),
+      record(string(), storeValueSchema$1)
+    ])
+  );
+  const panelCardDataSchema = storeValueSchema$1.refine(
+    (value) => JSON.stringify(value).length <= PANEL_CARD_DATA_MAX_BYTES,
+    `a card's data is at most ${PANEL_CARD_DATA_MAX_BYTES} bytes of JSON`
+  );
+  storeValueSchema$1.refine(
+    (value) => new TextEncoder().encode(JSON.stringify(value)).byteLength <= PANEL_CARD_KEPT_MAX_BYTES,
+    `a card keeps at most ${PANEL_CARD_KEPT_MAX_BYTES} bytes of JSON`
+  );
+  const panelCardDeclarationSchema = strictObject({
+    view: panelNameSchema,
+    title: panelCardTitleSchema,
+    width: panelCardWidthSchema.optional(),
+    height: panelCardHeightSchema.optional(),
+    data: panelCardDataSchema.optional()
+  });
+  const panelHeaderButtonSchema = strictObject({
+    id: panelNameSchema,
+    icon: panelHeaderIconSchema,
+    label: string().min(1).max(40),
+    emits: panelNameSchema.optional(),
+    data: panelCardDataSchema.optional()
+  });
+  const PANEL_COMMAND_WORDS_MAX = 8;
+  const PANEL_COMMAND_WORD_MAX = 24;
+  const panelCommandDeclarationSchema = strictObject({
+    id: panelNameSchema,
+    label: string().min(1).max(60),
+    emits: panelNameSchema.optional(),
+    presses: panelNameSchema.optional(),
+    asks: panelNameSchema.optional(),
+    data: panelCardDataSchema.optional(),
+    key: string().min(1).max(12).refine((key) => parseSuggestedKey(key) !== null, "a key as a Mac writes it, such as ⌘B").optional(),
+    words: array(string().min(1).max(PANEL_COMMAND_WORD_MAX).regex(/^\S+$/, "one word")).max(PANEL_COMMAND_WORDS_MAX).optional()
+  }).refine(
+    (command) => [command.emits, command.presses, command.asks].filter((name) => name !== void 0).length === 1,
+    "a command either emits a card, presses a header button or asks the panel"
+  );
+  strictObject({
+    id: panelCardIdSchema.optional(),
+    view: panelNameSchema,
+    title: panelCardTitleSchema,
+    width: panelCardWidthSchema.optional(),
+    height: panelCardHeightSchema.optional(),
+    data: panelCardDataSchema.optional()
+  });
+  const panelCardsDeclarationSchema = record(panelNameSchema, panelCardDeclarationSchema).refine(
+    (cards) => Object.keys(cards).length <= PANEL_CARD_VIEWS_MAX,
+    `at most ${PANEL_CARD_VIEWS_MAX} named cards`
+  );
+  const panelHeaderSchema = array(panelHeaderButtonSchema).max(PANEL_HEADER_MAX);
+  const panelCommandsSchema = array(panelCommandDeclarationSchema).max(PANEL_COMMANDS_MAX);
+  const MODIFIER_GLYPHS = {
+    "⌃": "ctrl",
+    "⌥": "alt",
+    "⇧": "shift",
+    "⌘": "meta"
+  };
+  function parseSuggestedKey(text) {
+    const chord = { key: "" };
+    let rest = text;
+    while (rest.length > 0) {
+      const modifier = MODIFIER_GLYPHS[rest[0]];
+      if (!modifier) break;
+      if (chord[modifier]) return null;
+      chord[modifier] = true;
+      rest = rest.slice(1);
+    }
+    if (/^F([1-9]|1[0-9]|2[0-4])$/.test(rest)) return { ...chord, key: rest };
+    if ([...rest].length !== 1 || /\s/.test(rest)) return null;
+    return { ...chord, key: /^[A-Za-z]$/.test(rest) ? rest.toLowerCase() : rest };
+  }
+  const panelThreadRowSchema = strictObject({
+    id: string().min(1).max(240),
+    label: string().min(1).max(240),
+    snapshot: string().max(2e3)
+  });
   const NOTE_LINE_POINTS_MAX = 256;
   const NOTE_PLACE_LINES_MAX = 8;
   const pixel = number().int().nonnegative();
@@ -173662,7 +175734,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** Where in the part's picture the note points (`card-note-places.md`). */
     place: notePlaceSchema.optional(),
     /** The running page the note marks, in place of a part of a card. */
-    page: notePageSchema.optional()
+    page: notePageSchema.optional(),
+    /** A personal panel row, identified independently of the card body. */
+    row: panelThreadRowSchema.optional(),
+    /** The native draft's panel and view; delivery replaces it with the authorized binding's source. */
+    panelRowSource: object({ panel: string().min(1).max(240), view: string().min(1).max(240) }).strict().optional(),
+    /** A native send awaiting reconciliation; never part of a delivered row note. */
+    panelDelivery: object({
+      requestId: string().min(1).max(128),
+      bindingId: string().min(1).max(240),
+      panel: string().min(1).max(240).optional(),
+      view: string().min(1).max(240).optional()
+    }).optional()
   });
   const cardNotesSchema = array(cardNoteSchema);
   const cardReadsSchema = array(string().min(1).max(64)).max(64);
@@ -179473,1666 +181556,6 @@ ${FRAME_KEYBOARD_SCRIPT}
   function isDrawingSource(src) {
     return src.startsWith(DRAWING_SOURCE_PREFIX);
   }
-  function searchWords(words2) {
-    return words2.split(/[,、，]/).map((word) => word.trim()).filter(Boolean);
-  }
-  const KEYBOARD_COMMANDS = {
-    // The window's own commands, in the order command search lists them.
-    "commands.search": {
-      get label() {
-        return commandCommandsSearch();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "k", meta: true }]
-    },
-    // The way back from wherever focus is, a card's or a panel's frame included.
-    "focus.main-message": {
-      get label() {
-        return commandFocusMainMessage();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "l", meta: true }]
-    },
-    // The card's one field (INF-924): a reply, or words for a choice.
-    "focus.card-reply": {
-      get label() {
-        return commandFocusCardReply();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "l", meta: true, shift: true }],
-      get searchWords() {
-        return searchWords(commandFocusCardReplyWords());
-      }
-    },
-    // The shown card's own places (docs/keyboard.md, "Cards and frames"):
-    // its body to read and answer, and its buttons. No key of their own yet:
-    // chosen by name, and a person may give them one.
-    "focus.card-body": {
-      get label() {
-        return commandFocusCardBody();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
-    },
-    // Focus only: a button is pressed by its own key, through the click's checks.
-    "focus.card-actions": {
-      get label() {
-        return commandFocusCardActions();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
-    },
-    // The shown card's footer choices (docs/keyboard.md): ⌘1 the default,
-    // so the recommended step is always the same key, then the rest from the
-    // right edge leftward. A digit with ⌘ never types, so a reply and a card
-    // body keep their characters. The button's own click still decides: an
-    // unanswered question is not sent, and a pending or disabled button does
-    // not run.
-    "cards.choice-1": {
-      get label() {
-        return commandCardsChoice1();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "close",
-      keys: [{ key: "1", meta: true }],
-      get searchWords() {
-        return searchWords(commandCardsChoice1Words());
-      }
-    },
-    "cards.choice-2": {
-      get label() {
-        return commandCardsChoice2();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "close",
-      keys: [{ key: "2", meta: true }],
-      get searchWords() {
-        return searchWords(commandCardsChoice2Words());
-      }
-    },
-    "cards.choice-3": {
-      get label() {
-        return commandCardsChoice3();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "close",
-      keys: [{ key: "3", meta: true }],
-      get searchWords() {
-        return searchWords(commandCardsChoice3Words());
-      }
-    },
-    "cards.choice-4": {
-      get label() {
-        return commandCardsChoice4();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "close",
-      keys: [{ key: "4", meta: true }],
-      get searchWords() {
-        return searchWords(commandCardsChoice4Words());
-      }
-    },
-    // The window's parts in turn (docs/keyboard.md, "Parts of the window"):
-    // F6 as other desktop apps move between their panes. A function key needs
-    // no modifier; on a Mac it may need Fn, so it can be changed like any key.
-    "regions.next": {
-      get label() {
-        return commandRegionsNext();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "F6" }]
-    },
-    "regions.previous": {
-      get label() {
-        return commandRegionsPrevious();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "F6", shift: true }]
-    },
-    // The part of the window in a direction from the one focus is in
-    // (docs/keyboard.md, "Parts of the window"), read from where each part is
-    // drawn now. No key of their own: chosen by name, or given one.
-    "regions.left": {
-      get label() {
-        return commandRegionsLeft();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandRegionsLeftWords());
-      }
-    },
-    "regions.down": {
-      get label() {
-        return commandRegionsDown();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandRegionsDownWords());
-      }
-    },
-    "regions.up": {
-      get label() {
-        return commandRegionsUp();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandRegionsUpWords());
-      }
-    },
-    "regions.right": {
-      get label() {
-        return commandRegionsRight();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandRegionsRightWords());
-      }
-    },
-    // A key of a person's own for the arrows, Home, End, the page keys and
-    // Escape (docs/keyboard.md, "Moving by a key of your own"): each presses
-    // its key where focus is, so it does what that key does there. The main
-    // process runs them, because only it can press a real key in the window's
-    // page. No key of their own: given one, or chosen by name.
-    "move.left": {
-      get label() {
-        return commandMoveLeft();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: true,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandMoveLeftWords());
-      }
-    },
-    "move.down": {
-      get label() {
-        return commandMoveDown();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: true,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandMoveDownWords());
-      }
-    },
-    "move.up": {
-      get label() {
-        return commandMoveUp();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: true,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandMoveUpWords());
-      }
-    },
-    "move.right": {
-      get label() {
-        return commandMoveRight();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: true,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandMoveRightWords());
-      }
-    },
-    "move.first": {
-      get label() {
-        return commandMoveFirst();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandMoveFirstWords());
-      }
-    },
-    "move.last": {
-      get label() {
-        return commandMoveLast();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandMoveLastWords());
-      }
-    },
-    "move.page-up": {
-      get label() {
-        return commandMovePageUp();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: true,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandMovePageUpWords());
-      }
-    },
-    "move.page-down": {
-      get label() {
-        return commandMovePageDown();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: true,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandMovePageDownWords());
-      }
-    },
-    cancel: {
-      get label() {
-        return commandCancel();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCancelWords());
-      }
-    },
-    "crew.browse": {
-      get label() {
-        return commandCrewBrowse();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "c", meta: true, shift: true }]
-    },
-    "computers.previous": {
-      get label() {
-        return commandComputersPrevious();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
-    },
-    "computers.next": {
-      get label() {
-        return commandComputersNext();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
-    },
-    // The top bar's project pill (docs/project-focus.md): its row opens with
-    // focus on the pills, and focus leaves by name.
-    "project-focus.open": {
-      get label() {
-        return commandProjectFocusOpen();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [{ key: "p", meta: true, shift: true }],
-      get searchWords() {
-        return searchWords(commandProjectFocusOpenWords());
-      }
-    },
-    "project-focus.clear": {
-      get label() {
-        return commandProjectFocusClear();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandProjectFocusClearWords());
-      }
-    },
-    // ⇧⌘[ as a Mac reports it while ⌘ is down (`[` with Shift), and as the
-    // shifted character other input reports (`{` with Shift).
-    "cards.previous": {
-      get label() {
-        return commandCardsPrevious();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [
-        { key: "[", meta: true, shift: true },
-        { key: "{", meta: true, shift: true }
-      ]
-    },
-    "cards.next": {
-      get label() {
-        return commandCardsNext();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [
-        { key: "]", meta: true, shift: true },
-        { key: "}", meta: true, shift: true }
-      ]
-    },
-    // INF-4541: "N new" in keys - the next new card besides the shown one,
-    // beside ⇧⌘] for the next card; ⌥ held as a Mac reports it while ⌘ is down.
-    "cards.next-new": {
-      get label() {
-        return commandCardsNextNew();
-      },
-      get searchWords() {
-        return searchWords(commandCardsNextNewWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [
-        { key: "]", meta: true, alt: true, shift: true },
-        { key: "}", meta: true, alt: true, shift: true }
-      ]
-    },
-    // The list view of the main stage (docs/renderer.md, "The list view"),
-    // shared by every window; the key is the switch beside the pager's.
-    "cards.view": {
-      get label() {
-        return commandCardsView();
-      },
-      get searchWords() {
-        return searchWords(commandCardsViewWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [{ key: "u", meta: true, shift: true }]
-    },
-    "cards.minimize": {
-      get label() {
-        return commandCardsMinimize();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [{ key: "m", meta: true, shift: true }]
-    },
-    // INF-4002: every entry on the stage gets what its own minus does, in one
-    // move; on an empty stage the same key brings back every card put aside.
-    // ⌥ means every, as ⌥⌘M minimizes every window of a Mac app.
-    "cards.minimize-all": {
-      get label() {
-        return commandCardsMinimizeAll();
-      },
-      get searchWords() {
-        return searchWords(commandCardsMinimizeAllWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [{ key: "m", meta: true, alt: true, shift: true }]
-    },
-    "cards.done": {
-      get label() {
-        return commandCardsDone();
-      },
-      get searchWords() {
-        return searchWords(commandCardsDoneWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "close",
-      keys: []
-    },
-    // INF-3108: the shown decision's way to say no, the app's Decline or the
-    // author's own, chosen by name; ⌘1-⌘4 also reach it by its place.
-    "cards.decline": {
-      get label() {
-        return commandCardsDecline();
-      },
-      get searchWords() {
-        return searchWords(commandCardsDeclineWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "close",
-      keys: []
-    },
-    "cards.maximize": {
-      get label() {
-        return commandCardsMaximize();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsMaximizeWords());
-      }
-    },
-    // INF-5167's plan: ⌘F finds words in the shown card, as ⌘F finds in a
-    // page; ⇧⌘F stays Find a task. ⌘G and ⇧⌘G step through the matches, as
-    // on every Mac app.
-    "cards.find": {
-      get label() {
-        return commandCardsFind();
-      },
-      get searchWords() {
-        return searchWords(commandCardsFindWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "f", meta: true }]
-    },
-    "cards.find-next": {
-      get label() {
-        return commandCardsFindNext();
-      },
-      get searchWords() {
-        return searchWords(commandCardsFindWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "g", meta: true }]
-    },
-    "cards.find-previous": {
-      get label() {
-        return commandCardsFindPrevious();
-      },
-      get searchWords() {
-        return searchWords(commandCardsFindWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "g", meta: true, shift: true }]
-    },
-    // INF-8998's plan: Vim's / searches what is in front of the person, the
-    // shown card, or the tasks when no card is shown. One key runs one
-    // command, so this is its own command, with no key outside Vim and tmux.
-    "cards.find-or-task": {
-      get label() {
-        return commandCardsFindOrTask();
-      },
-      get searchWords() {
-        return searchWords(commandCardsFindWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
-    },
-    // Vim's normal-mode cursor in the shown card's body (docs/keyboard.md, "Selecting words by keys").
-    "cards.cursor": {
-      get label() {
-        return commandCardsCursor();
-      },
-      get searchWords() {
-        return searchWords(commandCardsCursorWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
-    },
-    // Vim's visual mode in the shown card's body (docs/keyboard.md, "Selecting words by keys").
-    "cards.select-words": {
-      get label() {
-        return commandCardsSelectWords();
-      },
-      get searchWords() {
-        return searchWords(commandCardsSelectWordsWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
-    },
-    "cards.next-revision": {
-      get label() {
-        return commandCardsNextRevision();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsNextRevisionWords());
-      }
-    },
-    // Moving between the questions a card's body asks (docs/keyboard.md,
-    // "Moving between a card's questions"): the footer's stepper in keys.
-    "cards.next-question": {
-      get label() {
-        return commandCardsNextQuestion();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "j", meta: true }],
-      get searchWords() {
-        return searchWords(commandCardsQuestionWords());
-      }
-    },
-    "cards.previous-question": {
-      get label() {
-        return commandCardsPreviousQuestion();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "j", meta: true, shift: true }],
-      get searchWords() {
-        return searchWords(commandCardsQuestionWords());
-      }
-    },
-    "cards.unanswered-question": {
-      get label() {
-        return commandCardsUnansweredQuestion();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsQuestionWords());
-      }
-    },
-    // The shown card's thread folded into the card's foot, or beside it again
-    // (docs/card-threads.md, "The shell"): ⌘\ as a sidebar is shown or hidden.
-    "cards.point-at": {
-      get label() {
-        return commandCardsPointAt();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "a", meta: true, shift: true }],
-      get searchWords() {
-        return searchWords(commandCardsPointAtWords());
-      }
-    },
-    // The picture viewer's Save to Downloads, on the picture it shows (the
-    // design skill's PictureViewer, "The picture's menu").
-    "viewer.save-picture": {
-      get label() {
-        return commandViewerSavePicture();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "s", meta: true }],
-      get searchWords() {
-        return searchWords(commandViewerSavePictureWords());
-      }
-    },
-    "cards.thread": {
-      get label() {
-        return commandCardsThread();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "\\", meta: true }],
-      get searchWords() {
-        return searchWords(commandCardsThreadWords());
-      }
-    },
-    // The shown card's jump down in its thread, while the captain reads above
-    // its foot (docs/card-threads.md, "Keeping your place"): chosen by name.
-    "cards.thread-new": {
-      get label() {
-        return commandCardsThreadNew();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsThreadNewWords());
-      }
-    },
-    // The shown card's sound strip (docs/card-authoring.md, "Sound clips"):
-    // its Play or Pause, chosen by name.
-    "cards.sound": {
-      get label() {
-        return commandCardsSound();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsSoundWords());
-      }
-    },
-    // The shown task card's tabs (docs/task-card-tabs.md): Info, Cards,
-    // Activity (INF-2261), the crewmate's session and the browser's pages,
-    // and on a card about a task its way to them (INF-358). No key of their
-    // own yet: chosen by name.
-    "cards.show-info": {
-      get label() {
-        return commandCardsShowInfo();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsShowInfoWords());
-      }
-    },
-    "cards.show-cards": {
-      get label() {
-        return commandCardsShowCards();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsShowCardsWords());
-      }
-    },
-    "cards.show-activity": {
-      get label() {
-        return commandCardsShowActivity();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsShowActivityWords());
-      }
-    },
-    "cards.show-crewmate": {
-      get label() {
-        return commandCardsShowCrewmate();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsShowCrewmateWords());
-      }
-    },
-    "browser.control": {
-      get label() {
-        return commandBrowserControl();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandBrowserControlWords());
-      }
-    },
-    // The shown browser's address field while the captain holds its page
-    // (docs/task-browser.md, "Typing an address"): ⌘L stays the way to the
-    // main message, so a browser's ⌘L, ⌘V, Enter never sends a link there.
-    "browser.address": {
-      get label() {
-        return commandBrowserAddress();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "l", meta: true, alt: true }],
-      get searchWords() {
-        return searchWords(commandBrowserAddressWords());
-      }
-    },
-    // From the request docked beside a browser's page back to the page
-    // (docs/task-browser.md, "Asking for help"); ⇧⌘L goes the other way, to
-    // the request's field. Chosen by name.
-    "browser.page": {
-      get label() {
-        return commandBrowserPage();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandBrowserPageWords());
-      }
-    },
-    // From a card docked beside a browser's page to the card itself, where its
-    // choices are (docs/task-browser.md, "A card beside the page"). Chosen by
-    // name.
-    "browser.card": {
-      get label() {
-        return commandBrowserCard();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandBrowserCardWords());
-      }
-    },
-    // The shown task record's Move to a computer (docs/helper.md, "Moving a
-    // started task"): opens its picker, which saves nothing until Move.
-    "task.move-computer": {
-      get label() {
-        return commandTaskMoveComputer();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandTaskMoveComputerWords());
-      }
-    },
-    // The shown task record's Close as done (INF-3169's plan, piece 3): opens
-    // its one confirm, which closes nothing until its own Close as done.
-    "task.close-done": {
-      get label() {
-        return commandTaskCloseDone();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandTaskCloseDoneWords());
-      }
-    },
-    // The shown task record's Edit tags (docs/task-tags.md): opens its menu
-    // of the project's tags, each ticked on or off.
-    "task.edit-tags": {
-      get label() {
-        return commandTaskEditTags();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandTaskEditTagsWords());
-      }
-    },
-    "cards.show-browser": {
-      get label() {
-        return commandCardsShowBrowser();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsShowBrowserWords());
-      }
-    },
-    "cards.next-tab": {
-      get label() {
-        return commandCardsNextTab();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsNextTabWords());
-      }
-    },
-    "cards.previous-tab": {
-      get label() {
-        return commandCardsPreviousTab();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsPreviousTabWords());
-      }
-    },
-    "settings.open": {
-      get label() {
-        return commandSettingsOpen();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: ",", meta: true }]
-    },
-    // Chosen by name, and from the app menu's Keyboard Settings…, which no
-    // change of keys can take away.
-    "settings.keyboard": {
-      get label() {
-        return commandSettingsKeyboard();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
-    },
-    // Settings → Panels (INF-2344), chosen by name: no default key.
-    "settings.panels": {
-      get label() {
-        return commandSettingsPanels();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandSettingsPanelsWords());
-      }
-    },
-    // The update notice is also reached by name; opening it grants no installation consent.
-    "updates.show": {
-      get label() {
-        return commandUpdatesShow();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandUpdatesShowWords());
-      }
-    },
-    // INF-2245: the update notice's Update later, chosen by name while an
-    // update saves the crew's work; a person may give it a key.
-    "updates.later": {
-      get label() {
-        return commandUpdatesLater();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandUpdatesLaterWords());
-      }
-    },
-    // The update notice's Update now, chosen by name once an update's save
-    // passed its limit and let it go, and only then (docs/alpha.md,
-    // "Saving work before an update"); a person may give it a key.
-    "updates.now": {
-      get label() {
-        return commandUpdatesNow();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandUpdatesNowWords());
-      }
-    },
-    // INF-2073: Settings → General's Check for updates, chosen by name; a person may give it a key.
-    "updates.check": {
-      get label() {
-        return commandUpdatesCheck();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandUpdatesCheckWords());
-      }
-    },
-    // INF-4012 direction 1: on a Mac that controls another, Settings → General's
-    // row for the first mate's computer's update, chosen by name; it asks before
-    // anything installs.
-    "updates.home": {
-      get label() {
-        return commandHomeUpdate();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandHomeUpdateWords());
-      }
-    },
-    // The newest release note again (docs/release-notes.md "Reading a note
-    // again"): chosen by name, and from the Help menu's What's New, like
-    // Keyboard settings; a person may give it a key.
-    "whats-new.show": {
-      get label() {
-        return commandWhatsNewShow();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandWhatsNewShowWords());
-      }
-    },
-    // /feedback in the main message box (docs/feedback.md): chosen by name,
-    // and from the Help menu's Send Feedback; a person may give it a key.
-    "feedback.start": {
-      get label() {
-        return commandFeedbackStart();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandFeedbackStartWords());
-      }
-    },
-    // The conversation at the front, at its newest round (docs/composer.md
-    // "The conversation"): chosen by name, so it opens after the line above
-    // the input has faded too. Its id is the one the reply note had, so a key
-    // the captain bound to it keeps working.
-    "firstmate.reply": {
-      get label() {
-        return commandFirstmateReply();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandFirstmateReplyWords());
-      }
-    },
-    // Taking back the newest message within a minute of sending it
-    // (docs/composer.md "The last turn"): chosen by name, with no default key.
-    "message.take-back": {
-      get label() {
-        return commandMessageTakeBack();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "close",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandMessageTakeBackWords());
-      }
-    },
-    "settings.runbooks": {
-      get label() {
-        return commandSettingsRunbooks();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandSettingsRunbooksWords());
-      }
-    },
-    "runbooks.open-folder": {
-      get label() {
-        return commandRunbooksOpenFolder();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandRunbooksOpenFolderWords());
-      }
-    },
-    // Settings → Usage (docs/usage.md), chosen by name: it has no default key.
-    "settings.usage": {
-      get label() {
-        return commandSettingsUsage();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandSettingsUsageWords());
-      }
-    },
-    // Settings → Automation (docs/automation.md), chosen by name: no default key.
-    "settings.automation": {
-      get label() {
-        return commandSettingsAutomation();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandSettingsAutomationWords());
-      }
-    },
-    // Settings → Integrations (docs/integrations.md), chosen by name: no default key.
-    "settings.integrations": {
-      get label() {
-        return commandSettingsIntegrations();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandSettingsIntegrationsWords());
-      }
-    },
-    "settings.secrets": {
-      get label() {
-        return commandSettingsSecrets();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandSettingsSecretsWords());
-      },
-      section: "secrets"
-    },
-    // INF-4718's plan, piece 2: starts the ask to move secrets from another tool
-    // in the message box, for the captain to name the tool; no default key.
-    "secrets.move": {
-      get label() {
-        return commandSecretsMove();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandSecretsMoveWords());
-      },
-      section: "secrets"
-    },
-    // INF-9424's plan, part 3: picks a kunchenguid/firstmate folder (or drafts
-    // the words alone in a view) and goes home with the migration ask drafted in
-    // the message box without sending; no default key.
-    "projects.move-from-firstmate": {
-      get label() {
-        return commandProjectsMoveFromFirstmate();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandProjectsMoveFromFirstmateWords());
-      }
-    },
-    // Every running automation paused at once, as Settings → Automation's
-    // Pause all does; it opens Automation so the change is seen. No default key.
-    "automation.pause-all": {
-      get label() {
-        return commandAutomationPauseAll();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandAutomationPauseAllWords());
-      }
-    },
-    // The ambient music on or off (docs/ambient-music.md), kept for this
-    // window like Settings → Appearance's switch. ⌥⌘P, P for play (INF-5053).
-    "ambient.toggle": {
-      get label() {
-        return commandAmbientToggle();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [{ key: "p", meta: true, alt: true }],
-      get searchWords() {
-        return searchWords(commandAmbientToggleWords());
-      }
-    },
-    // The sound button's style list (docs/ambient-music.md), open on the
-    // chosen style; it turns the music on first if it was off. No default key.
-    "ambient.style": {
-      get label() {
-        return commandAmbientStyle();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandAmbientStyleWords());
-      }
-    },
-    // Settings → Appearance's Group crew animation by project switch
-    // (docs/crew-orbits.md, "Grouping by project"), flipped. No default key.
-    "crew-grouping.toggle": {
-      get label() {
-        return commandCrewGroupingToggle();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCrewGroupingToggleWords());
-      }
-    },
-    // Tokens or estimated dollars, everywhere in Usage at once; it opens
-    // Usage, so the switch is seen, and the core remembers the choice.
-    "usage.unit": {
-      get label() {
-        return commandUsageUnit();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandUsageUnitWords());
-      }
-    },
-    // Usage's Wrapped view (docs/usage.md, "Wrapped"): opens Usage with the
-    // picture to post. No default key.
-    "usage.wrapped": {
-      get label() {
-        return commandUsageWrapped();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandUsageWrappedWords());
-      }
-    },
-    // Every account's allowance read again, as the spent-allowance card's
-    // Recheck allowance and Subscriptions' Refresh do: a login switched
-    // elsewhere is read first (docs/quota.md "A changed login"). No default key.
-    "allowance.recheck": {
-      get label() {
-        return commandAllowanceRecheck();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandAllowanceRecheckWords());
-      }
-    },
-    // The allowance reader sheet on the first Claude Code access row of this
-    // Mac's, with focus on its command (docs/quota.md, "An allowance reader").
-    // No default key.
-    "allowance.reader": {
-      get label() {
-        return commandAllowanceReader();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandAllowanceReaderWords());
-      }
-    },
-    // Check for new models on every account of this Mac's that has a free read,
-    // as each row's menu item does, opening Subscriptions so each row says how
-    // its check ended (docs/model-lists.md, "Checking one account now"). No default key.
-    "models.check": {
-      get label() {
-        return commandModelsCheck();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandModelsCheckWords());
-      }
-    },
-    // Devices, with the first computer whose update's save passed its limit and
-    // let it go chosen and focus on its Update now (docs/devices.md, "Saving work before an
-    // update"); chosen by name, and only where Devices shows.
-    "devices.update-now": {
-      get label() {
-        return commandDevicesUpdateNow();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandDevicesUpdateNowWords());
-      },
-      section: "devices"
-    },
-    // This Mac's own SSH connections to the Macs it added by their address,
-    // each it stopped trying tried once more (docs/devices.md, "Through the
-    // home's SSH"); chosen by name, and only where Devices shows.
-    "devices.try-again": {
-      get label() {
-        return commandDevicesTryAgain();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandDevicesTryAgainWords());
-      },
-      section: "devices"
-    },
-    // Control too, as the window always took it; the menu shows the first.
-    "size.larger": {
-      get label() {
-        return commandSizeLarger();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: true,
-      risk: "view",
-      keys: [
-        { key: "+", meta: true },
-        { key: "=", meta: true },
-        { key: "+", ctrl: true },
-        { key: "=", ctrl: true }
-      ]
-    },
-    "size.smaller": {
-      get label() {
-        return commandSizeSmaller();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: true,
-      risk: "view",
-      keys: [
-        { key: "-", meta: true },
-        { key: "-", ctrl: true }
-      ]
-    },
-    "size.reset": {
-      get label() {
-        return commandSizeReset();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: true,
-      risk: "view",
-      keys: [
-        { key: "0", meta: true },
-        { key: "0", ctrl: true }
-      ]
-    },
-    "cards.go-to": {
-      get label() {
-        return commandCardsGoTo();
-      },
-      get searchWords() {
-        return searchWords(commandCardsGoToWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
-    },
-    "message.delete-to-line-start": {
-      get label() {
-        return commandMessageDeleteToLineStart();
-      },
-      scope: "message-field",
-      repeat: true,
-      risk: "edit",
-      keys: [{ key: "u", ctrl: true }]
-    },
-    "message.delete-to-line-end": {
-      get label() {
-        return commandMessageDeleteToLineEnd();
-      },
-      scope: "message-field",
-      repeat: true,
-      risk: "edit",
-      keys: [{ key: "k", ctrl: true }]
-    },
-    "message.delete-word-before": {
-      get label() {
-        return commandMessageDeleteWordBefore();
-      },
-      scope: "message-field",
-      repeat: true,
-      risk: "edit",
-      keys: [{ key: "w", ctrl: true }]
-    },
-    "message.put-back-deleted": {
-      get label() {
-        return commandMessagePutBackDeleted();
-      },
-      scope: "message-field",
-      repeat: true,
-      risk: "edit",
-      keys: [{ key: "y", ctrl: true }]
-    },
-    "message.scroll-card-down": {
-      get label() {
-        return commandMessageScrollCardDown();
-      },
-      get searchWords() {
-        return searchWords(commandMessageScrollCardDownWords());
-      },
-      scope: "message-field",
-      repeat: true,
-      risk: "view",
-      keys: [{ key: "PageDown" }]
-    },
-    "message.scroll-card-up": {
-      get label() {
-        return commandMessageScrollCardUp();
-      },
-      get searchWords() {
-        return searchWords(commandMessageScrollCardUpWords());
-      },
-      scope: "message-field",
-      repeat: true,
-      risk: "view",
-      keys: [{ key: "PageUp" }]
-    },
-    "message.recall": {
-      get label() {
-        return commandMessageRecall();
-      },
-      scope: "main-message",
-      repeat: false,
-      risk: "edit",
-      keys: [{ key: "ArrowUp" }, { key: "p", ctrl: true }]
-    }
-  };
-  function isWindowCommand(id2) {
-    return KEYBOARD_COMMANDS[id2].scope === "window";
-  }
-  function isShellCommand(id2) {
-    const command = KEYBOARD_COMMANDS[id2];
-    return command.runs === "shell";
-  }
-  const COMMAND_IDS = Object.keys(KEYBOARD_COMMANDS);
-  COMMAND_IDS.filter(isShellCommand);
-  COMMAND_IDS.filter(
-    (id2) => isWindowCommand(id2) && !isShellCommand(id2)
-  );
-  function systemChord(chord, system) {
-    if (system === "mac" || !chord.meta && !chord.ctrl) return chord;
-    if (chord.ctrl) return null;
-    return {
-      key: chord.key,
-      ctrl: true,
-      ...chord.alt ? { alt: true } : {},
-      ...chord.shift ? { shift: true } : {}
-    };
-  }
-  function systemKeys(keys, system) {
-    if (system === "mac") return keys;
-    const pressed2 = [];
-    for (const binding of keys) {
-      const first = systemChord(binding, system);
-      const second = binding.second ? systemChord(binding.second, system) : void 0;
-      if (!first || second === null) continue;
-      const next2 = {
-        ...first,
-        ...second ? { second } : {},
-        ...binding.when ? { when: binding.when } : {}
-      };
-      if (!pressed2.some((kept) => JSON.stringify(kept) === JSON.stringify(next2))) pressed2.push(next2);
-    }
-    return pressed2;
-  }
-  function catalogKeys(id2, system = "mac") {
-    return systemKeys(KEYBOARD_COMMANDS[id2].keys, system);
-  }
-  function catalogBindings(system) {
-    return Object.fromEntries(
-      COMMAND_IDS.map((id2) => [id2, catalogKeys(id2, system)])
-    );
-  }
-  catalogBindings("mac");
-  const PANEL_CARD_WIDTHS = ["regular", "wide", "full"];
-  const panelCardWidthSchema = _enum(PANEL_CARD_WIDTHS);
-  const PANEL_CARD_HEIGHTS = ["content", "fill"];
-  const panelCardHeightSchema = _enum(PANEL_CARD_HEIGHTS);
-  const PANEL_HEADER_ICONS = [
-    "open",
-    "search",
-    "add",
-    "list",
-    "note",
-    "filter",
-    "clock",
-    "chart"
-  ];
-  const panelHeaderIconSchema = _enum(PANEL_HEADER_ICONS);
-  const PANEL_HEADER_MAX = 3;
-  const PANEL_COMMANDS_MAX = 16;
-  const PANEL_CARD_VIEWS_MAX = 16;
-  const PANEL_CARD_DATA_MAX_BYTES = 3072;
-  const PANEL_CARD_KEPT_MAX_BYTES = 4096;
-  const PANEL_NAME_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
-  const panelNameSchema = string().min(1).max(32).regex(PANEL_NAME_PATTERN, "kebab-case");
-  const PANEL_CARD_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/;
-  const panelCardIdSchema = string().regex(PANEL_CARD_ID_PATTERN, "a plain id");
-  const panelCardTitleSchema = string().min(1).max(80);
-  const storeValueSchema$1 = lazy(
-    () => union([
-      _null(),
-      boolean(),
-      number().finite(),
-      string(),
-      array(storeValueSchema$1),
-      record(string(), storeValueSchema$1)
-    ])
-  );
-  const panelCardDataSchema = storeValueSchema$1.refine(
-    (value) => JSON.stringify(value).length <= PANEL_CARD_DATA_MAX_BYTES,
-    `a card's data is at most ${PANEL_CARD_DATA_MAX_BYTES} bytes of JSON`
-  );
-  storeValueSchema$1.refine(
-    (value) => new TextEncoder().encode(JSON.stringify(value)).byteLength <= PANEL_CARD_KEPT_MAX_BYTES,
-    `a card keeps at most ${PANEL_CARD_KEPT_MAX_BYTES} bytes of JSON`
-  );
-  const panelCardDeclarationSchema = strictObject({
-    view: panelNameSchema,
-    title: panelCardTitleSchema,
-    width: panelCardWidthSchema.optional(),
-    height: panelCardHeightSchema.optional(),
-    data: panelCardDataSchema.optional()
-  });
-  const panelHeaderButtonSchema = strictObject({
-    id: panelNameSchema,
-    icon: panelHeaderIconSchema,
-    label: string().min(1).max(40),
-    emits: panelNameSchema.optional(),
-    data: panelCardDataSchema.optional()
-  });
-  const PANEL_COMMAND_WORDS_MAX = 8;
-  const PANEL_COMMAND_WORD_MAX = 24;
-  const panelCommandDeclarationSchema = strictObject({
-    id: panelNameSchema,
-    label: string().min(1).max(60),
-    emits: panelNameSchema.optional(),
-    presses: panelNameSchema.optional(),
-    asks: panelNameSchema.optional(),
-    data: panelCardDataSchema.optional(),
-    key: string().min(1).max(12).refine((key) => parseSuggestedKey(key) !== null, "a key as a Mac writes it, such as ⌘B").optional(),
-    words: array(string().min(1).max(PANEL_COMMAND_WORD_MAX).regex(/^\S+$/, "one word")).max(PANEL_COMMAND_WORDS_MAX).optional()
-  }).refine(
-    (command) => [command.emits, command.presses, command.asks].filter((name) => name !== void 0).length === 1,
-    "a command either emits a card, presses a header button or asks the panel"
-  );
-  strictObject({
-    id: panelCardIdSchema.optional(),
-    view: panelNameSchema,
-    title: panelCardTitleSchema,
-    width: panelCardWidthSchema.optional(),
-    height: panelCardHeightSchema.optional(),
-    data: panelCardDataSchema.optional()
-  });
-  const panelCardsDeclarationSchema = record(panelNameSchema, panelCardDeclarationSchema).refine(
-    (cards) => Object.keys(cards).length <= PANEL_CARD_VIEWS_MAX,
-    `at most ${PANEL_CARD_VIEWS_MAX} named cards`
-  );
-  const panelHeaderSchema = array(panelHeaderButtonSchema).max(PANEL_HEADER_MAX);
-  const panelCommandsSchema = array(panelCommandDeclarationSchema).max(PANEL_COMMANDS_MAX);
-  const MODIFIER_GLYPHS = {
-    "⌃": "ctrl",
-    "⌥": "alt",
-    "⇧": "shift",
-    "⌘": "meta"
-  };
-  function parseSuggestedKey(text) {
-    const chord = { key: "" };
-    let rest = text;
-    while (rest.length > 0) {
-      const modifier = MODIFIER_GLYPHS[rest[0]];
-      if (!modifier) break;
-      if (chord[modifier]) return null;
-      chord[modifier] = true;
-      rest = rest.slice(1);
-    }
-    if (/^F([1-9]|1[0-9]|2[0-4])$/.test(rest)) return { ...chord, key: rest };
-    if ([...rest].length !== 1 || /\s/.test(rest)) return null;
-    return { ...chord, key: /^[A-Za-z]$/.test(rest) ? rest.toLowerCase() : rest };
-  }
   const BUILTIN_FRAME_PANELS = [
     "activity",
     "automation",
@@ -181595,6 +182018,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     newestLast: boolean().optional(),
     presence: personalPresenceSchema.optional(),
     cards: panelCardsDeclarationSchema.optional(),
+    threadViews: array(string().regex(PANEL_NAME_PATTERN)).max(PANEL_CARD_VIEWS_MAX).optional(),
     header: panelHeaderSchema.optional(),
     commands: panelCommandsSchema.optional(),
     reads: array(panelReadNameSchema).max(PANEL_READ_NAMES.length).optional(),
@@ -181709,6 +182133,8 @@ ${FRAME_KEYBOARD_SCRIPT}
      * views `cards.emit` may name. Empty for a panel with none.
      */
     cardViews: array(string().regex(PANEL_NAME_PATTERN)).max(PANEL_CARD_VIEWS_MAX),
+    /** Personal card views declared for native row questions; older homes omit it. */
+    threadViews: array(string().regex(PANEL_NAME_PATTERN)).max(PANEL_CARD_VIEWS_MAX).optional(),
     /** The cards its header buttons and commands put up, by name, as its manifest declares them. */
     cards: panelCardsDeclarationSchema,
     /** The buttons the app draws in its header. */
@@ -181936,6 +182362,8 @@ ${FRAME_KEYBOARD_SCRIPT}
      * view state, so a revised card is heard without a new document.
      */
     card: strictObject({ id: panelCardIdSchema }).optional(),
+    /** This personal card view may ask the native window to annotate one row. */
+    rowAnnotation: boolean().optional(),
     /**
      * The captain agreed it may move his tasks: the runtime hands it
      * `tasks`, whose one action the host declared for this mount alone.
@@ -185800,6 +186228,7 @@ ${REVISION_HIGHLIGHT_STYLE}`;
     return `<i hidden data-inf-expanded="${escapeHtml$1(JSON.stringify({ index, state: opened }))}"></i>`;
   }
   function notePartIn(parts, note, originalToRendered = (start) => start) {
+    if (note.row) return void 0;
     if (note.endKey && !parts.some((part) => part.key === note.endKey)) return void 0;
     const same = parts.filter((part) => part.key === note.key);
     return same.find((part) => part.start === originalToRendered(note.start))?.start ?? (same.length === 1 ? same[0]?.start : void 0);

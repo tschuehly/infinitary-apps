@@ -124,6 +124,10 @@ export type CoreServices = {
    * through the stores that own it.
    */
   recordDatabase: AppDatabase;
+  /** A proposal becomes a binding only through a native confirmation. */
+  panelThreadCoordinator: import("./personal/panelThreadCoordinator").PanelThreadCoordinator;
+  /** A native view's mounted panel thread reads and sends. */
+  panelThreadViews: import("./personal/panelThreadViews").PanelThreadViews;
   /** A card's files for the captain, read a piece at a time for a window's Save (docs/card-authoring.md). */
   cardFiles: CardFileReads;
   /** Each open card's unsent draft, which every window follows (docs/card-authoring.md, "Unsent picks follow you"). */

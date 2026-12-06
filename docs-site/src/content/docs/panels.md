@@ -111,3 +111,7 @@ Rest on the dot, or reach it with Tab, to see one line about it.
 Press the dot, or press Enter, to open its details, then use the button there: **Retry**, **Update panel**, **Ask again** or **Ask the first mate**.
 Press Esc to close the details.
 The Infinitary app on your iPhone or iPad shows the same dot; tap it to read the details.
+
+## Ask about a panel row
+
+A personal panel can offer questions about its rows. Your first mate prepares a task and a conversation for the panel; check the recipient and connect before sending anything. Select a row, write your question in the native conversation and send it once. The row context goes with your question, and you can review it before sending. Disconnecting stops new questions; the conversation remains on the task.

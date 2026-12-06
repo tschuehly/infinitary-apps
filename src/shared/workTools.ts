@@ -150,6 +150,14 @@ export const WORK_TOOL_REQUESTS = {
           responses: z.array(crewResponseSchema).optional(),
           validation: keptValidationInputSchema.optional(),
           workWait: workWaitSchema.optional(),
+          panelMessageWait: z
+            .object({
+              panel: z.string().min(1).max(240),
+              view: z.string().min(1).max(240),
+              card: z.string().optional(),
+              lifecycle: z.string().optional(),
+            })
+            .optional(),
           recoveryWays: z.array(keptRecoveryWaySchema).optional(),
           wait: z.object({ reason: z.string(), cardId: z.string().optional() }).optional(),
           finished: z.boolean().optional(),

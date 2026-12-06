@@ -24,6 +24,7 @@ export function framedCodeOf(view: PersonalExtensionView): FramedPanelContent | 
     moves: view.moves,
     ...(view.actions?.length ? { actions: view.actions } : {}),
     decides: view.ownPresence,
+    ...(!installed && view.threadViews?.length ? { threadViews: view.threadViews } : {}),
     // Its `invoke` always reaches the core, which answers for a panel with
     // no background work, or one whose work the app stopped, in its words.
     ...(!installed ? { server: true } : {}),

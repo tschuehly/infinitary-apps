@@ -801,6 +801,10 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       }),
     sendReply: async (cardId, collect) => {
       const notes = get().replyNotes[cardId] ?? [];
+      if (notes.some((note) => note.panelDelivery)) {
+        set((s) => ({ replyErrors: { ...s.replyErrors, [cardId]: m.panelThreadUnknown() } }));
+        return;
+      }
       const draft = get().replyDrafts[cardId] ?? "";
       const text = composeTurnText(draft, []);
       const images = get().replyImages[cardId] ?? [];

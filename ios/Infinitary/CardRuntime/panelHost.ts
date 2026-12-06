@@ -30,6 +30,7 @@ import {
 } from "../../../src/shared/plugins/panelActionIds";
 import { PANEL_DRAFT_MAX } from "../../../src/shared/personal/contracts";
 import { settingsShowSchema } from "../../../src/shared/showActions";
+import { panelThreadRowSchema } from "../../../src/shared/panelThread";
 import { panelCardEmitSchema, panelCardIdSchema, panelCardKeptSchema } from "../../../src/shared/plugins/panelCards";
 import { FrameController } from "../../../src/renderer/src/plugins/frames/frameController";
 import { panelStylesheet } from "../../../src/renderer/src/plugins/frames/frameStylesheet";
@@ -65,6 +66,7 @@ declare global {
       resync(): void;
       textScale(value: number): void;
       pressMoved(): void;
+      reveal(rowId: string, requestId: string): void;
     };
   }
 }
@@ -90,6 +92,8 @@ type Input = {
   textScale?: number;
   /** Its card views (`cards/<view>.tsx`): the views `cards.emit` may name. */
   cardViews: string[];
+  /** Native code enables row gestures only for a mounted, eligible panel view. */
+  rowAnnotation?: boolean;
   /** Set when the page draws one of its cards on Home: the card, as `FramedCard` mounts it. */
   card?: { id: string; view: string; title: string; height: "content" | "fill"; data: unknown; kept: unknown; revision: number };
 };
@@ -117,6 +121,7 @@ const listen = reads.listen;
 
 let frame: HTMLIFrameElement | undefined;
 let controller: FrameController | undefined;
+let reveal: { rowId: string; requestId: string } | undefined;
 let input: Input;
 /** The factor the panel draws at now: the mount's, then each Text Size change since. */
 let scale = 1;
@@ -135,7 +140,7 @@ function viewOf(): typeof NO_VIEW {
 function viewState(): unknown {
   if (input.card) {
     const { data, kept, revision } = input.card;
-    return { card: { data, kept, revision }, view: viewOf(), keys: {} };
+    return { card: { data, kept, revision, ...(reveal ? { reveal } : {}) }, view: viewOf(), keys: {} };
   }
   // A press of a header button that asks the panel, counted, as the desktop's view state counts them (`asks`, `askedBy`).
   const askedBy = Object.fromEntries(Object.keys(state.asks).map((button) => [button, "click"]));
@@ -164,6 +169,7 @@ function actionsOf(value: Input): string[] {
   const { panel, card } = value;
   return [
     ...(card ? PANEL_CARD_VIEW_ACTIONS : PANEL_CARD_ACTIONS),
+    ...(card && value.rowAnnotation ? ["card.annotate", "card.row-revealed"] : []),
     ...(panel.reads.includes("tasks.board") ? PANEL_POINT_ACTIONS : []),
     ...(panel.reads.includes("feed.recent") ? [PANEL_LINE_PEEK_ACTION] : []),
     PANEL_DRAFT_ACTION,
@@ -262,6 +268,19 @@ async function onAction(id: string, value: unknown): Promise<unknown> {
     return result.result;
   }
   if (id === PANEL_INTEGRATIONS_ACTION && panel.source !== "app") return ask("inf:plugins:integrations", [panel.id, value as PanelIntegrationsRequest]);
+  if (id === "card.row-revealed") {
+    if (!input.card || !input.rowAnnotation || typeof value !== "object" || !value) return undefined;
+    const result = value as { requestId?: unknown; available?: unknown };
+    if (result.requestId !== reveal?.requestId || typeof result.available !== "boolean") return undefined;
+    await native({ type: "row-revealed", requestId: result.requestId, available: result.available });
+    return undefined;
+  }
+  if (id === "card.annotate") {
+    const row = panelThreadRowSchema.safeParse(value);
+    if (!input.card || !input.rowAnnotation || !pressed() || !row.success) return undefined;
+    await native({ type: "annotate", row: row.data });
+    return undefined;
+  }
   if (id.startsWith("cards.") || id === "card.keep") return onCardAction(id, value);
   if (id.startsWith("point.")) return onPointAction(id, value);
   if (id === "rail.show") {
@@ -302,6 +321,7 @@ window.phonePanel = {
     const config: PanelFrameConfig = {
       id: panel.id, reads: panel.reads as PanelFrameConfig["reads"], sql: panel.sql as PanelFrameConfig["sql"],
       ...(card ? { card: { id: card.id } } : {}),
+      ...(card && value.rowAnnotation ? { rowAnnotation: true } : {}),
       ...(panel.moves ? { moves: true } : {}), ...(panel.server ? { server: true } : {}),
     };
     const fill = card ? card.height === "fill" : panel.size === "fill";
@@ -363,6 +383,11 @@ window.phonePanel = {
   state(value) {
     state = { collapsed: value.collapsed, shown: value.shown, asks: value.asks ?? state.asks };
     if (value.focusedProjectId !== undefined) focusedProjectId = value.focusedProjectId;
+    controller?.setState(viewState() as never);
+  },
+  reveal(rowId, requestId) {
+    if (!input.card || !input.rowAnnotation || rowId.length > 240 || requestId.length > 128) return;
+    reveal = { rowId, requestId };
     controller?.setState(viewState() as never);
   },
   card(value) {

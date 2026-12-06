@@ -260,6 +260,7 @@ export const personalManifestSchema: z.ZodType<PersonalManifest> = z.strictObjec
   newestLast: z.boolean().optional(),
   presence: personalPresenceSchema.optional(),
   cards: panelCardsDeclarationSchema.optional(),
+  threadViews: z.array(z.string().regex(PANEL_NAME_PATTERN)).max(PANEL_CARD_VIEWS_MAX).optional(),
   header: panelHeaderSchema.optional(),
   commands: panelCommandsSchema.optional(),
   reads: z.array(panelReadNameSchema).max(PANEL_READ_NAMES.length).optional(),
@@ -443,6 +444,8 @@ export const personalExtensionViewSchema = z.object({
    * views `cards.emit` may name. Empty for a panel with none.
    */
   cardViews: z.array(z.string().regex(PANEL_NAME_PATTERN)).max(PANEL_CARD_VIEWS_MAX),
+  /** Personal card views declared for native row questions; older homes omit it. */
+  threadViews: z.array(z.string().regex(PANEL_NAME_PATTERN)).max(PANEL_CARD_VIEWS_MAX).optional(),
   /** The cards its header buttons and commands put up, by name, as its manifest declares them. */
   cards: panelCardsDeclarationSchema,
   /** The buttons the app draws in its header. */

@@ -148,5 +148,18 @@
   "panelSettingsUsage": "使用量",
   "panelStillWorking": "まだ作業中です",
   "panelStoppedLine": "このパネルは描画を停止しました。",
+  "panelThreadAnswered": "回答済み",
+  "panelThreadConfirm": "質問を{task}とそのカード「{card}」に接続しますか？",
+  "panelThreadConnect": "接続",
+  "panelThreadContext": "行の情報",
+  "panelThreadDelivered": "配信済み",
+  "panelThreadDisconnect": "接続解除",
+  "panelThreadOtherDraft": "行を選ぶ前に、カードの下書きを送信するか消去してください。",
+  "panelThreadQueued": "送信待ち",
+  "panelThreadRecover": "この送信を中止して下書きを残す",
+  "panelThreadRefused": "受け付けられませんでした",
+  "panelThreadSwitchBlocked": "{second}に切り替える前に、{first}についての質問を送信するか消去してください。",
+  "panelThreadUnavailable": "この会話は利用できません。",
+  "panelThreadUnknown": "配信状況不明",
   "panelUnresponsiveLine": "このパネルは応答しなくなりました。"
 }

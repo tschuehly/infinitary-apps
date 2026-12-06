@@ -93,7 +93,7 @@ import type {
   IntegrationSignInConsent,
   IntegrationsView,
 } from "./integrations";
-import type { AppInfo, InvokeResponse, RecordedKey } from "./ipc";
+import type { AppInfo, InvokeRequest, InvokeResponse, RecordedKey } from "./ipc";
 import type { JoinAtAnswer, JoinAtOptions, SetUpHere, SetUpReads } from "./joinByAddress";
 import type { KeptFilesComputers, KeptFilesLength, KeptFilesView } from "./keptFiles";
 import type { KeptJobsView, KeptJobView, KeptRemoveResult } from "./keptJobs";
@@ -819,6 +819,40 @@ export type FirstmateApi = {
     onThread: (listener: (thread: CardThread) => void) => () => void;
     /** A card's draft another window changed (`inf:cards:draft`). */
     onDraft?: (listener: (draft: CardDraft) => void) => () => void;
+  };
+  panelThread?: {
+    open: (
+      input: InvokeRequest<"inf:panel-thread:open">[0],
+    ) => Promise<InvokeResponse<"inf:panel-thread:open">>;
+    close: (mount: string) => Promise<InvokeResponse<"inf:panel-thread:close">>;
+    read: (
+      input: InvokeRequest<"inf:panel-thread:read">[0],
+    ) => Promise<InvokeResponse<"inf:panel-thread:read">>;
+    status: (
+      input: InvokeRequest<"inf:panel-thread:status">[0],
+    ) => Promise<InvokeResponse<"inf:panel-thread:status">>;
+    release: (
+      input: InvokeRequest<"inf:panel-thread:release">[0],
+    ) => Promise<InvokeResponse<"inf:panel-thread:release">>;
+    recoverDraft: (
+      input: InvokeRequest<"inf:panel-thread:recover-draft">[0],
+    ) => Promise<InvokeResponse<"inf:panel-thread:recover-draft">>;
+    proposal: (
+      input: InvokeRequest<"inf:panel-thread:proposal">[0],
+    ) => Promise<InvokeResponse<"inf:panel-thread:proposal">>;
+    confirm: (
+      input: InvokeRequest<"inf:panel-thread:confirm">[0],
+    ) => Promise<InvokeResponse<"inf:panel-thread:confirm">>;
+    cancel: (
+      input: InvokeRequest<"inf:panel-thread:cancel">[0],
+    ) => Promise<InvokeResponse<"inf:panel-thread:cancel">>;
+    revoke: (
+      input: InvokeRequest<"inf:panel-thread:revoke">[0],
+    ) => Promise<InvokeResponse<"inf:panel-thread:revoke">>;
+    send: (
+      input: InvokeRequest<"inf:panel-thread:send">[0],
+    ) => Promise<InvokeResponse<"inf:panel-thread:send">>;
+    onChanged: (listener: (change: { panel: string; view: string }) => void) => () => void;
   };
   events: {
     on: (listener: (event: FmEvent) => void) => () => void;

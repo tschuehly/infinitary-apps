@@ -1274,6 +1274,9 @@ declare module "@infinitary/contracts" {
     onFocus: (listener: () => void) => () => void;
   };
 
+  /** A bounded row identity and plain-text snapshot for a native question. */
+  export type PanelRowContext = { id: string; label: string; snapshot: string };
+
   /**
    * The card a card view draws: its id, the data it was last put up with,
    * and the place it keeps. Only the shown card runs a page, so a card the
@@ -1282,6 +1285,10 @@ declare module "@infinitary/contracts" {
    */
   export type PanelCard = {
     id: string;
+    /** Open the native row question editor; available only for a declared personal view. */
+    annotate?: (row: PanelRowContext) => Promise<void>;
+    /** Register the visible element for a stable row so a native note can reveal it. */
+    rowRef?: (id: string) => (element: HTMLElement | null) => void;
     data: StoreValue;
     /**
      * How many times the card was put up: 1, and one more each time an emit
@@ -1859,6 +1866,8 @@ declare module "@infinitary/contracts" {
     presence?: PersonalPresence;
     /** Cards its header buttons and commands put up, by name; each names a \`cards/<view>.tsx\`. */
     cards?: Record<string, PanelCardDeclaration>;
+    /** Personal card views that may request native row annotation for an approved thread binding. */
+    threadViews?: string[];
     /** Buttons the app draws in its header, at most three. */
     header?: PanelHeaderButton[];
     /** Commands it adds to command search, at most sixteen. */

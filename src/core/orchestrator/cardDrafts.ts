@@ -78,6 +78,39 @@ export class CardDrafts {
     return [...byCard].map(([cardId, held]) => draftOf(cardId, held.lifecycle, held.rows));
   }
 
+  matchesPanelDelivery(
+    cardId: string,
+    lifecycle: string,
+    requestId: string,
+    bindingId: string,
+    row: { id: string; label: string; snapshot: string },
+    words: string,
+    source: { panel: string; view: string },
+  ): boolean {
+    const draft = draftOf(cardId, lifecycle, this.rows(cardId));
+    return (
+      draft.words === words &&
+      draft.notes.length === 1 &&
+      draft.notes.some(
+        (note) =>
+          note.panelDelivery?.requestId === requestId &&
+          note.panelDelivery.bindingId === bindingId &&
+          note.panelRowSource?.panel === source.panel &&
+          note.panelRowSource.view === source.view &&
+          note.row?.id === row.id &&
+          note.row.label === row.label &&
+          note.row.snapshot === row.snapshot,
+      )
+    );
+  }
+
+  hasPendingPanelDelivery(cardId: string): boolean {
+    const noteRow = this.rows(cardId).find((row) => row.part === NOTES);
+    if (!noteRow) return false;
+    const notes = JSON.parse(noteRow.value_json) as CardNote[];
+    return notes.some((note) => note.panelDelivery !== undefined);
+  }
+
   /** Whether an open card holds unsent reply words or queued notes in its reply field. */
   hasReplyDraft(cardId: string): boolean {
     for (const row of this.rows(cardId)) {
@@ -102,6 +135,39 @@ export class CardDrafts {
    */
   change(cardId: string, change: CardDraftChange): CardDraftChanged {
     return this.write(cardId, change, true);
+  }
+
+  resolvePanelDelivery(
+    cardId: string,
+    lifecycle: string,
+    requestId: string,
+    bindingId: string,
+    accepted: boolean,
+  ): CardDraftChanged {
+    const draft = draftOf(cardId, lifecycle, this.rows(cardId));
+    if (
+      !draft.notes.some(
+        (note) =>
+          note.panelDelivery?.requestId === requestId && note.panelDelivery.bindingId === bindingId,
+      )
+    )
+      return { refused: "closed" };
+    const notes = draft.notes.map((note) => {
+      if (note.panelDelivery?.requestId !== requestId || note.panelDelivery.bindingId !== bindingId)
+        return note;
+      const { panelDelivery: _pending, ...rest } = note;
+      return rest;
+    });
+    return this.write(
+      cardId,
+      { since: draft.revision, lifecycle, notes, ...(accepted ? { words: "" } : {}) },
+      false,
+      true,
+    );
+  }
+
+  publishPanelDelivery(draft: CardDraft): void {
+    this.push(draft);
   }
 
   /**
@@ -163,6 +229,7 @@ export class CardDrafts {
     cardId: string,
     change: CardDraftChange,
     push: boolean,
+    releasePanelDelivery = false,
   ): CardDraftChanged & { moved?: true } {
     const result = this.db.transaction((): CardDraftChanged & { moved?: true } => {
       const card = this.db
@@ -176,6 +243,11 @@ export class CardDrafts {
       if ((change.lifecycle ?? null) !== (card.lifecycle_id || null)) return { refused: "closed" };
       const held = this.rows(cardId);
       const byPart = new Map(held.map((row) => [row.part, row]));
+      const pendingPanelDelivery =
+        !releasePanelDelivery &&
+        draftOf(cardId, card.lifecycle_id, held).notes.some(
+          (note) => note.panelDelivery !== undefined,
+        );
       const revision = held.reduce((most, row) => Math.max(most, row.revision), 0) + 1;
       const write = this.db.prepare<[string, string, string, number]>(
         // i18n-exempt: SQL, never shown
@@ -186,6 +258,15 @@ export class CardDrafts {
       const passed: CardDraftPassed = {};
       for (const [part, value] of partsOf(change)) {
         const now = byPart.get(part);
+        if (
+          pendingPanelDelivery &&
+          (part === WORDS || part === NOTES) &&
+          now?.value_json !== value
+        ) {
+          if (part === WORDS) passed.words = true;
+          else passed.notes = true;
+          continue;
+        }
         if (now && now.revision > change.since) {
           if (part === WORDS) passed.words = true;
           else if (part === NOTES) passed.notes = true;

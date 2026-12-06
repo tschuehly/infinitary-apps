@@ -336,6 +336,15 @@ export class InboxStore {
   }
 
   private readonly enqueueListeners = new Set<(row: InboxRow) => void>();
+  private readonly acknowledgementListeners = new Set<
+    (ids: readonly number[], at: number) => void
+  >();
+
+  /** A durable receipt joins the acknowledgement transaction, so neither can commit alone. */
+  onAcknowledged(listener: (ids: readonly number[], at: number) => void): () => void {
+    this.acknowledgementListeners.add(listener);
+    return () => this.acknowledgementListeners.delete(listener);
+  }
 
   /**
    * Observe new accepted rows synchronously, before their original delivery.
@@ -656,6 +665,7 @@ export class InboxStore {
     if (ids.length === 0) return;
     const now = this.now();
     this.transaction(() => {
+      for (const listener of this.acknowledgementListeners) listener(ids, now);
       for (const id of ids)
         this.db
           .prepare(

@@ -148,5 +148,18 @@
   "panelSettingsUsage": "Sử dụng",
   "panelStillWorking": "Vẫn đang xử lý",
   "panelStoppedLine": "Bảng này đã ngừng hiển thị.",
+  "panelThreadAnswered": "Đã trả lời",
+  "panelThreadConfirm": "Kết nối câu hỏi với {task} và thẻ “{card}” của tác vụ đó?",
+  "panelThreadConnect": "Kết nối",
+  "panelThreadContext": "Ngữ cảnh của hàng",
+  "panelThreadDelivered": "Đã chuyển",
+  "panelThreadDisconnect": "Ngắt kết nối",
+  "panelThreadOtherDraft": "Gửi hoặc xóa bản nháp hiện có trước khi chọn một hàng.",
+  "panelThreadQueued": "Đang chờ",
+  "panelThreadRecover": "Dừng gửi và giữ bản nháp",
+  "panelThreadRefused": "Không được chấp nhận",
+  "panelThreadSwitchBlocked": "Hãy gửi hoặc xóa câu hỏi về {first} trước khi chuyển sang {second}.",
+  "panelThreadUnavailable": "Cuộc trò chuyện này không khả dụng.",
+  "panelThreadUnknown": "Không rõ trạng thái chuyển",
   "panelUnresponsiveLine": "Bảng này đã ngừng phản hồi."
 }

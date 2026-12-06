@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "panel-native-questions",
+      "kind": "feature",
+      "title": "Ask questions beside a personal panel",
+      "body": "A personal panel can offer a native conversation about one of its rows. Confirm the task first, then select a row, review its context and send a question without leaving the panel.",
+      "area": "cards",
+      "picture": {
+        "dark": "panel-native-questions-dark.webp",
+        "light": "panel-native-questions-light.webp",
+        "alt": "A reading list sits beside a native conversation with a question ready to send"
+      },
+      "docsSite": ["panels"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

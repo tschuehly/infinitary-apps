@@ -64,6 +64,10 @@ import { initOverflowDir } from "./overflow";
 import { appPathsFor } from "./paths";
 import { startHomePersonal } from "./personal/homePersonal";
 import { PanelOutsideData } from "./personal/panelOutsideData";
+import { PanelThreadAuthority } from "./personal/panelThreadAuthority";
+import { PanelThreadCoordinator } from "./personal/panelThreadCoordinator";
+import { PanelThreadViews } from "./personal/panelThreadViews";
+import { panelThreadWaitTarget } from "./personal/panelThreadWaiting";
 import { PersonalStore } from "./personal/personalStore";
 import { LaunchWatch } from "./personal/safeMode";
 import { appPiAccountBackend } from "./pi/appPiAccountBackend";
@@ -113,6 +117,8 @@ import { DecisionStore } from "./storage/decisionStore";
 import { homeUsage, usageReads } from "./storage/homeUsage";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "./storage/inboxStore";
 import { JobStore } from "./storage/jobStore";
+import { PanelThreadBindings } from "./storage/panelThreadBindings";
+import { PanelThreadDeliveries } from "./storage/panelThreadDeliveries";
 import { SettingsStore } from "./storage/settingsStore";
 import { CrewLiveText } from "./tasks/crewTranscript";
 import { startHomeCrewRecords } from "./tasks/homeCrewRecords";
@@ -399,6 +405,13 @@ export async function createServices(
     now: ticker.now,
     ...(standIns.inboxGraceMs !== undefined ? { graceMs: standIns.inboxGraceMs } : {}),
   });
+  const panelThreadBindings = new PanelThreadBindings(db);
+  const panelThreadDeliveries = new PanelThreadDeliveries(
+    db,
+    panelThreadBindings,
+    inbox,
+    (panel, view) => emit("inf:panel-thread:changed", { panel, view }),
+  );
   // Declare non-task owners before any boot sweep can interpret their rows as orphan task guidance.
   inbox.reserveServiceRecipient(CORRECTION_QUESTIONS);
   inbox.reserveServiceRecipient(CORRECTION_CASES);
@@ -870,6 +883,7 @@ export async function createServices(
     githubGateway,
   });
   const cardDrafts = new CardDrafts(db, (draft) => emit("inf:cards:draft", draft));
+  let panelThreadAuthority: PanelThreadAuthority | undefined;
   const supervisor: CrewSupervisor = startHomeCrew({
     captainPlaces,
     decisions,
@@ -896,6 +910,9 @@ export async function createServices(
     cardStore,
     knowledge,
     inbox,
+    panelThreadDeliveries,
+    panelThreadWaitTarget: (taskId, panel, view) =>
+      panelThreadWaitTarget(panelThreadBindings, panelThreadAuthority, taskId, panel, view),
     router,
     auth,
     selectors: homeRouting.selectors,
@@ -946,6 +963,32 @@ export async function createServices(
       firstmate: () => firstmate,
     },
   });
+  panelThreadAuthority = new PanelThreadAuthority(
+    panelThreadBindings,
+    personal,
+    tasks,
+    supervisor.cards,
+  );
+  const panelThreadCoordinator = new PanelThreadCoordinator(
+    panelThreadBindings,
+    panelThreadAuthority,
+    (panel, view) => emit("inf:panel-thread:changed", { panel, view }),
+  );
+  const panelThreadViews = new PanelThreadViews(
+    personal,
+    panelThreadBindings,
+    panelThreadAuthority,
+    panelThreadCoordinator,
+    panelThreadDeliveries,
+    cardDrafts,
+    supervisor.cards,
+    inbox,
+    (taskId) => {
+      void supervisor.watch.sweepTaskLane(taskId, ticker.now()).catch(() => {
+        console.warn("[panel-thread] the queued reply could not wake its task");
+      });
+    },
+  );
   taskFacts.runsOn = (record) => supervisor.placement.runsOnFact(record);
   taskFacts.place = (record) => supervisor.placement.taskPlace(record);
   taskFacts.computerMove = (record) => supervisor.moves.computerMoveFacts(record);
@@ -1532,6 +1575,8 @@ export async function createServices(
     paths,
     someoneHere,
     recordDatabase: db,
+    panelThreadCoordinator,
+    panelThreadViews,
     cardFiles: homeCardFileReads((cardId) => cardStore.get(cardId), paths, files),
     cardDrafts,
     captainPlaces,

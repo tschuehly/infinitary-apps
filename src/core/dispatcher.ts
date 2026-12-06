@@ -8,6 +8,7 @@ import { computerPresenceOf, deviceRunsWork } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
 import { isFeedbackRequest } from "@shared/feedback";
 import { forgeOf } from "@shared/forge";
+import * as m from "@shared/i18n/messages.generated";
 import {
   type CoreInvokeChannel,
   HOME_CAPABILITIES,
@@ -70,6 +71,10 @@ import {
   readAppPanelFiles,
   readPanelLibrary,
 } from "./personal/panelLibrary";
+import {
+  answerPanelThreadView,
+  PANEL_THREAD_VIEWER_CHANNELS,
+} from "./personal/panelThreadDispatch";
 import { answerPhoneAsk, isPhoneAsk, phoneOnly } from "./phoneAsks";
 import type { CustomApiFileSource } from "./pi/customApiFileSource";
 import type { AuthInteractionBridge } from "./pi/piAuth";
@@ -155,6 +160,7 @@ export type CoreDispatch = <C extends CoreInvokeChannel>(
  * Only a window asks them, so `infinitary-axi` reaches none (`commandReaches`).
  */
 export const VIEWER_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>([
+  ...PANEL_THREAD_VIEWER_CHANNELS,
   "inf:browser:watch",
   "inf:browser:unwatch",
   "inf:browser:size",
@@ -841,13 +847,17 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     // A reply never moves its card (docs/card-threads.md); an older view's
     // fourth argument, whether the card was leaving, is read no more.
-    "inf:cards:reply": (cardId, payload, submission) =>
-      services.supervisor.cardActions.replyFromView(
+    "inf:cards:reply": (cardId, payload, submission) => {
+      if (services.cardDrafts.hasPendingPanelDelivery(cardId)) {
+        throw new Error(m.panelThreadUnknown());
+      }
+      return services.supervisor.cardActions.replyFromView(
         cardId,
         payload,
         submission,
         projectFilterOf(payload, services.captainPlaces.fromPhone()),
-      ),
+      );
+    },
 
     "inf:app:first-run": () => services.firstRun.view(),
     "inf:app:first-run:crew-word": (word) => services.firstRun.noteCrewWord(word),
@@ -1024,6 +1034,18 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     // Asked with nobody to show pictures to, such as the first mate's own
     // tools: there is nothing to watch for (`answerViewer` answers a viewer).
+    "inf:panel-thread:prepare": () => ({ ok: false as const, reason: "firstmate-only" }),
+    "inf:panel-thread:proposal": () => ({ refusal: "mount-unavailable" }),
+    "inf:panel-thread:confirm": () => ({ ok: false as const, reason: "mount-unavailable" }),
+    "inf:panel-thread:cancel": () => ({ changed: false }),
+    "inf:panel-thread:revoke": () => ({ changed: false }),
+    "inf:panel-thread:open": () => ({ refusal: "mount-unavailable" }),
+    "inf:panel-thread:close": () => ({ ok: true as const }),
+    "inf:panel-thread:read": () => ({ refusal: "mount-unavailable" }),
+    "inf:panel-thread:status": () => ({ refusal: "mount-unavailable" }),
+    "inf:panel-thread:release": () => ({ refusal: "mount-unavailable" }),
+    "inf:panel-thread:recover-draft": () => ({ refusal: "mount-unavailable" }),
+    "inf:panel-thread:send": () => ({ ok: false as const, reason: "mount-unavailable" }),
     "inf:browser:watch": () => ({ watching: false }),
     "inf:browser:unwatch": () => ({ ok: true as const }),
     "inf:browser:size": () => ({ ok: true as const }),
@@ -1559,6 +1581,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     rawArgs: unknown,
     viewer: BrowserViewer,
   ): Promise<unknown> => {
+    if (PANEL_THREAD_VIEWER_CHANNELS.has(channel))
+      return answerPanelThreadView(channel, rawArgs, viewer, services);
     if (channel === "inf:browser:watch") {
       const [taskId] = parseInvokeRequest("inf:browser:watch", rawArgs);
       return browserViews.watch(viewer, taskId);
@@ -1601,6 +1625,14 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     viewer?: BrowserViewer,
   ): Promise<InvokeResponse<C>> => {
     if (isWorkInvokeChannel(channel)) return answerWork(channel, rawArgs, actor);
+    if (channel === "inf:panel-thread:prepare" && actor?.kind === "firstmate") {
+      const [target] = parseInvokeRequest("inf:panel-thread:prepare", rawArgs);
+      const card = services.supervisor.cards.get(target.card);
+      const result = card?.lifecycleId
+        ? services.panelThreadCoordinator.prepare({ ...target, lifecycle: card.lifecycleId })
+        : { ok: false as const, reason: "card-unavailable" };
+      return Promise.resolve(result as InvokeResponse<C>);
+    }
     if (viewer && VIEWER_CHANNELS.has(channel) && (actor ?? { kind: "captain" }).kind === "captain")
       return answerViewer(channel, rawArgs, viewer) as Promise<InvokeResponse<C>>;
     // A paired phone's own word, handed only by that phone (`./phoneAsks.ts`).

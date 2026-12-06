@@ -14,6 +14,8 @@ source:
     "9364095e5ee5a5d7"
   "#turn-your-panels-off":
     "eb9704164cae1067"
+  "#ask-about-a-panel-row":
+    "a38eced43eeab1e8"
 title: Painéis
 description: Os painéis ficam nos lados esquerdo e direito da janela e mostram suas tarefas, a atividade da sua tripulação e qualquer outra coisa que você peça ao seu imediato para criar.
 ---
@@ -127,3 +129,7 @@ O app Infinitary no seu iPhone ou iPad mostra o mesmo ponto; toque nele para ler
 Você pode remover um painel seu ou adicionado pela lista sem reativar os painéis, mesmo no modo de segurança.
 Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Ajustes → Geral**. Escolha **Remover** ao lado do painel e confirme.
 Se outro painel compartilhar os dados salvos, eles permanecem com esse painel.
+
+## Perguntar sobre uma linha do painel {#ask-about-a-panel-row}
+
+Um painel pessoal pode oferecer perguntas sobre suas linhas. Seu primeiro oficial prepara uma tarefa e uma conversa; confira o destinatário e conecte antes de enviar. Selecione uma linha, escreva sua pergunta na conversa e envie uma vez. O contexto da linha acompanha a pergunta e pode ser conferido antes. Ao desconectar, novas perguntas param; a conversa permanece na tarefa.

@@ -466,3 +466,18 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The reason always travels (`panelsOffLine`): an off switch with no reason reads as a setting the captain forgot.
   Observe gained the fourth kind for it.
   `tests/e2e/personal-panels-hardening.spec.ts` is the acceptance, and its crash fixture is a real SIGKILL before the settle, not a stubbed counter.
+
+## Native row questions
+
+A personal panel opts a card view into native row questions by naming it in `manifest.threadViews`.
+The first mate prepares an exact live task and replyable note anchor; the person confirms the task and anchor in native controls before that view can use the conversation.
+A panel may call `card.annotate({ id, label, snapshot })` from a user gesture in its visible card frame, and may register the row element with `card.rowRef(id)` for later reveal.
+The id identifies the row independently of its position, while the label and plain-text snapshot are context, not the person's question.
+The row API grants neither a recipient identifier nor permission to send or read a thread.
+
+The native composer keeps the question in the ordinary card draft and sends one message through the bound task's durable inbox.
+The host checks the declared personal view, its mount, its binding and the task and card opening again at send; a refusal never falls back to another recipient.
+The thread keeps the panel and view that supplied each row so a note cannot reveal a row in another panel.
+A removed or filtered row reports unavailable instead of pointing at a different one.
+A draft for one row remains on that row until it is sent or cleared.
+A dedicated question-handler can report `waiting_for_panel_message` with its panel and view once it has no other work; the host checks its live proposed or confirmed anchor and keeps it quiet until a message, revocation or closure changes that fact.

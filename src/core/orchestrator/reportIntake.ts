@@ -718,6 +718,20 @@ export class ReportIntake {
       );
     }
     const captainWords = this.relayedWords(task, declared?.captainWordsFrom);
+    let panelMessageWait: ReportDeclaration["panelMessageWait"];
+    if (declared?.panelMessageWait) {
+      if (wait || declared.finished || declared.checkBack)
+        throw new Error(
+          "Report refused: a panel-message wait cannot also finish, wait on the captain, or set a check-back.",
+        );
+      const { panel, view } = declared.panelMessageWait;
+      const target = this.options.panelThreadWaitTarget?.(task.id, panel, view);
+      if (!target)
+        throw new Error(
+          "Report refused: that panel view has no live proposed or confirmed thread for this task.",
+        );
+      panelMessageWait = { panel, view, ...target };
+    }
     const workWait = declared?.workWait
       ? parseWithZodRefusal(workWaitSchema, declared.workWait, {
           prefix: "work_wait",
@@ -757,6 +771,7 @@ export class ReportIntake {
       ...(responses?.length ? { responses } : {}),
       ...(waitsOn ? { waitsOn } : {}),
       ...(workWait ? { workWait } : {}),
+      ...(panelMessageWait ? { panelMessageWait } : {}),
       ...(recoveryWays ? { recoveryWays } : {}),
       ...(ask ? { needsFirstmate: kept(ask, "needs_firstmate", "needsFirstmate") } : {}),
       ...(captainWords ? { captainWordsFrom: captainWords.from, captainWords } : {}),

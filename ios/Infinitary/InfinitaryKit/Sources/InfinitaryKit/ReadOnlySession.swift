@@ -123,6 +123,7 @@ import Observation
     /// captain between the phone and every other screen through a computer whose welcome lists `card-drafts`
     /// (docs/ios.md, "Unsent picks on the phone"); a computer without it leaves them on this phone, in memory, as before.
     @ObservationIgnored public private(set) var cardDrafts: PhoneCardDrafts!
+    public private(set) var homeHasPanelThreads = false
     @ObservationIgnored private var homeKeepsDrafts = false
     /// INF-6763's plan, part 3: the computer takes back the captain's newest message (`take-back-message`), so the strip
     /// offers the revert icon and Edit while changes are on.
@@ -272,6 +273,7 @@ import Observation
     @ObservationIgnored public var onPanelResync: (() -> Void)?
     /// INF-5531 piece 2: each crewmate card's page that reads live (`hearReads`) hears the same pushes and reloads.
     @ObservationIgnored private var readPages: [UUID: (push: (String, PhoneJSON) -> Void, resync: () -> Void)] = [:]
+    @ObservationIgnored private var panelThreadListeners: [UUID: (PhoneJSON) -> Void] = [:]
     /// The computer's panels, or a page reading as one, hear its pushes now (`PhoneFrame.decode`'s `panels`).
     private var panelsHear: Bool { (onPanelPush != nil || !readPages.isEmpty) && servesPanels }
     @ObservationIgnored private var homeLeavesClosed = false
@@ -456,6 +458,26 @@ import Observation
         return id
     }
     public func stopHearingReads(_ id: UUID) { readPages[id] = nil }
+
+    public func hearPanelThreads(_ changed: @escaping (PhoneJSON) -> Void) -> UUID {
+        let id = UUID(); panelThreadListeners[id] = changed; return id
+    }
+    public func stopHearingPanelThreads(_ id: UUID) { panelThreadListeners[id] = nil }
+
+    /// Native-only panel thread operations; a panel's frame cannot choose or invoke these channels.
+    public enum PanelThreadRequest: String {
+        case open, close, proposal, confirm, cancel, revoke, read, status, release, send
+        case recoverDraft = "recover-draft"
+        public var channel: String { "inf:panel-thread:\(rawValue)" }
+        public var changes: Bool { self != .proposal && self != .read && self != .status }
+    }
+
+    public func panelThreadAsk(_ channel: PanelThreadRequest, _ argument: PhoneJSON) async throws -> PhoneJSON {
+        guard servesPanels else { throw PhoneError.unavailable }
+        let answer = try await invoke(channel.channel, changes: channel.changes, args: [try argument.foundation])
+        do { return try JSONDecoder().decode(PhoneJSON.self, from: answer) }
+        catch { throw channel.changes ? PhoneError.unconfirmed : PhoneError.invalidReply }
+    }
 
     /// INF-3830 piece 2: one of the asks a panel's page makes, on a channel the generated list allows. A read waits for
     /// the computer to be in reach and asks again after a reconnect, so a panel out of reach keeps what it last drew; a
@@ -1256,7 +1278,7 @@ import Observation
         var hello: [String: Any] = ["t": "hello", "protocolVersion": PhoneContract.version,
             "as": "view", "viewFloor": PhoneContract.viewFloor, "system": "ios", "spellings": ["inf"],
             "changes": [PhoneContract.frameParts, PhoneContract.cardAnnotations, PhoneGoogleWords.signInReturn, PhoneContract.secretsAsk, PhoneContract.secretsBring,
-                        PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.settingsCurrent,
+                        PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.personalPanelThread, PhoneContract.settingsCurrent,
                         PhoneContract.choiceAttachments, PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown,
                         PhoneContract.removalNotice,
                         PhoneContract.crewGrouping, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
@@ -1397,6 +1419,7 @@ import Observation
                 }
             }
             let homeChanges = PhoneChangeNames.listed(inWelcome: frame)
+            homeHasPanelThreads = homeChanges.contains(PhoneContract.personalPanelThread)
             // A major folds every earlier change name in, so a home from sceneObservationsSince on has them without naming them.
             let homeMajor = ((frame["protocolVersion"] as? String)?.split(separator: ".").first).flatMap { Int($0) } ?? 0
             sharedCardSeen = homeMajor >= PhoneContract.cardCurrentUpdateSeenSince
@@ -1564,6 +1587,10 @@ import Observation
             }
             if frame["channel"] as? String == "inf:app:sign-in-ended", let id = (frame["payload"] as? [String: Any])?["id"] as? String {
                 onSignInEnded?(id)
+            }
+            if frame["channel"] as? String == "inf:panel-thread:changed", let payload = frame["payload"],
+               let value = try? PhoneJSON.read(payload) {
+                for listener in panelThreadListeners.values { listener(value) }
             }
             if frame["channel"] as? String == "inf:cards:thread", let payload = frame["payload"] {
                 let thread = try PhoneJSON.read(payload)

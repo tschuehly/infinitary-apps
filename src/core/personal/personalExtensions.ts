@@ -88,6 +88,7 @@ import {
 } from "./panelBuildTools";
 import { PanelEvents, type PanelListening } from "./panelEvents";
 import { PanelReadCounting } from "./panelReadCounting";
+import { panelThreadViewAllowed, panelThreadViewProp } from "./panelThreadGrant";
 import type { PersonalExtensionsOptions } from "./personalExtensionsOptions";
 import { retiredViewsLine } from "./retiredViews";
 import { seedPersonalWorkspace } from "./workspace";
@@ -445,6 +446,10 @@ export class PersonalExtensions {
 
   snapshot(): PersonalSnapshot {
     return this.lastSnapshot;
+  }
+
+  panelThreadGrant(id: string, view: string): boolean {
+    return panelThreadViewAllowed(this.loaded.get(id), this.enabled && !this.disposed, view);
   }
 
   private ownerOf(slice: string): Loaded | undefined {
@@ -1677,6 +1682,7 @@ export class PersonalExtensions {
           ? { version: entry.frameVersion }
           : null,
       cardViews: drawable ? [...entry.views] : [],
+      ...panelThreadViewProp(entry, drawable && runtimeOf(entry.slice) === "live"),
       cards: { ...(entry.manifest.cards ?? {}) },
       header: [...(entry.manifest.header ?? [])],
       commands: [...(entry.manifest.commands ?? [])],

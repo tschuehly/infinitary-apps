@@ -54,6 +54,7 @@ extension PhoneCardPane {
             // On an ask to keep a secret no plain field sits beside the masked ones: the reply is on the thread's back,
             // as on the Mac, where Chat opens the thread beside the card.
             if takesReply && pick == nil && PhoneSecretAsk.of(card) == nil {
+                PhonePanelDraftRecovery(cardID: card.id, session: session)
                 replyField(.face).modifier(PhoneFaceOnly(angle: turnAngle))
                     // INF-3468: the field and the margin under it, the place a typing field in a scrolling card rests.
                     .background(alignment: .top) {
@@ -255,6 +256,7 @@ extension PhoneCardPane {
                 .opacity(session.canChange ? 1 : 0.5)
             if reply.utf16.count > PhoneLimits.reply { Text(PhoneMessages.phoneCardsReplyTooLong(count: PhoneLimits.reply)).foregroundStyle(PhoneTheme.warning) }
         }
+        .disabled(notes.contains { $0["panelDelivery"]["requestId"].text != nil })
     }
 
     /// A Secrets use the home raised: an enrolled phone allows it with its confirmation and signature, any phone may

@@ -29,6 +29,7 @@ import { migrateChanges } from "./migrateChanges";
 import { migrateGpt6Slots, migrateModelSlots } from "./migrateModelSlots";
 import { migrateOngoingWork } from "./migrateOngoingWork";
 import { addNotesCarried } from "./notesCarriedMigration";
+import { migratePanelThreadBindings } from "./panelThreadBindings";
 import { stampPlanChainTicks } from "./planChainTicks";
 import { addProjectFileRuleColumns } from "./projectFileMigration";
 import { addProjectFileSettingsColumn } from "./projectFileSettingsMigration";
@@ -1678,6 +1679,7 @@ export const MIGRATIONS: readonly Migration[] = [
   guardReaderOffers,
   // Decision cards (docs/fleet.md): null reads Ask me; RepoRegistry writes it; dropping it reverses.
   (db) => addColumn(db, "repos", "decision_cards", "TEXT"),
+  migratePanelThreadBindings,
 ];
 
 export function addPluginKind(db: AppDatabase): void {

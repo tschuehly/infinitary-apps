@@ -30,7 +30,7 @@ import SwiftUI
     /// The entry Home shows, when it is one of the panels' cards.
     var shownCard: String? { didSet { if shownCard != oldValue { releaseCardPages() } } }
 
-    private let session: ReadOnlySession
+    let session: ReadOnlySession
     private let context: PhoneMessageContext
     /// The captain's panels and the app's own the computer shows (INF-6295 piece A), as the column and the cards read them.
     private var all: [PhonePanel] { personal + app }

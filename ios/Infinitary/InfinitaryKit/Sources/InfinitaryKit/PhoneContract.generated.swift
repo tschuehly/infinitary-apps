@@ -21,6 +21,7 @@ public enum PhoneContract {
     public static let cardAnsweredByCrewmate = "card-answered-by-crewmate"
     public static let settingsCurrent = "settings-current"
     public static let cardDrafts = "card-drafts"
+    public static let personalPanelThread = "personal-panel-thread"
     public static let choiceAttachments = "choice-attachments"
     public static let catchUpShown = "catch-up-shown"
     public static let removalNotice = "removal-notice"

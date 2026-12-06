@@ -200,6 +200,15 @@ Only the shown card runs, so paging away and back starts its view again. `card.k
 (JSON, at most 4,096 bytes) keeps its place - a scroll, a tab, what Find holds - until Hide,
 and `card.kept` hands it back as the view starts: `useState(card.kept?.query ?? "")`.
 
+For a native question about a row, name its card view in `manifest.threadViews` and call
+`card?.annotate?.({ id, label, snapshot })` from the row's click or key. Use a stable id, a short
+label and only the context needed for that question; never put the question itself in the
+snapshot. Register the row element with `ref={card?.rowRef?.(id)}` so an old note can reveal the
+same row after reordering. The host asks for confirmation of the prepared recipient and owns
+the thread, draft and Send: the panel never sends a message or names a recipient. If the API
+is absent, do not offer the action. Keep the row's data and the view mounted while the native
+thread is open; do not save a separate panel comment.
+
 `manifest.json` can name cards for the app to put up itself, so they work while the panel is
 collapsed: `"cards": { "reader": { "view": "reader", "title": "Reading" } }` (its name is its
 id); `"header"` buttons (at most three, `{ id, icon, label, emits?, data? }`, icons `open`,

@@ -60,6 +60,7 @@ The words "extension" and "plugin" never reach a user surface.
 
 - Data through declared reads and the `sql` grant over published views ([live-reads.md](live-reads.md)).
 - Cards on the main stack through `PanelProps.cards` ([cards-and-consent.md](cards-and-consent.md)), and pointing at tasks through `point` with `tasks.board`.
+- A declared personal card view can offer a native row question through `card.annotate`; the host, not the frame, owns its confirmed task binding and Send ([personal panels](../docs/personal-panels.md#native-row-questions)).
 - Task moves (`tasks.run`) on the captain's click or key for a panel whose manifest asks for `moves` ([tasks.md](tasks.md)).
 - Services outside your projects through `context.integrations` and `props.integrations` ([integrations.md](integrations.md)), and their events through the store keys the app writes them to.
 - Commands in command search as `panel:<panel>/<command>` ([keyboard](../docs/keyboard.md), "A panel's commands").

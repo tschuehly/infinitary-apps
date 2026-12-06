@@ -49,6 +49,8 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   // card layer subscribes directly, because a thread belongs to the card
   // on screen rather than to a panel.
   "inf:cards:thread": (_channel, listener) => window.infinitary.cards.onThread(listener),
+  "inf:panel-thread:changed": (_channel, listener) =>
+    window.infinitary.panelThread?.onChanged(listener) ?? (() => {}),
   // Each open card's unsent draft (docs/card-authoring.md, "Unsent picks
   // follow you"): no read names it - the card drafts follower subscribes
   // directly; an older preload without it hears nothing.

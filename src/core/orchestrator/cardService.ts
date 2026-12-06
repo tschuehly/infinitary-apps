@@ -39,6 +39,7 @@ import type { SeenMergeAct } from "../storage/taskRecords";
 import type { TaskOriginLine } from "../tasks/taskOrigin";
 import { CardEmits, cardEmitter, FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
 import { CardEvidence, type CardInteractionEvidence } from "./cardEvidence";
+import { recordCardAuthorReply } from "./cardMessageReply";
 import { CardRelease } from "./cardRelease";
 import { cardShapeMarks } from "./cardShapeMarks";
 import type { CardAuthorRef, CardServiceHost, CardStack, CloseOut } from "./cardStackTypes";
@@ -1017,7 +1018,10 @@ export class CardService {
     revision?: CardRevisionLinks,
     interim = false,
     facts: MessageFacts = {},
+    deferCaptainPush?: (publish: () => void) => void,
   ): CardMessage {
+    if (deferCaptainPush && who !== "captain")
+      throw new Error("Only a captain reply can defer its push");
     // The captain's line holds the card, still shown, until a line answers
     // it and that line's writer closes out. An author's interim line,
     // declared as one, keeps the hold too: it says what the author is
@@ -1083,38 +1087,19 @@ export class CardService {
       else if (answered) held = this.releases.writeHold(cardId, "close-out", by);
       return message;
     });
-    if ((who === "captain" && !facts.owesNoAnswer) || answered)
-      this.releases.applyHold(cardId, held);
-    if (answered && !contributed && card && (who === "crewmate" || who === "firstmate"))
-      this.stage.hold(card, { answering: true });
-    // Another writer's answer reaches the stage when that writer's turn ends.
-    if (answered && facts.contributor && card)
-      this.stage.hold(card, { writer: authorKey(facts.contributor) });
-    this.host.broadcastThread?.(this.thread(cardId));
-    // An author's answer is a row on the card's task too (FI3-1189's rule
-    // 1); the captain's reply already is one, through its steer or its ask.
-    if ((who === "crewmate" || who === "firstmate") && about) {
-      const task = about.taskId
-        ? this.host.tasks.get(about.taskId)
-        : (this.host.tasks.capture.openCardTaskFor(cardId) ??
-          this.host.tasks.capture.taskForCard(cardId));
-      if (task) {
-        this.host.tasks.turns.recordReply(task.id, {
-          cardId,
-          title: about.title,
-          text,
-          actor: who,
-          ...(facts.contributor
-            ? {
-                contributor: {
-                  ...(facts.contributor.taskId ? { taskId: facts.contributor.taskId } : {}),
-                  label: facts.contributor.label,
-                },
-              }
-            : {}),
-        });
-      }
-    }
+    const publish = () => {
+      if ((who === "captain" && !facts.owesNoAnswer) || answered)
+        this.releases.applyHold(cardId, held);
+      if (answered && !contributed && card && (who === "crewmate" || who === "firstmate"))
+        this.stage.hold(card, { answering: true });
+      // Another writer's answer reaches the stage when that writer's turn ends.
+      if (answered && facts.contributor && card)
+        this.stage.hold(card, { writer: authorKey(facts.contributor) });
+      this.host.broadcastThread?.(this.thread(cardId));
+    };
+    if (deferCaptainPush) deferCaptainPush(publish);
+    else publish();
+    recordCardAuthorReply(this.host, who, cardId, about, text, facts.contributor);
     return message;
   }
   /** The Firstmate's closing words as its line on a card it answers (`CardThreads`). */

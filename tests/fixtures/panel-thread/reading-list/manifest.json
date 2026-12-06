@@ -1,0 +1,10 @@
+{
+  "api": 1,
+  "title": "Reading list",
+  "placement": { "x": "right", "y": "top" },
+  "cards": {
+    "reader": { "view": "reader", "title": "Reading", "width": "wide", "height": "fill" }
+  },
+  "threadViews": ["reader"],
+  "header": [{ "id": "open", "icon": "open", "label": "Open reading", "emits": "reader" }]
+}

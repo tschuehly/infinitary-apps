@@ -7,7 +7,15 @@ import {
   type PanelBodySaid,
   type PanelDocumentConfig,
 } from "@shared/plugins/frameDocument";
-import { type ComponentType, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  type ComponentType,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { createRoot } from "react-dom/client";
 import { stoppedWhy } from "../personal/panelBodies";
 import { PanelBoundary, PanelStoppedLine } from "../personal/panelBoundary";
@@ -89,6 +97,7 @@ export async function bootPanel(
       Panel={Panel as ComponentType<PanelProps>}
       props={props}
       cardId={config.card?.id ?? null}
+      rowAnnotation={config.rowAnnotation === true}
       bridge={bridge}
     />,
   );
@@ -98,12 +107,14 @@ function FramePanel({
   Panel,
   props,
   cardId,
+  rowAnnotation,
   bridge,
 }: {
   Panel: ComponentType<PanelProps>;
   props: Omit<PanelProps, "theme" | "card" | "view" | "keys" | "rail">;
   /** Set when this document draws one of the panel's cards. */
   cardId: string | null;
+  rowAnnotation: boolean;
   bridge: FrameBridgeApi;
 }) {
   const theme = useSyncExternalStore(
@@ -123,9 +134,55 @@ function FramePanel({
   // What the card kept, as this page was born: a later keep is for the next page.
   const [kept] = useState(() => (cardId === null ? null : cardKept(bridge.state)));
   const keep = useMemo(() => frameKeep(bridge), [bridge]);
+  const rows = useRef(new Map<string, HTMLElement>());
+  const rowRef = useCallback(
+    (id: string) => (element: HTMLElement | null) => {
+      if (!id || id.length > 240) return;
+      if (element) rows.current.set(id, element);
+      else rows.current.delete(id);
+    },
+    [],
+  );
+  const reveal = (state as { card?: { reveal?: { rowId?: unknown; requestId?: unknown } } } | null)
+    ?.card?.reveal;
+  const revealId =
+    typeof reveal?.rowId === "string" && reveal.rowId.length <= 240 ? reveal.rowId : undefined;
+  const revealRequest =
+    typeof reveal?.requestId === "string" && reveal.requestId.length <= 128
+      ? reveal.requestId
+      : undefined;
+  useEffect(() => {
+    if (!rowAnnotation || !revealId || !revealRequest) return;
+    const element = rows.current.get(revealId);
+    const available = !!element?.isConnected && element.getClientRects().length > 0;
+    if (available) {
+      element.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (!element.hasAttribute("tabindex")) element.tabIndex = -1;
+      element.focus({ preventScroll: true });
+    }
+    void bridge.action("card.row-revealed", { requestId: revealRequest, available }).catch(() => {
+      console.warn("The native row reveal ended before its result arrived");
+    });
+  }, [bridge, rowAnnotation, revealId, revealRequest]);
   const card = useMemo(
-    () => (cardId === null ? undefined : { id: cardId, data, revision, kept, keep }),
-    [cardId, data, revision, kept, keep],
+    () =>
+      cardId === null
+        ? undefined
+        : {
+            id: cardId,
+            data,
+            revision,
+            kept,
+            keep,
+            ...(rowAnnotation
+              ? {
+                  annotate: (row: import("@shared/personal/contracts").PanelRowContext) =>
+                    bridge.action("card.annotate", row).then(() => undefined),
+                  rowRef,
+                }
+              : {}),
+          },
+    [cardId, data, revision, kept, keep, rowAnnotation, bridge, rowRef],
   );
   // The view and whether the panel is collapsed are view state: each is a
   // new value only when it moved, so the panel re-renders only then.

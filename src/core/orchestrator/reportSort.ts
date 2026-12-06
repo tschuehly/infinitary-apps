@@ -135,6 +135,7 @@ export type ReportSortRule =
   | "waits-unstarted"
   | "program-part"
   | "still-moving"
+  | "panel-message-wait"
   | "captain-gate"
   | "step-answered"
   | "stopped"
@@ -176,6 +177,8 @@ export type Witnesses = {
    * (`CardStore.awaitingAuthor`), not merely a historical captain message.
    */
   threadAwaitingAuthor: boolean;
+  /** A declared panel message wait still has its exact live task and anchor. */
+  panelMessageWait?: boolean;
   /**
    * Every card waiting on its author's answer is a merge card of the task's
    * own change whose author posted an interim line since the captain wrote
@@ -643,6 +646,15 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
       reason: "the internal step reported its answer; the first mate decides the next step.",
     };
   }
+  if (facts.panelMessageWait) {
+    return {
+      rule: "panel-message-wait",
+      verdict: "routine",
+      wake: false,
+      // i18n-exempt: the report sort's reason is served to a model
+      reason: "the task is waiting for a question on its bound panel thread; a message wakes it.",
+    };
+  }
   if (facts.workObservable) {
     return {
       rule: "stopped",
@@ -754,6 +766,6 @@ export function idleTurn(witnesses: Witnesses): IdleTurn {
     return "captain";
   if (stillMoving(witnesses) || witnesses.reviewOpen) return "moving";
   if (witnesses.captainGateOwed) return "owed";
-  if (witnesses.accountHeld || witnesses.outOfReach) return "moving";
+  if (witnesses.accountHeld || witnesses.outOfReach || witnesses.panelMessageWait) return "moving";
   return "nobody";
 }

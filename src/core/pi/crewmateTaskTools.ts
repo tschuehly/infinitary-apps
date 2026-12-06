@@ -310,6 +310,18 @@ export const REPORT_TOOL = crewmateTool({
           "Always pass it: one plain sentence saying what happened, the task's headline; never a heading like Intent, never the ask restated",
       }),
     ),
+    waiting_for_panel_message: Type.Optional(
+      Type.Object(
+        {
+          panel: Type.String({ minLength: 1, maxLength: 240 }),
+          view: Type.String({ minLength: 1, maxLength: 240 }),
+        },
+        {
+          description:
+            "When your panel question-handler has answered and has no other work, wait for its next question. Name the panel and view on its row note; the host checks your live binding. A message wakes you; closure or revocation ends this wait.",
+        },
+      ),
+    ),
     waiting_on_captain: Type.Optional(
       Type.Object(
         {
@@ -435,6 +447,9 @@ export const REPORT_TOOL = crewmateTool({
                       : {}),
                   },
                 }
+              : {}),
+            ...(params.waiting_for_panel_message
+              ? { panelMessageWait: params.waiting_for_panel_message }
               : {}),
             ...(params.work_wait ? { workWait: params.work_wait } : {}),
             ...(params.recovery_ways?.length ? { recoveryWays: params.recovery_ways } : {}),

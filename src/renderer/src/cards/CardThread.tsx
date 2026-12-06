@@ -59,6 +59,7 @@ import { isCardOverlayPage } from "../overlay/overlayPage";
 import { AnnotationPopovers, NO_NOTES, NoteAnchor, QueuedNotes } from "./AnnotationControls";
 import { FOLLOW_SLACK_PX } from "./CrewmateView";
 import { LinkedText } from "./LinkedText";
+import { PanelDraftRecovery } from "./PanelDraftRecovery";
 import type { CollectAnswers } from "./PrototypeBody";
 import { ReplyPictureChips } from "./ReplyPictureChips";
 import { RevisionLinks } from "./RevisionNavigation";
@@ -345,6 +346,8 @@ export function ReplyRow({
   lead,
   collect,
   onScrollCard,
+  panelSend,
+  panelCanSend,
 }: {
   cardId: string;
   placeholder?: string;
@@ -360,6 +363,8 @@ export function ReplyRow({
   lead?: ReactNode;
   collect?: CollectAnswers;
   onScrollCard?: (dir: 1 | -1) => boolean;
+  panelSend?: (text: string) => Promise<boolean>;
+  panelCanSend?: boolean;
 }) {
   const pastes = useShellStore((s) => s.replyPastes[cardId] ?? NO_REPLY_PASTES);
   const attachPaste = useShellStore((s) => s.attachReplyPaste);
@@ -368,7 +373,10 @@ export function ReplyRow({
   const removeAttachedFile = useShellStore((s) => s.removeReplyFile);
   const draft = useShellStore((s) => s.replyDrafts[cardId] ?? "");
   const images = useShellStore((s) => s.replyImages[cardId] ?? NO_REPLY_IMAGES);
-  const sending = useShellStore((s) => s.sendingReplies[cardId] === true);
+  const ordinarySending = useShellStore((s) => s.sendingReplies[cardId] === true);
+  const [panelSending, setPanelSending] = useState(false);
+  const panelSendInFlight = useRef(false);
+  const sending = ordinarySending || panelSending;
   const error = useShellStore((s) => s.replyErrors[cardId]);
   const notice = useShellStore((s) => s.replyNotices[cardId]);
   const setReplyDraft = useShellStore((s) => s.setReplyDraft);
@@ -397,7 +405,22 @@ export function ReplyRow({
   const preparing = (files?.pending.length ?? 0) > 0;
   const send = () => {
     field.current?.focus();
-    void sendReply(cardId, collect);
+    if (!panelSend) {
+      void sendReply(cardId, collect);
+      return;
+    }
+    if (sending || panelSendInFlight.current || !panelCanSend) return;
+    panelSendInFlight.current = true;
+    setPanelSending(true);
+    void panelSend(draft)
+      .then((accepted) => {
+        if (accepted && useShellStore.getState().replyDrafts[cardId] === draft)
+          setReplyDraft(cardId, "");
+      })
+      .finally(() => {
+        panelSendInFlight.current = false;
+        setPanelSending(false);
+      });
   };
   useLayoutEffect(() => {
     if (focusCarried.delete(cardId) || focusOpened.delete(cardId)) field.current?.focus();
@@ -415,20 +438,28 @@ export function ReplyRow({
   const length = composeTurnText(draft, []).length;
   const over = limitBand(length, CARD_REPLY_MAX_CHARS) === "over";
   const notes = useShellStore((s) => s.replyNotes[cardId] ?? NO_NOTES);
+  const pendingPanelSend = notes.some((note) => note.panelDelivery);
   const canSend =
+    !pendingPanelSend &&
     !sending &&
     !over &&
     !preparing &&
-    (length > 0 ||
-      images.length > 0 ||
-      pastes.length > 0 ||
-      attachedFiles.length > 0 ||
-      notes.length > 0);
+    (panelSend
+      ? panelCanSend === true &&
+        length > 0 &&
+        images.length === 0 &&
+        pastes.length === 0 &&
+        attachedFiles.length === 0
+      : length > 0 ||
+        images.length > 0 ||
+        pastes.length > 0 ||
+        attachedFiles.length > 0 ||
+        notes.length > 0);
   return (
     <div
       data-card-reply={cardId}
-      data-file-drop={drop.over ? "over" : undefined}
-      {...drop.handlers}
+      data-file-drop={!panelSend && drop.over ? "over" : undefined}
+      {...(!panelSend ? drop.handlers : {})}
       style={{
         display: "flex",
         flexDirection: "column",
@@ -438,6 +469,7 @@ export function ReplyRow({
       }}
     >
       {lead}
+      {!panelSend && <PanelDraftRecovery cardId={cardId} />}
       {!inThread && <QueuedNotes cardId={cardId} />}
       {(pastes.length > 0 || attachedFiles.length > 0 || preparing) && (
         <div style={{ display: "flex", gap: "var(--space-2)", overflowX: "auto" }}>
@@ -511,7 +543,7 @@ export function ReplyRow({
               </span>
             </span>
           )}
-          {files && (
+          {files && !panelSend && (
             // Inside the field at its left end, as the main message box holds it;
             // held to the line's height, so the one-line pill never grows.
             <span
@@ -535,14 +567,14 @@ export function ReplyRow({
             value={draft}
             // Held, not disabled, while the reply sends: a disabled field
             // drops the focus to the page.
-            readOnly={sending}
+            readOnly={sending || pendingPanelSend}
             recording={dictation.recording}
             lineCap={REPLY_LINE_CAP}
             canSend={canSend}
             onSend={send}
             onChange={(event) => setReplyDraft(cardId, event.target.value)}
-            onPasteText={(text) => attachPaste(cardId, text)}
-            onAttach={(items) => attachReplyImages(cardId, items)}
+            onPasteText={panelSend ? undefined : (text) => attachPaste(cardId, text)}
+            onAttach={panelSend ? undefined : (items) => attachReplyImages(cardId, items)}
             onPictureTooBig={() => showReplyNotice(cardId, "picture-too-big")}
             onKeyDown={(event) => {
               // The dictation key goes on to record here, and Escape while
@@ -613,10 +645,20 @@ export function ReplyRow({
       )}
       {chat && (
         <div data-card-chat-row="" style={{ display: "flex", justifyContent: "flex-end" }}>
-          <ChatButton cardId={cardId} collect={collect} focusField={() => field.current?.focus()} />
+          {panelSend ? (
+            <Button variant="primary" size="sm" disabled={!canSend} onClick={send}>
+              {sendNotesLabel(1)}
+            </Button>
+          ) : (
+            <ChatButton
+              cardId={cardId}
+              collect={collect}
+              focusField={() => field.current?.focus()}
+            />
+          )}
         </div>
       )}
-      <AnnotationPopovers cardId={cardId} collect={collect} />
+      {!panelSend && <AnnotationPopovers cardId={cardId} collect={collect} />}
     </div>
   );
 }
@@ -1322,7 +1364,7 @@ function Message({ message }: { message: CardMessage }) {
               note={note}
               mark={markNumbers(message.notes ?? [])[at]}
             />
-            <span>{note.comment || m.cardThreadNoComment()}</span>
+            {(note.comment || !note.row) && <span>{note.comment || m.cardThreadNoComment()}</span>}
           </div>
         ))}
         {message.who === "captain" && <SentRows sent={message.sent} files={message.files} />}

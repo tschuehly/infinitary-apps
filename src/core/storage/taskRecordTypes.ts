@@ -727,6 +727,8 @@ export type TaskDelivery = {
    * Aside and saved-answer reads do not start that turn.
    */
   captainWait?: CaptainWait;
+  /** The task's explicit wait for its own personal-panel thread. */
+  panelMessageWait?: { at: number; panel: string; view: string; card?: string; lifecycle?: string };
   finishedAt?: number;
   /**
    * Beside either, what that report asked the Firstmate to do (FI3-710,

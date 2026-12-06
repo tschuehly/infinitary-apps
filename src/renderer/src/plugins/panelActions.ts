@@ -1,4 +1,5 @@
 import { PANEL_COMMAND_ID_MAX } from "@shared/keyboard";
+import { type PanelThreadRow, parsePanelThreadRow } from "@shared/panelThread";
 import {
   type PanelIntegrationsRequest,
   panelIntegrationsRequestSchema,
@@ -59,6 +60,9 @@ export type FramePanelPage = {
   settings?: readonly string[];
   /** Its own code decides whether it shows (`presence` `{ "code": true }`). */
   decides: boolean;
+  /** Opens a native row editor only for the currently shown personal card. */
+  onAnnotate?: (row: PanelThreadRow) => void;
+  onRowRevealed?: (requestId: string, available: boolean) => void;
   /** Its background work, which `invoke` reaches; absent for a panel with none. */
   server?: (action: string, input: unknown) => Promise<unknown>;
   /**
@@ -130,6 +134,8 @@ export function framePanelActions(page: FramePanelPage): {
   const onPage = card === undefined;
   const actions = [
     ...(card === undefined ? PANEL_CARD_ACTIONS : PANEL_CARD_VIEW_ACTIONS),
+    ...(card !== undefined && !draft && page.onAnnotate ? ["card.annotate"] : []),
+    ...(card !== undefined && !draft && page.onRowRevealed ? ["card.row-revealed"] : []),
     ...(points ? PANEL_POINT_ACTIONS : []),
     ...(page.reads.includes("feed.recent") ? [PANEL_LINE_PEEK_ACTION] : []),
     PANEL_DRAFT_ACTION,
@@ -146,6 +152,19 @@ export function framePanelActions(page: FramePanelPage): {
   return {
     actions,
     onAction: async (id, value) => {
+      if (id === "card.annotate" && card !== undefined && !draft && page.onAnnotate) {
+        const row = parsePanelThreadRow(value);
+        if (!row || !(await gate()) || !navigator.userActivation?.isActive) return undefined;
+        page.onAnnotate(row);
+        return undefined;
+      }
+      if (id === "card.row-revealed" && card !== undefined && !draft && page.onRowRevealed) {
+        const result = z
+          .strictObject({ requestId: z.string().min(1).max(128), available: z.boolean() })
+          .parse(value);
+        page.onRowRevealed(result.requestId, result.available);
+        return undefined;
+      }
       if (id === PANEL_SERVER_ACTION && server) {
         const call = serverCallSchema.parse(value);
         return server(call.action, call.input);

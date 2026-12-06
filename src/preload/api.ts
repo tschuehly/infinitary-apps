@@ -435,6 +435,20 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       takeNotified: () => invoke("inf:cards:take-notified"),
       onNotified: (listener) => subscribe("inf:cards:notified", () => listener()),
     },
+    panelThread: {
+      open: (input) => invoke("inf:panel-thread:open", input),
+      close: (mount) => invoke("inf:panel-thread:close", mount),
+      read: (input) => invoke("inf:panel-thread:read", input),
+      status: (input) => invoke("inf:panel-thread:status", input),
+      release: (input) => invoke("inf:panel-thread:release", input),
+      recoverDraft: (input) => invoke("inf:panel-thread:recover-draft", input),
+      proposal: (input) => invoke("inf:panel-thread:proposal", input),
+      confirm: (input) => invoke("inf:panel-thread:confirm", input),
+      cancel: (input) => invoke("inf:panel-thread:cancel", input),
+      revoke: (input) => invoke("inf:panel-thread:revoke", input),
+      send: (input) => invoke("inf:panel-thread:send", input),
+      onChanged: (listener) => subscribe("inf:panel-thread:changed", listener),
+    },
     events: {
       on: (listener) => {
         // Keep the single-event carrier for a core/connection that sends it;

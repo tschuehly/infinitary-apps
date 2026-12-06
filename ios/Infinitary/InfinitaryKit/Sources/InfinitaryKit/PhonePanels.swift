@@ -61,6 +61,8 @@ public struct PhonePanel: Decodable, Sendable, Equatable, Identifiable {
     /// Piece 3: its card views (`cards/<view>.tsx`), the cards its manifest names, and the buttons the app draws in its
     /// header. A computer that lists none leaves them empty.
     public let cardViews: [String]?
+    /// A personal panel's card views that may offer a native question thread; older homes omit it.
+    public let threadViews: [String]?
     public let cards: [String: PhonePanelCardDeclaration]?
     public let header: [PhonePanelHeaderButton]?
 

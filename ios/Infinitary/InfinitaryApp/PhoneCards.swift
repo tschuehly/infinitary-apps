@@ -1220,6 +1220,7 @@ struct PhoneCardPane: View {
     var backFoot: some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             if let problem { Text(problem).foregroundStyle(PhoneTheme.warning) }
+            PhonePanelDraftRecovery(cardID: card.id, session: session)
             if takesReply { replyField(.back) }
             PhoneCarryLine(carry: carry)
             choiceRow

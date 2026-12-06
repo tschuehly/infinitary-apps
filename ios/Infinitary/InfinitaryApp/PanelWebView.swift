@@ -36,12 +36,16 @@ import SwiftUI
     var onCards: ((PhoneJSON) throws(PhoneRequestError) -> PhoneJSON)?
     /// The page's pointing at a task or a card, answered by the panels model with whether it happened.
     var onPoint: ((PhoneJSON) -> Bool)?
+    /// A native card view handles a bounded row only after the page verifies a user gesture.
+    var onAnnotate: ((PhoneJSON) -> Bool)?
+    var rowAnnotationEnabled = false
     private let session: ReadOnlySession
     private let library: (String) async throws(PhonePanelFailure) -> PhonePanelLibrary
     /// One of the app's own panels' files by id and version, kept on the device (`PhonePanelsModel.appFiles`).
     private let appFiles: (String, String) async throws(PhonePanelFailure) -> PhonePanelFiles
     private let mount = (0..<16).map { _ in String("0123456789abcdef".randomElement()!) }.joined()
     private var view: WKWebView?
+    private var rowReveals: [String: CheckedContinuation<Bool, Never>] = [:]
     /// INF-1208's direction C: a field in the page holds the software keyboard, so a foldable's pages bring the panel
     /// above the fold while it types (`phonePanelField`).
     private(set) var typing = false
@@ -67,6 +71,7 @@ import SwiftUI
          appFiles: @escaping (String, String) async throws(PhonePanelFailure) -> PhonePanelFiles,
          library: @escaping (String) async throws(PhonePanelFailure) -> PhonePanelLibrary) {
         self.panel = panel; self.card = card; self.session = session; self.collapsed = collapsed
+        rowAnnotationEnabled = panel.source == "personal" && card.map { (panel.threadViews ?? []).contains($0.view) } == true
         focusedProjectId = session.projectFocus
         self.appFiles = appFiles; self.library = library
     }
@@ -136,6 +141,7 @@ import SwiftUI
                     "lib": .object(library.files.mapValues { .string($0.integrity) }),
                     "files": .object(files.files.mapValues { .string($0.integrity) }),
                     "cardViews": .array((panel.cardViews ?? []).map(PhoneJSON.string)),
+                    "rowAnnotation": .bool(rowAnnotationEnabled),
                 ]
                 if let card {
                     fields["card"] = .object([
@@ -208,6 +214,28 @@ import SwiftUI
     private func pressMoved() {
         guard stand == .drawn else { return }
         view?.evaluateJavaScript("window.phonePanel?.pressMoved()", completionHandler: nil)
+    }
+
+    func revealRow(_ id: String) async -> CardWebHost.NoteReveal {
+        guard stand == .drawn, let view, rowAnnotationEnabled else { return .unavailable }
+        let request = UUID().uuidString
+        let found = await withCheckedContinuation { continuation in
+            rowReveals[request] = continuation
+            view.callAsyncJavaScript("window.phonePanel.reveal(row, request)", arguments: ["row": id, "request": request],
+                                     in: nil, in: .page) { [weak self] result in
+                if case .failure = result { self?.finishRowReveal(request, available: false) }
+            }
+            // An unresponsive frame must not keep the native note press waiting indefinitely.
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(3))
+                self?.finishRowReveal(request, available: false)
+            }
+        }
+        return found ? .revealed(top: 0, height: 0) : .unavailable
+    }
+
+    private func finishRowReveal(_ request: String, available: Bool) {
+        rowReveals.removeValue(forKey: request)?.resume(returning: available)
     }
 
     /// The device's Text Size: a page not yet mounted takes it with its mount, and a shown one redraws at it in place.
@@ -332,6 +360,12 @@ import SwiftUI
             replyHandler((try? answer.foundation) ?? NSNull(), nil)
         case "point":
             replyHandler(onPoint?(payload) ?? false, nil)
+        case "annotate":
+            guard let onAnnotate, card != nil else { replyHandler(false, nil); return }
+            replyHandler(onAnnotate(payload["row"]), nil)
+        case "row-revealed":
+            if let request = payload["requestId"].text { finishRowReveal(request, available: payload["available"].flag) }
+            replyHandler(true, nil)
         case "ask":
             guard let name = payload["channel"].text, let channel = PhonePanelRequest(rawValue: name), Self.pageAsks.contains(channel),
                   owns(channel, payload["args"].list) else {

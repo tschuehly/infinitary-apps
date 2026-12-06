@@ -150,5 +150,18 @@
   "panelSettingsUsage": "Nutzung",
   "panelStillWorking": "Arbeitet noch daran",
   "panelStoppedLine": "Dieses Panel zeichnet nicht mehr.",
+  "panelThreadAnswered": "Beantwortet",
+  "panelThreadConfirm": "Fragen mit {task} und der Karte „{card}“ verbinden?",
+  "panelThreadConnect": "Verbinden",
+  "panelThreadContext": "Zeilenkontext",
+  "panelThreadDelivered": "Zugestellt",
+  "panelThreadDisconnect": "Verbindung trennen",
+  "panelThreadOtherDraft": "Sende oder lösche den vorhandenen Kartenentwurf, bevor du eine Zeile auswählst.",
+  "panelThreadQueued": "In Warteschlange",
+  "panelThreadRecover": "Diesen Versand stoppen und Entwurf behalten",
+  "panelThreadRefused": "Nicht angenommen",
+  "panelThreadSwitchBlocked": "Sende oder lösche deine Frage zu {first}, bevor du zu {second} wechselst.",
+  "panelThreadUnavailable": "Diese Unterhaltung ist nicht verfügbar.",
+  "panelThreadUnknown": "Zustellung unbekannt",
   "panelUnresponsiveLine": "Dieses Panel reagiert nicht mehr."
 }

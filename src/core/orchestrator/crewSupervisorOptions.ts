@@ -403,6 +403,17 @@ export type CrewSupervisorOptions = {
   knowledge?: KnowledgeService;
   /** The durable inbox: one lane per task, plus the firstmate lane. */
   inbox: InboxStore;
+  /** A waiting task names a live panel thread owned by that task. */
+  panelThreadWaitTarget?: (
+    taskId: string,
+    panel: string,
+    view: string,
+  ) => { card: string; lifecycle: string } | undefined;
+  /** Bound panel questions keep their own recipient and delivery receipt. */
+  panelThreadDeliveries?: Pick<
+    import("../storage/panelThreadDeliveries").PanelThreadDeliveries,
+    "ownsInboxRow" | "refuseInboxRows"
+  >;
   /** Optional routing (D-7/D-18); absent defers to the runtime default. */
   router?: Router;
   /**

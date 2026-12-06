@@ -265,7 +265,9 @@ export function PastCardColumn({
                   note={note}
                   mark={markNumbers(carried.notes ?? [])[at]}
                 />
-                <span>{note.comment || m.cardThreadNoComment()}</span>
+                {(note.comment || !note.row) && (
+                  <span>{note.comment || m.cardThreadNoComment()}</span>
+                )}
               </div>
             ))}
             {carried?.sent ? (

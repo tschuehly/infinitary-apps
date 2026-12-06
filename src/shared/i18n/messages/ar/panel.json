@@ -158,5 +158,18 @@
   "panelSettingsUsage": "الاستخدام",
   "panelStillWorking": "لا يزال العمل على هذا جاريًا",
   "panelStoppedLine": "توقفت هذه اللوحة عن الرسم.",
+  "panelThreadAnswered": "تم الرد",
+  "panelThreadConfirm": "هل تريد ربط الأسئلة بالمهمة {task} وبطاقتها «{card}»؟",
+  "panelThreadConnect": "ربط",
+  "panelThreadContext": "سياق الصف",
+  "panelThreadDelivered": "تم التسليم",
+  "panelThreadDisconnect": "قطع الاتصال",
+  "panelThreadOtherDraft": "أرسل مسودة البطاقة الحالية أو امسحها قبل اختيار صف.",
+  "panelThreadQueued": "في قائمة الانتظار",
+  "panelThreadRecover": "إيقاف هذا الإرسال والاحتفاظ بالمسودة",
+  "panelThreadRefused": "لم يُقبل",
+  "panelThreadSwitchBlocked": "أرسل سؤالك عن {first} أو امسحه قبل الانتقال إلى {second}.",
+  "panelThreadUnavailable": "هذه المحادثة غير متاحة.",
+  "panelThreadUnknown": "حالة التسليم غير معروفة",
   "panelUnresponsiveLine": "توقفت هذه اللوحة عن الاستجابة."
 }

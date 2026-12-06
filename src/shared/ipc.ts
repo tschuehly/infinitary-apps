@@ -10,6 +10,7 @@ import { knowledgeChannels } from "./channels/knowledge";
 import { modelChannels } from "./channels/models";
 import { ownWindowChannels, ownWindowPushes } from "./channels/ownWindow";
 import { panelChannels } from "./channels/panels";
+import { panelThreadChannels } from "./channels/panelThread";
 import { secretsChannels } from "./channels/secrets";
 import { settingsChannels } from "./channels/settings";
 import {
@@ -168,6 +169,7 @@ export const invokeContract = {
   ...talkChannels,
   ...deviceChannels,
   ...cardChannels,
+  ...panelThreadChannels,
   ...signInChannels,
   ...modelChannels,
   ...upkeepChannels,
@@ -351,6 +353,10 @@ export const pushContract = {
   "inf:cards": { payload: cardsSnapshotSchema, surface: "core" },
   // One card's thread, whole, after any message lands on it.
   "inf:cards:thread": { payload: cardThreadSchema, surface: "core" },
+  "inf:panel-thread:changed": {
+    payload: z.object({ panel: z.string(), view: z.string() }),
+    surface: "core",
+  },
   // One open card's draft, whole, after a window changed it: a `live`
   // frame to each view whose hello lists `card-drafts`, never numbered or
   // kept (docs/connection.md, "Live pushes").

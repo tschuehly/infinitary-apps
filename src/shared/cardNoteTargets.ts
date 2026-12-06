@@ -13,6 +13,7 @@ export function notePartIn(
   note: CardNote,
   originalToRendered: (start: number) => number = (start) => start,
 ): number | undefined {
+  if (note.row) return undefined;
   if (note.endKey && !parts.some((part) => part.key === note.endKey)) return undefined;
   const same = parts.filter((part) => part.key === note.key);
   return (
@@ -23,6 +24,7 @@ export function notePartIn(
 
 /** Comments do not change a frame target and must not repaint a selected range. */
 export function sameNoteTarget(a: CardNote | undefined, b: CardNote | undefined): boolean {
+  if (a?.row || b?.row) return Boolean(a?.row && b?.row && a.row.id === b.row.id);
   return (
     a === b ||
     (!!a &&

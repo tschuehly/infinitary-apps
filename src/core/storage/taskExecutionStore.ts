@@ -45,6 +45,7 @@ export type TaskExecution = {
  */
 export const TURN_DECLARATION_FIELDS = [
   "captainWait",
+  "panelMessageWait",
   "finishedAt",
   "needsFirstmate",
   "checkBack",

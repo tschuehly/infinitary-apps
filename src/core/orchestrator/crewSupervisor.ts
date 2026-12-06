@@ -770,6 +770,7 @@ export class CrewSupervisor {
       now: this.now,
       tasks: options.tasks,
       inbox: options.inbox,
+      panelThreadWaitTarget: options.panelThreadWaitTarget,
       stackDisposition: options.stackDisposition,
       batchOf: (repoId) => options.repos.get(repoId)?.batch,
       servesTurn: (taskId, now) => this.facts.servesTurn(taskId, now),

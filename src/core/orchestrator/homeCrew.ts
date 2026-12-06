@@ -105,6 +105,8 @@ export function startHomeCrew({
   cardStore,
   knowledge,
   inbox,
+  panelThreadDeliveries,
+  panelThreadWaitTarget,
   router,
   auth,
   selectors,
@@ -173,6 +175,8 @@ export function startHomeCrew({
   cardStore: CardStore;
   knowledge: KnowledgeService;
   inbox: InboxStore;
+  panelThreadDeliveries: NonNullable<CrewSupervisorOptions["panelThreadDeliveries"]>;
+  panelThreadWaitTarget: NonNullable<CrewSupervisorOptions["panelThreadWaitTarget"]>;
   router: HomeRouting["router"];
   auth: Pick<PiAuthService, "accountless">;
   /** Every computer's account selector (`HomeRouting.selectors`). */
@@ -296,6 +300,8 @@ export function startHomeCrew({
     cardStore,
     knowledge,
     inbox,
+    panelThreadDeliveries,
+    panelThreadWaitTarget,
     router,
     ...auth.accountless(),
     accounts: {

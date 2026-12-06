@@ -148,5 +148,18 @@
   "panelSettingsUsage": "用量",
   "panelStillWorking": "仍在处理",
   "panelStoppedLine": "这个面板停止绘制了。",
+  "panelThreadAnswered": "已回复",
+  "panelThreadConfirm": "将问题连接到 {task} 及其卡片“{card}”？",
+  "panelThreadConnect": "连接",
+  "panelThreadContext": "行上下文",
+  "panelThreadDelivered": "已送达",
+  "panelThreadDisconnect": "断开连接",
+  "panelThreadOtherDraft": "选择行之前，请发送或清除现有卡片草稿。",
+  "panelThreadQueued": "排队中",
+  "panelThreadRecover": "停止此次发送并保留草稿",
+  "panelThreadRefused": "未接受",
+  "panelThreadSwitchBlocked": "切换到 {second} 前，请发送或清除关于 {first} 的问题。",
+  "panelThreadUnavailable": "此对话不可用。",
+  "panelThreadUnknown": "送达状态未知",
   "panelUnresponsiveLine": "这个面板停止响应了。"
 }

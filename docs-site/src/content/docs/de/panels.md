@@ -14,6 +14,8 @@ source:
     "9364095e5ee5a5d7"
   "#turn-your-panels-off":
     "eb9704164cae1067"
+  "#ask-about-a-panel-row":
+    "a38eced43eeab1e8"
 title: Panels
 description: Panels sitzen links und rechts im Fenster und zeigen deine Aufgaben, die Aktivität deiner Crew und alles, was du deinen ersten Offizier bauen lässt.
 ---
@@ -127,3 +129,7 @@ Die Infinitary-App auf deinem iPhone oder iPad zeigt denselben Punkt; tipp darau
 Du kannst ein eigenes oder hinzugefügtes Panel direkt aus der Liste entfernen, ohne die Panels wieder einzuschalten, auch im abgesicherten Modus.
 Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in **Einstellungen → Allgemein**. Wähle neben dem Panel **Entfernen** und bestätige das Entfernen.
 Wenn ein anderes Panel dieselben gespeicherten Daten nutzt, bleiben sie bei diesem Panel.
+
+## Fragen zu einer Panelzeile {#ask-about-a-panel-row}
+
+Ein persönliches Panel kann Fragen zu seinen Zeilen anbieten. Der erste Offizier bereitet eine Aufgabe und eine Unterhaltung vor; prüfe den Empfänger und verbinde sie, bevor du etwas sendest. Wähle eine Zeile, schreibe deine Frage in die Unterhaltung und sende sie einmal. Der Kontext der Zeile wird mitgesendet und kann vorher geprüft werden. Nach dem Trennen sind keine neuen Fragen möglich; die Unterhaltung bleibt bei der Aufgabe.

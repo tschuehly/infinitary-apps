@@ -67,6 +67,11 @@ import Observation
         sync.changed(cardID, before: before, after: local(cardID))
     }
 
+    /// Wait until the home has the exact marked draft before a native panel send.
+    public func waitForPanelDraft(_ cardID: String, words: String, notes: [PhoneJSON]) async -> Bool {
+        await sync.waitForPanelDraft(cardID, words: words, notes: notes)
+    }
+
     /// The card's field holds the keyboard, or lets it go; words that waited on it show once it lets go, unless the
     /// captain typed there since they arrived.
     public func typing(_ cardID: String, _ holds: Bool) {

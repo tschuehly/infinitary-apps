@@ -1,4 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
+import type { PanelThreadRow } from "@shared/panelThread";
 import type { PanelAskVia } from "@shared/personal/contracts";
 import {
   type PanelIntegrationsRequest,
@@ -12,6 +13,7 @@ import { frameReads } from "@shared/reads";
 import type React from "react";
 import {
   type ComponentType,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -20,6 +22,8 @@ import {
 } from "react";
 import { usePanelKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
+import { threadColumnWidth, threadPlacement } from "../cards/threadGeometry";
+import { Button } from "../design";
 import type { PanelCardBodyProps, PanelSource } from "../plugins/contributions";
 import { FrameMount, PANEL_UNRESPONSIVE_LINE } from "../plugins/frames/FrameMount";
 import { focusFrame } from "../plugins/frames/frameFocus";
@@ -30,8 +34,18 @@ import { panelRail } from "../plugins/panelRail";
 import { FRAME_PANEL_MAX_AUTO_HEIGHT } from "../plugins/Rail";
 import { usePanelCollapsed } from "../plugins/railStore";
 import { PanelStatusMark } from "./PanelStatusMark";
+import { PanelThreadConfirm } from "./PanelThreadConfirm";
+import { PanelThreadConversation } from "./PanelThreadConversation";
 import { panelBodies } from "./panelBodies";
 import { PanelStoppedLine } from "./panelBoundary";
+import { registerPanelRowReveal } from "./panelRowReveal";
+import {
+  hasUnrelatedPanelDraft,
+  panelRowDraft,
+  selectPanelRow,
+  withPanelRowDraft,
+} from "./panelThreadDraft";
+import { usePanelThreadSession } from "./usePanelThreadSession";
 
 /**
  * The body of every panel, drawn in the FRAME REALM (one plugin vehicle,
@@ -93,6 +107,8 @@ export type FramedPanelContent = {
   actions?: string[];
   /** Its own code decides whether it shows (`presence` `{ "code": true }`). */
   decides: boolean;
+  /** Its personal card views declared for native row questions. */
+  threadViews?: readonly string[];
   /** It has background work of its own (`server.ts`), which its `invoke` reaches. */
   server?: boolean;
   /** The app stopped its background work (INF-2205 piece B): the window draws why, and Retry. */
@@ -195,6 +211,8 @@ function usePage(
   content: FramedPanelContent,
   frame: () => HTMLIFrameElement | null,
   card?: string,
+  onAnnotate?: (row: PanelThreadRow) => void,
+  onRowRevealed?: (requestId: string, available: boolean) => void,
 ) {
   const { id, title, moves, decides } = content;
   const own = content.code.source === "builtin";
@@ -214,6 +232,8 @@ function usePage(
       panel: { id, title, own },
       frame,
       ...(card === undefined ? {} : { card }),
+      ...(onAnnotate ? { onAnnotate } : {}),
+      ...(onRowRevealed ? { onRowRevealed } : {}),
       reads: reads ? reads.split(",") : [],
       moves,
       ...(changes ? { settings: changes.split(",") } : {}),
@@ -233,6 +253,8 @@ function usePage(
     version,
     frame,
     card,
+    onAnnotate,
+    onRowRevealed,
     reads,
     moves,
     changes,
@@ -420,6 +442,97 @@ function FramedCard({
   const moves = content.moves;
   const settings = useChanges(content).length > 0;
   const server = content.server === true;
+  const threadEligible =
+    source === "personal" &&
+    content.draft !== true &&
+    content.threadViews?.includes(cardView) === true;
+  const [threadMount, setThreadMount] = useState<string | null>(null);
+  useEffect(() => {
+    const api = window.infinitary.panelThread;
+    if (!threadEligible || !api) return;
+    let generation = 0;
+    let mounted: string | undefined;
+    const close = (mount: string) => {
+      void api.close(mount).catch(() => console.error("Could not close the panel thread view"));
+    };
+    const syncVisibility = () => {
+      const current = ++generation;
+      if (mounted) close(mounted);
+      mounted = undefined;
+      setThreadMount(null);
+      if (document.visibilityState !== "visible") return;
+      void api.open({ panel: id, view: cardView, card: cardId }).then(
+        (result) => {
+          if (!("mount" in result)) return;
+          if (current !== generation) {
+            close(result.mount);
+            return;
+          }
+          mounted = result.mount;
+          setThreadMount(result.mount);
+        },
+        () => {
+          if (current === generation) setThreadMount(null);
+        },
+      );
+    };
+    document.addEventListener("visibilitychange", syncVisibility);
+    syncVisibility();
+    return () => {
+      generation += 1;
+      document.removeEventListener("visibilitychange", syncVisibility);
+      if (mounted) close(mounted);
+    };
+  }, [threadEligible, id, cardView, cardId]);
+  const { session, refresh } = usePanelThreadSession(id, cardView, threadMount);
+  const [blockedRow, setBlockedRow] = useState<{ first: string; second: string } | null>(null);
+  const [otherDraft, setOtherDraft] = useState(false);
+  const [threadOpen, setThreadOpen] = useState(false);
+  const proposalId = session?.proposal?.id;
+  const boundCardId = session?.card?.id;
+  const bindingId = session?.bindingId;
+  useEffect(() => {
+    if (proposalId) setThreadOpen(true);
+  }, [proposalId]);
+  const pendingRef = useRef(false);
+  const annotateRef = useRef<(row: PanelThreadRow) => void>(() => {});
+  annotateRef.current = (next) => {
+    const anchor = session?.card?.id;
+    if (!anchor || !session.bindingId) return;
+    const state = useShellStore.getState();
+    const notes = state.replyNotes[anchor] ?? [];
+    if (
+      hasUnrelatedPanelDraft(notes, state.replyDrafts[anchor] ?? "", { panel: id, view: cardView })
+    ) {
+      setOtherDraft(true);
+      setBlockedRow(null);
+      setThreadOpen(true);
+      return;
+    }
+    setOtherDraft(false);
+    const selection = selectPanelRow(
+      panelRowDraft(notes),
+      next,
+      state.replyDrafts[anchor] ?? "",
+      pendingRef.current || notes.some((note) => note.panelDelivery !== undefined),
+    );
+    if (selection.blocked) {
+      setBlockedRow({ first: selection.selected.label, second: selection.requested.label });
+      return;
+    }
+    setBlockedRow(null);
+    setThreadOpen(true);
+    useShellStore.setState((current) => ({
+      replyNotes: {
+        ...current.replyNotes,
+        [anchor]: withPanelRowDraft(current.replyNotes[anchor] ?? [], selection.selected, {
+          panel: id,
+          view: cardView,
+        }),
+      },
+    }));
+  };
+  const annotate = useCallback((row: PanelThreadRow) => annotateRef.current(row), []);
   const panel = useMemo(
     () => ({
       module: moduleOf(source, id, version, false, cardView),
@@ -427,16 +540,51 @@ function FramedCard({
         id,
         ...grants.config,
         card: { id: cardId },
+        ...(threadEligible ? { rowAnnotation: true } : {}),
         ...(moves ? { moves } : {}),
         ...(settings ? { settings } : {}),
         ...(server ? { server } : {}),
       },
     }),
-    [id, version, source, cardView, cardId, grants, moves, settings, server],
+    [id, version, source, cardView, cardId, grants, moves, settings, server, threadEligible],
   );
   const holder = useRef<HTMLDivElement>(null);
+  const [holderWidth, setHolderWidth] = useState(0);
+  useEffect(() => {
+    const node = holder.current;
+    if (!node || !threadEligible) return;
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry) setHolderWidth(entry.contentRect.width);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [threadEligible]);
+  const markPending = useCallback((pending: boolean) => {
+    pendingRef.current = pending;
+  }, []);
+  const [rowReveal, setRowReveal] = useState<{ rowId: string; requestId: string } | null>(null);
+  const revealPending = useRef<{
+    requestId: string;
+    finish: (available: boolean) => void;
+    timer: number;
+  } | null>(null);
+  const rowRevealed = useCallback((requestId: string, available: boolean) => {
+    const pending = revealPending.current;
+    if (!pending || pending.requestId !== requestId) return;
+    window.clearTimeout(pending.timer);
+    revealPending.current = null;
+    setRowReveal(null);
+    pending.finish(available);
+  }, []);
   const frame = useFrameOf(holder);
-  const page = usePage(content, frame, cardId);
+  const page = usePage(
+    content,
+    frame,
+    cardId,
+    threadEligible ? annotate : undefined,
+    threadEligible ? rowRevealed : undefined,
+  );
   // The frame's name is the card's title as it opened: a new name would be a new document.
   const [title] = useState(card.title);
   // Its data, revision and kept place ride view state: the runtime hands the
@@ -444,43 +592,152 @@ function FramedCard({
   const view = usePanelView(content.reads.includes("tasks.board"));
   const keys = usePanelKeys(id);
   const state = useMemo(
-    () => ({ card: { data: card.data, kept: card.kept, revision: card.revision }, view, keys }),
-    [card.data, card.kept, card.revision, view, keys],
+    () => ({
+      card: {
+        data: card.data,
+        kept: card.kept,
+        revision: card.revision,
+        ...(rowReveal ? { reveal: rowReveal } : {}),
+      },
+      view,
+      keys,
+    }),
+    [card.data, card.kept, card.revision, view, keys, rowReveal],
   );
   const fill = card.height === "fill";
+  const threadAvailable =
+    !!threadMount && !!session && (!!session.proposal || !!(session.card && session.bindingId));
+  const beside = threadPlacement(holderWidth, 0).home === "beside";
+  useEffect(() => {
+    if (!threadMount || !boundCardId || !bindingId || proposalId) return;
+    const stop = registerPanelRowReveal(
+      boundCardId,
+      content.id,
+      cardView,
+      (rowId) =>
+        new Promise<boolean>((resolve) => {
+          const previous = revealPending.current;
+          if (previous) {
+            window.clearTimeout(previous.timer);
+            previous.finish(false);
+          }
+          if (!beside) setThreadOpen(false);
+          const requestId = crypto.randomUUID();
+          const finish = (available: boolean) => {
+            if (!available && !beside) setThreadOpen(true);
+            resolve(available);
+          };
+          const timer = window.setTimeout(() => rowRevealed(requestId, false), 3000);
+          revealPending.current = { requestId, finish, timer };
+          setRowReveal({ rowId, requestId });
+        }),
+    );
+    return () => {
+      stop();
+      const pending = revealPending.current;
+      if (pending) {
+        window.clearTimeout(pending.timer);
+        revealPending.current = null;
+        pending.finish(false);
+      }
+    };
+  }, [threadMount, boundCardId, bindingId, proposalId, content.id, cardView, beside, rowRevealed]);
   return (
     <div
       ref={holder}
       data-panel-card-page=""
+      data-panel-thread-mounted={threadMount ? "" : undefined}
       data-framed-panel={id}
       data-personal-panel={source === "personal" ? id : undefined}
       data-installed-panel={source === "installed" ? id : undefined}
       data-installed-version={source === "installed" ? version : undefined}
-      style={fill ? { height: "100%" } : undefined}
+      style={
+        fill
+          ? {
+              height: "100%",
+              ...(threadEligible ? { display: "flex", flexDirection: "column" } : {}),
+            }
+          : undefined
+      }
     >
-      <FrameMount
-        title={title}
-        panel={panel}
-        spec={{
-          pluginId,
-          reads: grants.reads,
-          grant: grants.grant,
-          actions: page.actions,
-          onAction: (actionId, value) => page.onAction(actionId, value),
-          store: { extensionId: id },
-          state,
-          onEscape,
-          onUnresponsive: () => {
-            // A card has no rail summary. The callback still arms the watchdog.
-          },
-        }}
-        theme={theme}
-        layout={fill ? "fill" : "auto"}
-        minAutoHeight={0}
-        maxAutoHeight={Number.POSITIVE_INFINITY}
-        onDrawn={onDrawn}
-        onMountError={onDrawn}
-      />
+      {threadAvailable && (
+        <div style={{ display: "flex", justifyContent: "flex-end" }}>
+          <Button variant="ghost" onClick={() => setThreadOpen((open) => !open)}>
+            {threadOpen && !beside ? card.title : m.cardThreadLabel()}
+          </Button>
+        </div>
+      )}
+      <div
+        style={{ display: "flex", minHeight: 0, minWidth: 0, ...(fill ? { flex: "1 1 0" } : {}) }}
+      >
+        <div
+          style={{
+            minWidth: 0,
+            minHeight: 0,
+            flex: "1 1 0",
+            display: threadOpen && threadAvailable && !beside ? "none" : undefined,
+            ...(fill ? { height: "100%" } : {}),
+          }}
+        >
+          <FrameMount
+            title={title}
+            panel={panel}
+            spec={{
+              pluginId,
+              reads: grants.reads,
+              grant: grants.grant,
+              actions: page.actions,
+              onAction: (actionId, value) => page.onAction(actionId, value),
+              store: { extensionId: id },
+              state,
+              onEscape,
+              onUnresponsive: () => {
+                // A card has no rail summary. The callback still arms the watchdog.
+              },
+            }}
+            theme={theme}
+            layout={fill ? "fill" : "auto"}
+            minAutoHeight={0}
+            maxAutoHeight={Number.POSITIVE_INFINITY}
+            onDrawn={onDrawn}
+            onMountError={onDrawn}
+          />
+        </div>
+        {threadMount && session && threadAvailable && (
+          <aside
+            style={{
+              display: threadOpen ? "flex" : "none",
+              flexDirection: "column",
+              minHeight: 0,
+              minWidth: 0,
+              ...(beside
+                ? { width: threadColumnWidth(holderWidth), flex: "0 0 auto" }
+                : { flex: "1 1 0" }),
+            }}
+          >
+            {otherDraft && <p role="status">{m.panelThreadOtherDraft()}</p>}
+            {blockedRow && <p role="status">{m.panelThreadSwitchBlocked(blockedRow)}</p>}
+            {session.proposal ? (
+              <PanelThreadConfirm
+                panel={id}
+                view={cardView}
+                mount={threadMount}
+                session={session}
+                refresh={refresh}
+              />
+            ) : session.card && session.bindingId ? (
+              <PanelThreadConversation
+                panel={id}
+                view={cardView}
+                mount={threadMount}
+                bindingId={session.bindingId}
+                card={session.card}
+                onPending={markPending}
+              />
+            ) : null}
+          </aside>
+        )}
+      </div>
     </div>
   );
 }

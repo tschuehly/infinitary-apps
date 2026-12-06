@@ -230,6 +230,26 @@ async function stateOf(
 export function createAppTools(delegate: AppToolsDelegate) {
   return [
     boundTool({
+      name: "prepare_panel_thread",
+      label: "Prepare a panel thread",
+      description:
+        "Prepare one personal panel view to use one live task's replyable note. This grants nothing: the person confirms the exact recipient in the native view. Read the panel, task and card first.",
+      parameters: Type.Object({
+        panel: Type.String({ minLength: 1, maxLength: 240 }),
+        view: Type.String({ minLength: 1, maxLength: 240 }),
+        task: Type.String({ minLength: 1, maxLength: 240 }),
+        card: Type.String({ minLength: 1, maxLength: 240 }),
+      }),
+      run: async (target) => {
+        const result = await delegate.dispatch(
+          "inf:panel-thread:prepare",
+          [target],
+          delegate.actor(),
+        );
+        return { text: JSON.stringify(result) };
+      },
+    }),
+    boundTool({
       name: "app_state",
       label: "App actions",
       description:

@@ -17,6 +17,7 @@ import { type CarefulReviewOwed, type CommittedVersion, carefulReviewOwed } from
 import type { CrewTurn } from "./crewTurn";
 import { crewHoldWays, idleStallWays } from "./holds";
 import { DependencySteers, type TaskWait } from "./idleDependencySteers";
+import { newestCard, sameGate, uniqueTasks } from "./idleLadderFacts";
 import { raiseStallCard } from "./idleStallCard";
 import { stallCardId, stallCardTitle } from "./idleStallCardNames";
 import { finishedOpenOnce, finishedOpenWake, idleNudge, type WakeNote } from "./idleWakes";
@@ -179,6 +180,11 @@ export type IdleLadderHost = Pick<
   now: () => number;
   tasks: TaskService;
   inbox: InboxStore;
+  panelThreadWaitTarget?: (
+    taskId: string,
+    panel: string,
+    view: string,
+  ) => { card: string; lifecycle: string } | undefined;
   /** Guidance on the task's lane a turn will serve, inside its bound (`CrewFacts.servesTurn`). */
   servesTurn(taskId: string, now: number): boolean;
   runtime(taskId: string):
@@ -343,8 +349,14 @@ export class IdleLadder {
     const proofUnread = record ? this.proofUnread(record) : undefined;
     const carefulUnreviewed = record ? this.carefulUnreviewed(record) : undefined;
     const waiting = this.host.threadsAwaitingAuthor(taskId);
+    const panelWait = record?.delivery?.panelMessageWait;
+    const target =
+      panelWait && this.host.panelThreadWaitTarget?.(taskId, panelWait.panel, panelWait.view);
+    const panelMessageWait =
+      !!target && target.card === panelWait?.card && target.lifecycle === panelWait?.lifecycle;
     return {
       threadAwaitingAuthor: waiting.length > 0,
+      panelMessageWait,
       ...(reworking(waiting, this.host.ownMergeCard) ? { threadReworking: true } : {}),
       decisionCardOpen: cardUp || gateCardUp || captainWait || browserWithCaptain,
       captainWait,
@@ -832,6 +844,7 @@ export class IdleLadder {
     // A request the Firstmate left unanswered stalls it once the ladder has
     // raised it again, whatever card is up (FI3-714).
     const witnesses = this.witnesses(record.id, now);
+    if (witnesses.panelMessageWait && idleTurn(witnesses) === "moving") return undefined;
     const held =
       idleTurn(witnesses) === "asked"
         ? (record.recoveryCount ?? 0) < 2
@@ -1782,19 +1795,3 @@ export class IdleLadder {
 
 /** What a crewmate's last report asked of the Firstmate (`IdleLadder.askOf`). */
 type LadderAsk = FirstmateAsk | { at: number; finished: true };
-
-function uniqueTasks(waits: readonly TaskWait[]): TaskRecord[] {
-  return [...new Map(waits.map(({ task }) => [task.id, task])).values()];
-}
-
-function newestCard(cards: Card[]): Card | undefined {
-  return cards.reduce<Card | undefined>(
-    (newest, card) => (!newest || card.createdAt >= newest.createdAt ? card : newest),
-    undefined,
-  );
-}
-
-function sameGate(a: TaskGate | null, b: TaskGate | null): boolean {
-  if (!a || !b) return a === b;
-  return a.kind === b.kind && a.ref === b.ref && a.until === b.until && a.reason === b.reason;
-}

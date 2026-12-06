@@ -133,6 +133,7 @@ public struct PhoneDraftLocal: Equatable, Sendable {
     /// Each card's changes refused for their size, none sent again unchanged.
     private var refused: [String: [PhoneJSON]] = [:]
     private var welcomed = false
+    private var savedWaiters: [String: (String, [PhoneJSON], CheckedContinuation<Bool, Never>)] = [:]
 
     public init(_ deps: PhoneDraftDeps) { self.deps = deps }
 
@@ -188,10 +189,32 @@ public struct PhoneDraftLocal: Equatable, Sendable {
         schedule(cardID)
     }
 
+    /// Wait for the marked panel draft to reach the home, without repeating a send.
+    public func waitForPanelDraft(_ cardID: String, words: String, notes: [PhoneJSON]) async -> Bool {
+        guard welcomed, deps.canSend(), savedWaiters[cardID] == nil else { return false }
+        if heard[cardID]?.words == words && heard[cardID]?.notes == notes { return true }
+        return await withCheckedContinuation { continuation in
+            savedWaiters[cardID] = (words, notes, continuation)
+            timers.removeValue(forKey: cardID)?.cancel()
+            flush(cardID)
+            finishPanelWait(cardID)
+        }
+    }
+
+    private func finishPanelWait(_ cardID: String, failed: Bool = false) {
+        guard let waiter = savedWaiters[cardID] else { return }
+        let saved = heard[cardID]?.words == waiter.0 && heard[cardID]?.notes == waiter.1
+        let stopped = flying[cardID] == nil && (dirty[cardID]?.isEmpty ?? true)
+        guard saved || failed || stopped else { return }
+        savedWaiters[cardID] = nil
+        waiter.2.resume(returning: saved && !failed)
+    }
+
     /// The card left the stack, or opened anew: its draft here goes with it.
     public func forget(_ cardID: String) {
         heard[cardID] = nil; early[cardID] = nil; dirty[cardID] = nil; picked[cardID] = nil; flying[cardID] = nil
         refused[cardID] = nil
+        finishPanelWait(cardID, failed: true)
         timers.removeValue(forKey: cardID)?.cancel()
     }
 
@@ -250,6 +273,7 @@ public struct PhoneDraftLocal: Equatable, Sendable {
                 guard let self, self.flying[cardID] === flight else { return }
                 self.flying[cardID] = nil
                 unsent()
+                self.finishPanelWait(cardID, failed: true)
                 return
             }
             // The card left, or opened anew, while this was on its way.
@@ -261,9 +285,10 @@ public struct PhoneDraftLocal: Equatable, Sendable {
                 unsent()
                 // The card's other changes still go.
                 self.flush(cardID)
+                self.finishPanelWait(cardID, failed: true)
                 return
             }
-            guard let draft = PhoneCardDraft(answer["draft"]) else { unsent(); return }
+            guard let draft = PhoneCardDraft(answer["draft"]) else { unsent(); self.finishPanelWait(cardID, failed: true); return }
             // A part changed out of reach again while on its way goes against what the phone just kept, only where the
             // draft took the phone's change, not where a newer change passed it over.
             let passedAnswers = answer["passed"]["answers"].list.compactMap(\.text).map(Self.answerPart)
@@ -277,6 +302,7 @@ public struct PhoneDraftLocal: Equatable, Sendable {
             }
             self.adopt(draft, sent: flight.parts)
             self.flush(cardID)
+            self.finishPanelWait(cardID)
         }
     }
 

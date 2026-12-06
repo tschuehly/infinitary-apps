@@ -159,6 +159,8 @@ export const panelFrameConfigSchema = z.strictObject({
    * view state, so a revised card is heard without a new document.
    */
   card: z.strictObject({ id: panelCardIdSchema }).optional(),
+  /** This personal card view may ask the native window to annotate one row. */
+  rowAnnotation: z.boolean().optional(),
   /**
    * The captain agreed it may move his tasks: the runtime hands it
    * `tasks`, whose one action the host declared for this mount alone.

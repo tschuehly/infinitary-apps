@@ -57,6 +57,7 @@ import {
   PROTOCOL_VERSION,
   VIEW_FLOOR,
 } from "@shared/ipc";
+import { PERSONAL_PANEL_THREAD } from "@shared/panelThread";
 import { HOME_GOODBYE_LIVE, HOME_ROUTES_LIVE } from "@shared/standby";
 import type { TaskBrowserFrame } from "@shared/taskBrowser";
 import { WebSocket, WebSocketServer } from "ws";
@@ -168,6 +169,7 @@ const READINGS_CHANNEL = "inf:computers:resources";
  * place out of the journal.
  */
 const DRAFTS_CHANNEL = "inf:cards:draft";
+const PANEL_THREAD_CHANGE = contractChange(PERSONAL_PANEL_THREAD);
 
 /**
  * Who a client the local door admitted is (docs/connection.md, "The local
@@ -560,7 +562,10 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
             ? (client: Client) => client.readings
             : channel === DRAFTS_CHANNEL
               ? (client: Client) => client.drafts
-              : null;
+              : channel === "inf:panel-thread:changed"
+                ? (client: Client): Unnumbered =>
+                    listsChange(client.changes, PANEL_THREAD_CHANGE) ? "live" : "none"
+                : null;
       if (unnumbered) {
         try {
           sendUnnumbered(channel, payload, unnumbered);

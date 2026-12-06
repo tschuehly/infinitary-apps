@@ -2536,6 +2536,19 @@ public enum PhoneMessages {
     public static func `panelSettingsUsage`() -> String { PhoneWords.format("panelSettingsUsage", []) }
     public static func `panelStillWorking`() -> String { PhoneWords.format("panelStillWorking", []) }
     public static func `panelStoppedLine`() -> String { PhoneWords.format("panelStoppedLine", []) }
+    public static func `panelThreadAnswered`() -> String { PhoneWords.format("panelThreadAnswered", []) }
+    public static func `panelThreadConfirm`(`card`: String, `task`: String) -> String { PhoneWords.format("panelThreadConfirm", [`card`, `task`]) }
+    public static func `panelThreadConnect`() -> String { PhoneWords.format("panelThreadConnect", []) }
+    public static func `panelThreadContext`() -> String { PhoneWords.format("panelThreadContext", []) }
+    public static func `panelThreadDelivered`() -> String { PhoneWords.format("panelThreadDelivered", []) }
+    public static func `panelThreadDisconnect`() -> String { PhoneWords.format("panelThreadDisconnect", []) }
+    public static func `panelThreadOtherDraft`() -> String { PhoneWords.format("panelThreadOtherDraft", []) }
+    public static func `panelThreadQueued`() -> String { PhoneWords.format("panelThreadQueued", []) }
+    public static func `panelThreadRecover`() -> String { PhoneWords.format("panelThreadRecover", []) }
+    public static func `panelThreadRefused`() -> String { PhoneWords.format("panelThreadRefused", []) }
+    public static func `panelThreadSwitchBlocked`(`first`: String, `second`: String) -> String { PhoneWords.format("panelThreadSwitchBlocked", [`first`, `second`]) }
+    public static func `panelThreadUnavailable`() -> String { PhoneWords.format("panelThreadUnavailable", []) }
+    public static func `panelThreadUnknown`() -> String { PhoneWords.format("panelThreadUnknown", []) }
     public static func `panelUnresponsiveLine`() -> String { PhoneWords.format("panelUnresponsiveLine", []) }
     public static func `pastEndingAnOption`() -> String { PhoneWords.format("pastEndingAnOption", []) }
     public static func `pastEndingAuthorWithdrawal`() -> String { PhoneWords.format("pastEndingAuthorWithdrawal", []) }
@@ -8753,6 +8766,19 @@ extension PhoneWords {
         "panelSettingsUsage": [],
         "panelStillWorking": [],
         "panelStoppedLine": [],
+        "panelThreadAnswered": [],
+        "panelThreadConfirm": ["card", "task"],
+        "panelThreadConnect": [],
+        "panelThreadContext": [],
+        "panelThreadDelivered": [],
+        "panelThreadDisconnect": [],
+        "panelThreadOtherDraft": [],
+        "panelThreadQueued": [],
+        "panelThreadRecover": [],
+        "panelThreadRefused": [],
+        "panelThreadSwitchBlocked": ["first", "second"],
+        "panelThreadUnavailable": [],
+        "panelThreadUnknown": [],
         "panelUnresponsiveLine": [],
         "pastEndingAnOption": [],
         "pastEndingAuthorWithdrawal": [],

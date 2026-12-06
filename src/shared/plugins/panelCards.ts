@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type KeyChord, PANEL_COMMAND_ID_MAX, panelCommandId } from "../keyboard";
+import { type KeyChord, PANEL_COMMAND_ID_MAX, panelCommandId } from "../keyboard.ts";
 import type {
   PanelCardDeclaration,
   PanelCardEmit,

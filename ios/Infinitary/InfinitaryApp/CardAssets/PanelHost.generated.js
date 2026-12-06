@@ -70230,6 +70230,387 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This panel stopped drawing.`;
   }
+  function panelThreadAnswered() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم الرد`;
+      case "de":
+        return `Beantwortet`;
+      case "es":
+        return `Respondido`;
+      case "fr":
+        return `Répondu`;
+      case "ja":
+        return `回答済み`;
+      case "ko":
+        return `답변됨`;
+      case "pt-BR":
+        return `Respondido`;
+      case "vi":
+        return `Đã trả lời`;
+      case "zh-Hans":
+        return `已回复`;
+      case "zh-Hant":
+        return `已回覆`;
+      case "en-XA":
+        return `[Åñšŵéŕéð ~~~]`;
+      case "ar-XB":
+        return `‮Answered‬`;
+    }
+    return `Answered`;
+  }
+  function panelThreadConfirm(input2) {
+    const card = input2.card;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تريد ربط الأسئلة بالمهمة ${task} وبطاقتها «${card}»؟`;
+      case "de":
+        return `Fragen mit ${task} und der Karte „${card}“ verbinden?`;
+      case "es":
+        return `¿Conectar las preguntas con ${task} y su tarjeta «${card}»?`;
+      case "fr":
+        return `Connecter les questions à ${task} et à sa carte « ${card} » ?`;
+      case "ja":
+        return `質問を${task}とそのカード「${card}」に接続しますか？`;
+      case "ko":
+        return `질문을 ${task} 및 해당 카드 “${card}”에 연결할까요?`;
+      case "pt-BR":
+        return `Conectar perguntas a ${task} e ao cartão “${card}”?`;
+      case "vi":
+        return `Kết nối câu hỏi với ${task} và thẻ “${card}” của tác vụ đó?`;
+      case "zh-Hans":
+        return `将问题连接到 ${task} 及其卡片“${card}”？`;
+      case "zh-Hant":
+        return `將問題連接到 ${task} 及其卡片「${card}」？`;
+      case "en-XA":
+        return `[Çöññéçţ ǫûéšţîöñš ţö ${task} áñð îţš çáŕð “${card}”? ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Connect questions to ‬${task}‮ and its card “‬${card}‮”?‬`;
+    }
+    return `Connect questions to ${task} and its card “${card}”?`;
+  }
+  function panelThreadConnect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ربط`;
+      case "de":
+        return `Verbinden`;
+      case "es":
+        return `Conectar`;
+      case "fr":
+        return `Connecter`;
+      case "ja":
+        return `接続`;
+      case "ko":
+        return `연결`;
+      case "pt-BR":
+        return `Conectar`;
+      case "vi":
+        return `Kết nối`;
+      case "zh-Hans":
+        return `连接`;
+      case "zh-Hant":
+        return `連接`;
+      case "en-XA":
+        return `[Çöññéçţ ~~~]`;
+      case "ar-XB":
+        return `‮Connect‬`;
+    }
+    return `Connect`;
+  }
+  function panelThreadContext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سياق الصف`;
+      case "de":
+        return `Zeilenkontext`;
+      case "es":
+        return `Contexto de la fila`;
+      case "fr":
+        return `Contexte de la ligne`;
+      case "ja":
+        return `行の情報`;
+      case "ko":
+        return `행 맥락`;
+      case "pt-BR":
+        return `Contexto da linha`;
+      case "vi":
+        return `Ngữ cảnh của hàng`;
+      case "zh-Hans":
+        return `行上下文`;
+      case "zh-Hant":
+        return `列的內容`;
+      case "en-XA":
+        return `[Ŕöŵ çöñţéẋţ ~~~~]`;
+      case "ar-XB":
+        return `‮Row context‬`;
+    }
+    return `Row context`;
+  }
+  function panelThreadDelivered() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم التسليم`;
+      case "de":
+        return `Zugestellt`;
+      case "es":
+        return `Entregado`;
+      case "fr":
+        return `Remis`;
+      case "ja":
+        return `配信済み`;
+      case "ko":
+        return `전달됨`;
+      case "pt-BR":
+        return `Entregue`;
+      case "vi":
+        return `Đã chuyển`;
+      case "zh-Hans":
+        return `已送达`;
+      case "zh-Hant":
+        return `已送達`;
+      case "en-XA":
+        return `[Ðéļîṽéŕéð ~~~]`;
+      case "ar-XB":
+        return `‮Delivered‬`;
+    }
+    return `Delivered`;
+  }
+  function panelThreadDisconnect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قطع الاتصال`;
+      case "de":
+        return `Verbindung trennen`;
+      case "es":
+        return `Desconectar`;
+      case "fr":
+        return `Déconnecter`;
+      case "ja":
+        return `接続解除`;
+      case "ko":
+        return `연결 해제`;
+      case "pt-BR":
+        return `Desconectar`;
+      case "vi":
+        return `Ngắt kết nối`;
+      case "zh-Hans":
+        return `断开连接`;
+      case "zh-Hant":
+        return `中斷連接`;
+      case "en-XA":
+        return `[Ðîšçöññéçţ ~~~~]`;
+      case "ar-XB":
+        return `‮Disconnect‬`;
+    }
+    return `Disconnect`;
+  }
+  function panelThreadOtherDraft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أرسل مسودة البطاقة الحالية أو امسحها قبل اختيار صف.`;
+      case "de":
+        return `Sende oder lösche den vorhandenen Kartenentwurf, bevor du eine Zeile auswählst.`;
+      case "es":
+        return `Envía o borra el borrador de la tarjeta antes de elegir una fila.`;
+      case "fr":
+        return `Envoyez ou effacez le brouillon de la carte avant de choisir une ligne.`;
+      case "ja":
+        return `行を選ぶ前に、カードの下書きを送信するか消去してください。`;
+      case "ko":
+        return `행을 선택하기 전에 기존 카드 초안을 보내거나 지우세요.`;
+      case "pt-BR":
+        return `Envie ou limpe o rascunho do cartão antes de escolher uma linha.`;
+      case "vi":
+        return `Gửi hoặc xóa bản nháp hiện có trước khi chọn một hàng.`;
+      case "zh-Hans":
+        return `选择行之前，请发送或清除现有卡片草稿。`;
+      case "zh-Hant":
+        return `選擇列之前，請傳送或清除現有卡片草稿。`;
+      case "en-XA":
+        return `[Šéñð öŕ çļéáŕ ţĥé éẋîšţîñĝ çáŕð ðŕáƒţ ƀéƒöŕé çĥööšîñĝ á ŕöŵ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Send or clear the existing card draft before choosing a row.‬`;
+    }
+    return `Send or clear the existing card draft before choosing a row.`;
+  }
+  function panelThreadQueued() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في قائمة الانتظار`;
+      case "de":
+        return `In Warteschlange`;
+      case "es":
+        return `En cola`;
+      case "fr":
+        return `En attente`;
+      case "ja":
+        return `送信待ち`;
+      case "ko":
+        return `대기 중`;
+      case "pt-BR":
+        return `Na fila`;
+      case "vi":
+        return `Đang chờ`;
+      case "zh-Hans":
+        return `排队中`;
+      case "zh-Hant":
+        return `佇列中`;
+      case "en-XA":
+        return `[Ǫûéûéð ~~]`;
+      case "ar-XB":
+        return `‮Queued‬`;
+    }
+    return `Queued`;
+  }
+  function panelThreadRecover() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف هذا الإرسال والاحتفاظ بالمسودة`;
+      case "de":
+        return `Diesen Versand stoppen und Entwurf behalten`;
+      case "es":
+        return `Detener este envío y conservar el borrador`;
+      case "fr":
+        return `Arrêter cet envoi et conserver le brouillon`;
+      case "ja":
+        return `この送信を中止して下書きを残す`;
+      case "ko":
+        return `이 전송을 중지하고 초안 유지`;
+      case "pt-BR":
+        return `Interromper este envio e manter o rascunho`;
+      case "vi":
+        return `Dừng gửi và giữ bản nháp`;
+      case "zh-Hans":
+        return `停止此次发送并保留草稿`;
+      case "zh-Hant":
+        return `停止此次傳送並保留草稿`;
+      case "en-XA":
+        return `[Šţöþ ţĥîš šéñð áñð ķééþ ţĥé ðŕáƒţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stop this send and keep the draft‬`;
+    }
+    return `Stop this send and keep the draft`;
+  }
+  function panelThreadRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُقبل`;
+      case "de":
+        return `Nicht angenommen`;
+      case "es":
+        return `No aceptado`;
+      case "fr":
+        return `Non accepté`;
+      case "ja":
+        return `受け付けられませんでした`;
+      case "ko":
+        return `수락되지 않음`;
+      case "pt-BR":
+        return `Não aceito`;
+      case "vi":
+        return `Không được chấp nhận`;
+      case "zh-Hans":
+        return `未接受`;
+      case "zh-Hant":
+        return `未接受`;
+      case "en-XA":
+        return `[Ñöţ áççéþţéð ~~~~]`;
+      case "ar-XB":
+        return `‮Not accepted‬`;
+    }
+    return `Not accepted`;
+  }
+  function panelThreadSwitchBlocked(input2) {
+    const first = input2.first;
+    const second = input2.second;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أرسل سؤالك عن ${first} أو امسحه قبل الانتقال إلى ${second}.`;
+      case "de":
+        return `Sende oder lösche deine Frage zu ${first}, bevor du zu ${second} wechselst.`;
+      case "es":
+        return `Envía o borra tu pregunta sobre ${first} antes de cambiar a ${second}.`;
+      case "fr":
+        return `Envoyez ou effacez votre question sur ${first} avant de passer à ${second}.`;
+      case "ja":
+        return `${second}に切り替える前に、${first}についての質問を送信するか消去してください。`;
+      case "ko":
+        return `${second}(으)로 전환하기 전에 ${first}에 관한 질문을 보내거나 지우세요.`;
+      case "pt-BR":
+        return `Envie ou apague sua pergunta sobre ${first} antes de mudar para ${second}.`;
+      case "vi":
+        return `Hãy gửi hoặc xóa câu hỏi về ${first} trước khi chuyển sang ${second}.`;
+      case "zh-Hans":
+        return `切换到 ${second} 前，请发送或清除关于 ${first} 的问题。`;
+      case "zh-Hant":
+        return `切換至 ${second} 前，請傳送或清除關於 ${first} 的問題。`;
+      case "en-XA":
+        return `[Šéñð öŕ çļéáŕ ýöûŕ ǫûéšţîöñ áƀöûţ ${first} ƀéƒöŕé šŵîţçĥîñĝ ţö ${second}. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Send or clear your question about ‬${first}‮ before switching to ‬${second}‮.‬`;
+    }
+    return `Send or clear your question about ${first} before switching to ${second}.`;
+  }
+  function panelThreadUnavailable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذه المحادثة غير متاحة.`;
+      case "de":
+        return `Diese Unterhaltung ist nicht verfügbar.`;
+      case "es":
+        return `Esta conversación no está disponible.`;
+      case "fr":
+        return `Cette conversation est indisponible.`;
+      case "ja":
+        return `この会話は利用できません。`;
+      case "ko":
+        return `이 대화를 사용할 수 없습니다.`;
+      case "pt-BR":
+        return `Esta conversa está indisponível.`;
+      case "vi":
+        return `Cuộc trò chuyện này không khả dụng.`;
+      case "zh-Hans":
+        return `此对话不可用。`;
+      case "zh-Hant":
+        return `此對話無法使用。`;
+      case "en-XA":
+        return `[Ţĥîš çöñṽéŕšáţîöñ îš ûñáṽáîļáƀļé. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This conversation is unavailable.‬`;
+    }
+    return `This conversation is unavailable.`;
+  }
+  function panelThreadUnknown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حالة التسليم غير معروفة`;
+      case "de":
+        return `Zustellung unbekannt`;
+      case "es":
+        return `Entrega desconocida`;
+      case "fr":
+        return `Remise inconnue`;
+      case "ja":
+        return `配信状況不明`;
+      case "ko":
+        return `전달 상태 알 수 없음`;
+      case "pt-BR":
+        return `Entrega desconhecida`;
+      case "vi":
+        return `Không rõ trạng thái chuyển`;
+      case "zh-Hans":
+        return `送达状态未知`;
+      case "zh-Hant":
+        return `送達狀態未知`;
+      case "en-XA":
+        return `[Ðéļîṽéŕý ûñķñöŵñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Delivery unknown‬`;
+    }
+    return `Delivery unknown`;
+  }
   function panelUnresponsiveLine() {
     switch (currentLanguage()) {
       case "ar":
@@ -165475,6 +165856,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelSettingsUsage,
     panelStillWorking,
     panelStoppedLine,
+    panelThreadAnswered,
+    panelThreadConfirm,
+    panelThreadConnect,
+    panelThreadContext,
+    panelThreadDelivered,
+    panelThreadDisconnect,
+    panelThreadOtherDraft,
+    panelThreadQueued,
+    panelThreadRecover,
+    panelThreadRefused,
+    panelThreadSwitchBlocked,
+    panelThreadUnavailable,
+    panelThreadUnknown,
     panelUnresponsiveLine,
     pastEndingAnOption,
     pastEndingAuthorWithdrawal,
@@ -170455,6 +170849,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelSettingsUsage": [],
     "panelStillWorking": [],
     "panelStoppedLine": [],
+    "panelThreadAnswered": [],
+    "panelThreadConfirm": ["card", "task"],
+    "panelThreadConnect": [],
+    "panelThreadContext": [],
+    "panelThreadDelivered": [],
+    "panelThreadDisconnect": [],
+    "panelThreadOtherDraft": [],
+    "panelThreadQueued": [],
+    "panelThreadRecover": [],
+    "panelThreadRefused": [],
+    "panelThreadSwitchBlocked": ["first", "second"],
+    "panelThreadUnavailable": [],
+    "panelThreadUnknown": [],
     "panelUnresponsiveLine": [],
     "pastEndingAnOption": [],
     "pastEndingAuthorWithdrawal": [],
@@ -175297,6 +175704,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     newestLast: boolean().optional(),
     presence: personalPresenceSchema.optional(),
     cards: panelCardsDeclarationSchema.optional(),
+    threadViews: array(string().regex(PANEL_NAME_PATTERN)).max(PANEL_CARD_VIEWS_MAX).optional(),
     header: panelHeaderSchema.optional(),
     commands: panelCommandsSchema.optional(),
     reads: array(panelReadNameSchema).max(PANEL_READ_NAMES.length).optional(),
@@ -175411,6 +175819,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * views `cards.emit` may name. Empty for a panel with none.
      */
     cardViews: array(string().regex(PANEL_NAME_PATTERN)).max(PANEL_CARD_VIEWS_MAX),
+    /** Personal card views declared for native row questions; older homes omit it. */
+    threadViews: array(string().regex(PANEL_NAME_PATTERN)).max(PANEL_CARD_VIEWS_MAX).optional(),
     /** The cards its header buttons and commands put up, by name, as its manifest declares them. */
     cards: panelCardsDeclarationSchema,
     /** The buttons the app draws in its header. */
@@ -175986,6 +176396,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function answerWaitWords(since, now) {
     return `Answer ready · waiting ${formatDurationShort(Math.max(0, now - since))}`;
   }
+  const panelThreadRowSchema = strictObject({
+    id: string().min(1).max(240),
+    label: string().min(1).max(240),
+    snapshot: string().max(2e3)
+  });
   const NOTE_LINE_POINTS_MAX = 256;
   const NOTE_PLACE_LINES_MAX = 8;
   const pixel = number().int().nonnegative();
@@ -176025,7 +176440,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** Where in the part's picture the note points (`card-note-places.md`). */
     place: notePlaceSchema.optional(),
     /** The running page the note marks, in place of a part of a card. */
-    page: notePageSchema.optional()
+    page: notePageSchema.optional(),
+    /** A personal panel row, identified independently of the card body. */
+    row: panelThreadRowSchema.optional(),
+    /** The native draft's panel and view; delivery replaces it with the authorized binding's source. */
+    panelRowSource: object({ panel: string().min(1).max(240), view: string().min(1).max(240) }).strict().optional(),
+    /** A native send awaiting reconciliation; never part of a delivered row note. */
+    panelDelivery: object({
+      requestId: string().min(1).max(128),
+      bindingId: string().min(1).max(240),
+      panel: string().min(1).max(240).optional(),
+      view: string().min(1).max(240).optional()
+    }).optional()
   });
   const cardNotesSchema = array(cardNoteSchema);
   const cardReadsSchema = array(string().min(1).max(64)).max(64);
@@ -181700,6 +182126,8 @@ ${FRAME_KEYBOARD_SCRIPT}
      * view state, so a revised card is heard without a new document.
      */
     card: strictObject({ id: panelCardIdSchema }).optional(),
+    /** This personal card view may ask the native window to annotate one row. */
+    rowAnnotation: boolean().optional(),
     /**
      * The captain agreed it may move his tasks: the runtime hands it
      * `tasks`, whose one action the host declared for this mount alone.
@@ -193584,6 +194012,7 @@ svg { ${pinned} }
   const listen = reads.listen;
   let frame;
   let controller;
+  let reveal;
   let input;
   let scale = 1;
   const sendScale = () => frame?.contentWindow?.postMessage({ fm: FRAME_BRIDGE_VERSION, type: "text-scale", scale }, "*");
@@ -193596,7 +194025,7 @@ svg { ${pinned} }
   function viewState() {
     if (input.card) {
       const { data, kept, revision: revision2 } = input.card;
-      return { card: { data, kept, revision: revision2 }, view: viewOf(), keys: {} };
+      return { card: { data, kept, revision: revision2, ...reveal ? { reveal } : {} }, view: viewOf(), keys: {} };
     }
     const askedBy = Object.fromEntries(Object.keys(state.asks).map((button) => [button, "click"]));
     return { asks: state.asks, askedBy, focus: 0, view: viewOf(), collapsed: state.collapsed, keys: {} };
@@ -193613,6 +194042,7 @@ svg { ${pinned} }
     const { panel, card } = value;
     return [
       ...card ? PANEL_CARD_VIEW_ACTIONS : PANEL_CARD_ACTIONS,
+      ...card && value.rowAnnotation ? ["card.annotate", "card.row-revealed"] : [],
       ...panel.reads.includes("tasks.board") ? PANEL_POINT_ACTIONS : [],
       ...panel.reads.includes("feed.recent") ? [PANEL_LINE_PEEK_ACTION] : [],
       PANEL_DRAFT_ACTION,
@@ -193698,6 +194128,19 @@ svg { ${pinned} }
       return result.result;
     }
     if (id2 === PANEL_INTEGRATIONS_ACTION && panel.source !== "app") return ask("inf:plugins:integrations", [panel.id, value]);
+    if (id2 === "card.row-revealed") {
+      if (!input.card || !input.rowAnnotation || typeof value !== "object" || !value) return void 0;
+      const result = value;
+      if (result.requestId !== reveal?.requestId || typeof result.available !== "boolean") return void 0;
+      await native({ type: "row-revealed", requestId: result.requestId, available: result.available });
+      return void 0;
+    }
+    if (id2 === "card.annotate") {
+      const row = panelThreadRowSchema.safeParse(value);
+      if (!input.card || !input.rowAnnotation || !pressed() || !row.success) return void 0;
+      await native({ type: "annotate", row: row.data });
+      return void 0;
+    }
     if (id2.startsWith("cards.") || id2 === "card.keep") return onCardAction(id2, value);
     if (id2.startsWith("point.")) return onPointAction(id2, value);
     if (id2 === "rail.show") {
@@ -193736,6 +194179,7 @@ svg { ${pinned} }
         reads: panel.reads,
         sql: panel.sql,
         ...card ? { card: { id: card.id } } : {},
+        ...card && value.rowAnnotation ? { rowAnnotation: true } : {},
         ...panel.moves ? { moves: true } : {},
         ...panel.server ? { server: true } : {}
       };
@@ -193811,6 +194255,11 @@ svg { ${pinned} }
     state(value) {
       state = { collapsed: value.collapsed, shown: value.shown, asks: value.asks ?? state.asks };
       if (value.focusedProjectId !== void 0) focusedProjectId = value.focusedProjectId;
+      controller?.setState(viewState());
+    },
+    reveal(rowId, requestId) {
+      if (!input.card || !input.rowAnnotation || rowId.length > 240 || requestId.length > 128) return;
+      reveal = { rowId, requestId };
       controller?.setState(viewState());
     },
     card(value) {

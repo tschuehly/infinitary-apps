@@ -15,6 +15,7 @@ import { useMarkLook } from "../design/cards/PictureMarks";
 import { ComposerCount } from "../design/core/ComposerField";
 import { thisDesktop } from "../design/core/desktop";
 import { DictationMark } from "../design/voice/VoiceInput";
+import { revealPanelRow } from "../personal/panelRowReveal";
 import {
   focusPointAt,
   markPressQueued,
@@ -128,51 +129,57 @@ export function QueuedNotes({ cardId }: { cardId: string }) {
   const marks = markNumbers(notes);
   return (
     <>
-      {notes.map((note, at) => (
-        <div
-          className="inf-queued-note"
-          key={JSON.stringify([note.key, note.start, note.span, placeKey(note.place)])}
-        >
-          <NoteAnchor cardId={cardId} note={note} mark={marks[at]} />
-          <MarkedCopy cardId={cardId} note={note} mark={marks[at]} />
-          <span>{note.comment || m.cardNoteEmpty()}</span>
-          {editFailure?.note === note && (
-            <span role="status">
-              {editFailure.result === "missing" ? m.cardNoteStale() : m.cardNoteEditUnavailable()}
-            </span>
-          )}
-          <div className="inf-annotation-actions">
-            <span>{m.cardNoteNotSent()}</span>
-            <Button
-              variant="ghost"
-              disabled={sending}
-              onClick={async (event) => {
-                // A note on a running page is no part of a card: its words are edited here.
-                if (note.page) {
-                  const box = event.currentTarget.getBoundingClientRect();
-                  if (!settleAnnotation()) return;
-                  useShellStore.setState({
-                    annotationPick: {
-                      cardId,
-                      note,
-                      box: { top: box.top, bottom: box.bottom, left: box.left, right: box.right },
-                    },
-                    annotationOffer: null,
-                  });
-                  return;
-                }
-                const result = await revealNote(cardId, note, true, marks[at]);
-                setEditFailure(result === "revealed" ? undefined : { note, result });
-              }}
-            >
-              {m.cardNoteEdit()}
-            </Button>
-            <Button variant="ghost" disabled={sending} onClick={() => removeNote(cardId, note)}>
-              {m.cardNoteRemove()}
-            </Button>
+      {notes.map((note, at) =>
+        note.row ? (
+          <div className="inf-queued-note" key={JSON.stringify([note.key, note.row.id])}>
+            <span>{note.row.label}</span>
           </div>
-        </div>
-      ))}
+        ) : (
+          <div
+            className="inf-queued-note"
+            key={JSON.stringify([note.key, note.start, note.span, placeKey(note.place)])}
+          >
+            <NoteAnchor cardId={cardId} note={note} mark={marks[at]} />
+            <MarkedCopy cardId={cardId} note={note} mark={marks[at]} />
+            {(note.comment || !note.row) && <span>{note.comment || m.cardNoteEmpty()}</span>}
+            {editFailure?.note === note && (
+              <span role="status">
+                {editFailure.result === "missing" ? m.cardNoteStale() : m.cardNoteEditUnavailable()}
+              </span>
+            )}
+            <div className="inf-annotation-actions">
+              <span>{m.cardNoteNotSent()}</span>
+              <Button
+                variant="ghost"
+                disabled={sending}
+                onClick={async (event) => {
+                  // A note on a running page is no part of a card: its words are edited here.
+                  if (note.page) {
+                    const box = event.currentTarget.getBoundingClientRect();
+                    if (!settleAnnotation()) return;
+                    useShellStore.setState({
+                      annotationPick: {
+                        cardId,
+                        note,
+                        box: { top: box.top, bottom: box.bottom, left: box.left, right: box.right },
+                      },
+                      annotationOffer: null,
+                    });
+                    return;
+                  }
+                  const result = await revealNote(cardId, note, true, marks[at]);
+                  setEditFailure(result === "revealed" ? undefined : { note, result });
+                }}
+              >
+                {m.cardNoteEdit()}
+              </Button>
+              <Button variant="ghost" disabled={sending} onClick={() => removeNote(cardId, note)}>
+                {m.cardNoteRemove()}
+              </Button>
+            </div>
+          </div>
+        ),
+      )}
     </>
   );
 }
@@ -229,6 +236,31 @@ export function NoteAnchor({
   );
   // biome-ignore lint/correctness/useExhaustiveDependencies: a revised body invalidates its previous reveal failure
   useLayoutEffect(() => setResult(undefined), [body]);
+  const row = note.row;
+  if (row)
+    return (
+      <div className="inf-note-anchor" data-panel-row-note="">
+        <button
+          type="button"
+          onClick={async () =>
+            setResult(
+              note.panelRowSource &&
+                (await revealPanelRow(
+                  cardId,
+                  note.panelRowSource.panel,
+                  note.panelRowSource.view,
+                  row.id,
+                ))
+                ? "revealed"
+                : "unavailable",
+            )
+          }
+        >
+          {row.label}
+        </button>
+        {result === "unavailable" && <span role="status">{m.cardNoteUnavailable()}</span>}
+      </div>
+    );
   // A note on a running page points at no part of a card: its label is its whole anchor.
   if (note.page)
     return (

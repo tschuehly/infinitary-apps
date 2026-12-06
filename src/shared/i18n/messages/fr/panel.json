@@ -152,5 +152,18 @@
   "panelSettingsUsage": "Utilisation",
   "panelStillWorking": "Toujours en cours",
   "panelStoppedLine": "Ce panneau a cessé de s’afficher.",
+  "panelThreadAnswered": "Répondu",
+  "panelThreadConfirm": "Connecter les questions à {task} et à sa carte « {card} » ?",
+  "panelThreadConnect": "Connecter",
+  "panelThreadContext": "Contexte de la ligne",
+  "panelThreadDelivered": "Remis",
+  "panelThreadDisconnect": "Déconnecter",
+  "panelThreadOtherDraft": "Envoyez ou effacez le brouillon de la carte avant de choisir une ligne.",
+  "panelThreadQueued": "En attente",
+  "panelThreadRecover": "Arrêter cet envoi et conserver le brouillon",
+  "panelThreadRefused": "Non accepté",
+  "panelThreadSwitchBlocked": "Envoyez ou effacez votre question sur {first} avant de passer à {second}.",
+  "panelThreadUnavailable": "Cette conversation est indisponible.",
+  "panelThreadUnknown": "Remise inconnue",
   "panelUnresponsiveLine": "Ce panneau ne répond plus."
 }

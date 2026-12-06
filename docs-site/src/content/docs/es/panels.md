@@ -14,6 +14,8 @@ source:
     "9364095e5ee5a5d7"
   "#turn-your-panels-off":
     "eb9704164cae1067"
+  "#ask-about-a-panel-row":
+    "a38eced43eeab1e8"
 title: Paneles
 description: Los paneles están a los lados izquierdo y derecho de la ventana y muestran tus tareas, la actividad de tu tripulación y cualquier otra cosa que pidas a tu primer oficial que construya.
 ---
@@ -127,3 +129,7 @@ La app Infinitary en tu iPhone o iPad muestra el mismo punto; tócalo para leer 
 Puedes quitar un panel propio o añadido desde la lista sin volver a activar los paneles, incluso en modo seguro.
 Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Ajustes → General**. Elige **Quitar** junto al panel y confirma.
 Si otro panel comparte los datos guardados, se conservan en el panel restante.
+
+## Preguntar sobre una fila del panel {#ask-about-a-panel-row}
+
+Un panel personal puede ofrecer preguntas sobre sus filas. Tu primer oficial prepara una tarea y una conversación; comprueba el destinatario y conecta antes de enviar nada. Selecciona una fila, escribe tu pregunta en la conversación y envíala una vez. El contexto de la fila acompaña a la pregunta y puedes revisarlo antes. Al desconectar no se envían nuevas preguntas; la conversación permanece en la tarea.

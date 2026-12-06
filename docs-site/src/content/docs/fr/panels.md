@@ -14,6 +14,8 @@ source:
     "9364095e5ee5a5d7"
   "#turn-your-panels-off":
     "eb9704164cae1067"
+  "#ask-about-a-panel-row":
+    "a38eced43eeab1e8"
 title: Panneaux
 description: Les panneaux se trouvent sur les côtés gauche et droit de la fenêtre et affichent vos tâches, l’activité de votre équipage et tout ce que vous demandez à votre second de construire.
 ---
@@ -127,3 +129,7 @@ L’app Infinitary sur votre iPhone ou votre iPad affiche le même point ; touch
 Vous pouvez retirer un panneau personnel ou ajouté depuis la liste sans réactiver les panneaux, même en mode sans échec.
 Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur dans **Réglages → Général**. Choisissez **Retirer** en regard du panneau, puis confirmez.
 Si un autre panneau partage ces données enregistrées, elles restent avec le panneau conservé.
+
+## Poser une question sur une ligne du panneau {#ask-about-a-panel-row}
+
+Un panneau personnel peut proposer des questions sur ses lignes. Votre second prépare une tâche et une conversation ; vérifiez le destinataire et connectez-les avant tout envoi. Choisissez une ligne, écrivez votre question dans la conversation et envoyez-la une fois. Le contexte de la ligne accompagne la question et peut être vérifié avant l’envoi. La déconnexion empêche les nouvelles questions ; la conversation reste dans la tâche.

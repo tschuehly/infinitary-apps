@@ -636,13 +636,27 @@ export class CrewWatch {
     why: string,
     rows: InboxRow[],
   ): void {
+    const privateRows = rows.filter((row) =>
+      this.core.options.panelThreadDeliveries?.ownsInboxRow(row.id),
+    );
+    this.core.options.panelThreadDeliveries?.refuseInboxRows(
+      privateRows.map((row) => row.id),
+      this.core.now(),
+    );
+    const ordinaryRows = rows.filter(
+      (row) => !this.core.options.panelThreadDeliveries?.ownsInboxRow(row.id),
+    );
+    if (ordinaryRows.length === 0) return;
     // A person reads this on the record: the captain's words stay, the files that rode them do not.
-    const guidance = capWithOverflow(laneText(rows.map(withoutFiles)), "undelivered-guidance");
+    const guidance = capWithOverflow(
+      laneText(ordinaryRows.map(withoutFiles)),
+      "undelivered-guidance",
+    );
     if (this.core.options.tasks.get(taskId)) {
       this.core.options.tasks.note(taskId, `guidance never delivered - ${why}: ${guidance}`, {
         news: true,
         feed: true,
-        data: { undelivered: rows.length, why },
+        data: { undelivered: ordinaryRows.length, why },
       });
       return;
     }
@@ -692,6 +706,20 @@ export class CrewWatch {
    * a card; the host raises none, cards/tasks/agents P0 WI-3).
    */
   private escalateTaskGuidance(taskId: string, rows: InboxRow[]): void {
+    const privateRows = rows.filter((row) =>
+      this.core.options.panelThreadDeliveries?.ownsInboxRow(row.id),
+    );
+    if (privateRows.length) {
+      this.core.options.inbox.transaction(() => {
+        for (const row of privateRows) this.core.options.inbox.markEscalated(row.id);
+        this.core.options.panelThreadDeliveries?.refuseInboxRows(
+          privateRows.map((row) => row.id),
+          this.core.now(),
+        );
+      });
+    }
+    rows = rows.filter((row) => !this.core.options.panelThreadDeliveries?.ownsInboxRow(row.id));
+    if (rows.length === 0) return;
     const title =
       this.core.tasks.get(taskId)?.title ?? this.core.options.tasks.get(taskId)?.title ?? taskId;
     const excerpt = capWithOverflow(laneText(rows.map(withoutFiles)), "escalate-guidance");

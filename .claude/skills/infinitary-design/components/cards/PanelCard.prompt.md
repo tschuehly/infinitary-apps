@@ -21,6 +21,12 @@ Under the row, the card's view in the side panel body's type: `--text-sm`, `--le
 It is built from the same library as a panel (`components/panel/Panel.prompt.md`) and never draws its own title bar, border or close.
 A view that throws or will not load is one quiet line, "This card stopped drawing.", inside the same chrome; a view drawn in a frame of its own that stops answering is the panel's stopped state with its Retry.
 
+**A row question.**
+An opted-in personal view uses the native card thread and composer, never a second panel-owned chat.
+Where both fit, the thread sits beside the unchanged view; where they do not, the thread takes its place without unmounting it.
+The confirmation names the task and anchor before Connect, and Connect sends nothing.
+A draft stays attached to its selected row until Send or clear; a row's old note reveals only that row, or says it cannot be shown.
+
 **Keys.**
 F6 lands on it like any shown card; when its view runs in a frame of its own, the frame takes the focus with it.
 Esc hides it unless something in the card used the key (a field clearing itself), and Hide does the same; a maximized card restores on that Esc first.

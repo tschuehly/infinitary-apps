@@ -150,5 +150,18 @@
   "panelSettingsUsage": "Usage",
   "panelStillWorking": "Still working on this",
   "panelStoppedLine": "This panel stopped drawing.",
+  "panelThreadAnswered": "Answered",
+  "panelThreadConfirm": "Connect questions to {task} and its card “{card}”?",
+  "panelThreadConnect": "Connect",
+  "panelThreadContext": "Row context",
+  "panelThreadDelivered": "Delivered",
+  "panelThreadDisconnect": "Disconnect",
+  "panelThreadOtherDraft": "Send or clear the existing card draft before choosing a row.",
+  "panelThreadQueued": "Queued",
+  "panelThreadRecover": "Stop this send and keep the draft",
+  "panelThreadRefused": "Not accepted",
+  "panelThreadSwitchBlocked": "Send or clear your question about {first} before switching to {second}.",
+  "panelThreadUnavailable": "This conversation is unavailable.",
+  "panelThreadUnknown": "Delivery unknown",
   "panelUnresponsiveLine": "This panel stopped responding."
 }

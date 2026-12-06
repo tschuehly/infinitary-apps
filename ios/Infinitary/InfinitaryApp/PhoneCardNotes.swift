@@ -41,7 +41,8 @@ enum PhoneCardNotes {
     }
 
     static func label(_ note: PhoneJSON) -> String {
-        PhoneCardWords.noteLabel(kind: note["kind"].text ?? "", excerpt: note["excerpt"].text ?? "")
+        if let row = note["row"]["label"].text { return row }
+        return PhoneCardWords.noteLabel(kind: note["kind"].text ?? "", excerpt: note["excerpt"].text ?? "")
     }
 
     /// What a reply that carries notes reads as in its thread while it is sending, as the computer's plain lines read.
@@ -153,8 +154,10 @@ struct PhoneNoteRow<Head: View, Below: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             label(Text(PhoneCardNotes.label(note)).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary))
-            Text(note["comment"].text.flatMap { $0.isEmpty ? nil : $0 } ?? PhoneCardWords.emptyNote)
-                .font(PhoneFont.caption).foregroundStyle(PhoneTheme.text).lineLimit(commentLines).textSelection(.enabled)
+            if note["row"]["id"].text == nil || !(note["comment"].text ?? "").isEmpty {
+                Text(note["comment"].text.flatMap { $0.isEmpty ? nil : $0 } ?? PhoneCardWords.emptyNote)
+                    .font(PhoneFont.caption).foregroundStyle(PhoneTheme.text).lineLimit(commentLines).textSelection(.enabled)
+            }
             below()
         }
         .padding(.leading, PhoneTheme.space3)
@@ -217,13 +220,13 @@ struct PhoneThreadNotes: View {
             ForEach(Array(notes.enumerated()), id: \.offset) { index, note in
                 PhoneNoteRow(note: note, queued: false, commentLines: nil) { label in
                     Button {
-                        guard let onReveal else { return }
+                        guard let onReveal else { results[index] = .unavailable; return }
                         Task { results[index] = await onReveal(note) }
                     } label: {
                         label.lineLimit(1).multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading).contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain).disabled(onReveal == nil).accessibilityIdentifier("thread-note")
+                    .buttonStyle(.plain).disabled(onReveal == nil && note["row"]["id"].text == nil).accessibilityIdentifier("thread-note")
                 } below: {
                     switch results[index] {
                     case .missing:

@@ -51,6 +51,7 @@ export type ReportDeclaration = {
   recoveryWays?: KeptRecoveryWay[];
   validation?: KeptValidationInput;
   wait?: { reason: string; cardId?: string };
+  panelMessageWait?: { panel: string; view: string; card?: string; lifecycle?: string };
   finished?: boolean;
   needsFirstmate?: string;
   /** The whole words of each ask whose delivered copy here was cut, kept on the report's event. */
@@ -168,6 +169,7 @@ function reportRecoveryOf(declared: ReportDeclaration | undefined) {
 function hasDeclaration(record: TaskRecord): boolean {
   return (
     Boolean(record.delivery?.captainWait) ||
+    Boolean(record.delivery?.panelMessageWait) ||
     record.delivery?.finishedAt !== undefined ||
     Boolean(record.delivery?.needsFirstmate) ||
     Boolean(record.delivery?.checkBack)
@@ -338,13 +340,21 @@ export class TaskTurns {
       : undefined;
     const run = this.writer.write(() => {
       const record = this.writer.mustGet(id);
-      const declaring = Boolean(wait) || finished || Boolean(request) || Boolean(checkBack);
+      const declaring =
+        Boolean(wait) ||
+        finished ||
+        Boolean(request) ||
+        Boolean(checkBack) ||
+        Boolean(input.declared?.panelMessageWait);
       // The result rides the report's event alone (INF-1296 piece 1): the
       // latest one stands until a later report carries another.
       const delivery =
         declaring || hasDeclaration(record)
           ? this.writer.mergeDelivery(record, {
               captainWait: wait ? { at, ...wait } : undefined,
+              panelMessageWait: input.declared?.panelMessageWait
+                ? { at, ...input.declared.panelMessageWait }
+                : undefined,
               finishedAt: finished ? at : undefined,
               needsFirstmate: request ? { at: input.askedAt ?? at, request } : undefined,
               checkBack,
@@ -418,6 +428,7 @@ export class TaskTurns {
           ? {
               delivery: this.writer.mergeDelivery(record, {
                 captainWait: undefined,
+                panelMessageWait: undefined,
                 finishedAt: undefined,
                 needsFirstmate: undefined,
                 checkBack: undefined,
