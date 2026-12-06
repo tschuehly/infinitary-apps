@@ -3,12 +3,14 @@ import { FIRST_REQUEST_ID, orderFrameBytes, shortestChannel } from "../connectio
 import { renderDirections } from "../knowledge/directions";
 import { capWithOverflow } from "../overflow";
 import { promptOrderArgs } from "../placed/placedSession";
+import { crewRunbookText, type Runbooks } from "../runbooks/runbooks";
 import { SESSION_COMPACTION, summaryCompaction } from "../session/compaction";
 import type { SessionCompaction } from "../session/session";
 import { INBOX_ATTEMPT_MAX } from "../storage/inboxStore";
 import type { CrewCore } from "./crewCore";
 import { servesDirections } from "./crewDirections";
 import type { TaskRuntime } from "./crewRuntime";
+import { crewmateProcedureFor } from "./crewSession";
 import { PENDING_RESPONSES_END, PENDING_RESPONSES_OPENING } from "./reportWakes";
 import {
   type GuidanceUnfit,
@@ -44,6 +46,38 @@ export type PromptParts = {
   assignment?: string;
 };
 
+/** Current opt-in runbook state supersedes earlier switch guidance in a conversation. */
+export function liveRunbookGuidance(core: CrewCore, taskId: string): string | undefined {
+  const runbooks = core.options.runbooks;
+  const record = core.options.tasks.get(taskId);
+  if (!runbooks || !record) return undefined;
+  const backend = core.tasks.get(taskId)?.backend ?? "";
+  const facts = core.briefs.runbookFacts(
+    taskId,
+    crewmateProcedureFor(core.options.tasks.policiesOf(record)),
+    backend,
+  );
+  const states = runbooks.liveSwitchCrew(facts);
+  if (!states.length) return undefined;
+  // i18n-exempt: this is guidance served only to a model.
+  return [
+    "Current opt-in runbook states supersede earlier runbook state guidance:",
+    ...states.map((state) =>
+      state.state === "unavailable"
+        ? "A runbook state is unavailable; do not infer it is off."
+        : `${state.name}: ${state.enabled ? "ON" : "OFF"}\n${state.enabled ? state.on : state.off}`,
+    ),
+  ].join("\n\n");
+}
+
+export function runbookTextFor(
+  core: CrewCore,
+  taskId: string,
+  served: ReturnType<Runbooks["crew"]>,
+): string {
+  return [crewRunbookText(served), liveRunbookGuidance(core, taskId)].filter(Boolean).join("\n\n");
+}
+
 /**
  * The prompt's whole text and where its lines end. One writer for a prompt sent and for one
  * weighed again after its computer's link refused it (`candidateFrameBytes`), so both measure the
@@ -63,6 +97,8 @@ export function composePrompt(
   // told now, so its answerer does not answer it twice ("Shared cards").
   for (const answered of answeredWhileQueued(core, parts.laneIds)) served += `\n\n${answered}`;
   if (parts.directions) served += `\n\n${parts.directions}`;
+  const runbooks = liveRunbookGuidance(core, taskId);
+  if (runbooks) served += `\n\n${runbooks}`;
   // A request already in this prompt's guidance is served there once.
   // Only other pending requests need the recovery-context snapshot.
   const pending = core.facts.pendingRequestsBeside(taskId, parts.ids);

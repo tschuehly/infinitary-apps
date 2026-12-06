@@ -58,6 +58,7 @@ import { startHomeCrew } from "./orchestrator/homeCrew";
 import { startHomeFirstmate } from "./orchestrator/homeFirstmate";
 import { LocalOrchestratorService } from "./orchestrator/localOrchestrator";
 import { OfferAnswers } from "./orchestrator/offerAnswers";
+import { RUNBOOK_SWITCH_ONCE, runbookSwitchRef } from "./orchestrator/runbookSwitchWakes";
 import { TICK_PERIOD_MS, Ticker, tickPeriodFor } from "./orchestrator/ticker";
 import type { TypedWake } from "./orchestrator/wakes";
 import { initOverflowDir } from "./overflow";
@@ -1225,6 +1226,29 @@ export async function createServices(
     projectChanges,
   });
   firstmateForSeat = firstmate;
+  let runbookTargets: string[] = [];
+  runbooks.setLiveSwitchWriter({
+    record: (transitions) => {
+      for (const transition of transitions) {
+        inbox.enqueueWake(
+          FIRSTMATE_RECIPIENT,
+          {
+            facts: { kind: "runbook-switch", transition, audience: "firstmate" },
+            once: `${RUNBOOK_SWITCH_ONCE}${transition.id}`,
+          },
+          "agent",
+          runbookSwitchRef(transition.runbook),
+        );
+      }
+      runbookTargets = supervisor.recordRunbookSwitches(transitions);
+    },
+    notify: () => {
+      firstmate.pokeInbox();
+      for (const taskId of runbookTargets)
+        void supervisor.watch.sweepTaskLane(taskId, ticker.now());
+      runbookTargets = [];
+    },
+  });
   notifyFirstmate = (wake, origin) => firstmate.notifyOp(wake, origin);
   homePersonal.attachFirstmate((wake) => {
     firstmate.notifyOp(wake, "agent");

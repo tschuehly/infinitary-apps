@@ -32,7 +32,15 @@ Adding a runbook from elsewhere uses the existing installer; personal copies use
 Enabled first-mate sections go through the appended-instructions door at each idle boundary, with `instructions_sha` over the exact joined text.
 They are joined in list order - the shared `BUILTIN_RUNBOOK_ORDER` (Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs, Casual projects, Lessons, Batched pull requests, Pull request comments, Outside work items, Heartbeat, Computer cleanup, Moving secrets in, Moving from kunchenguid/firstmate, Feedback, Advanced architecture, Formal verification), then added and personal ones - so a section names the runbook that holds a rule it relies on, never a place above or below it.
 Runbooks are outside the first mate's hard fixed-context budget; the model's physical context window still applies.
-A switch affects the first mate's next idle boundary and newly opened crew conversations, not a prompt already running.
+A runbook without `liveSwitch` affects the first mate's next idle boundary and newly opened crew conversations, not a prompt already running.
+An optional `liveSwitch` object names three relative guidance files: `transition` for the first mate's procedure, and `on` and `off` for self-contained crew state.
+Each file passes the same plain-file, containment and guidance admission as other runbook sections.
+For an effective switch change, including a replacement, the saved state and a typed transition with its identity and validated procedure enter the existing inbox in one transaction.
+A no-op creates no transition; a failed write creates neither the state change nor its wake.
+Before the first mate receives a wake, the host re-reads both the switch and its latest transition identity; an unavailable state stays unread, and an older edge is marked stale even when the switch has returned to the same value.
+Applicable active crew conversations receive current on or off guidance on their next safe turn, without interrupting a command or starting a parked task; newly opened conversations receive the same state.
+The current applicable state is composed again on later inputs, including resumed conversations, so it supersedes earlier guidance after a switch or context fold.
+A switch supplies guidance, not an approval or a released hold.
 No procedure is refused for exceeding the core budget.
 
 ## Reading a runbook's crew part

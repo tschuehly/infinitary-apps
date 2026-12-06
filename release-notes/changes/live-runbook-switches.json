@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "live-runbook-switches",
+      "kind": "improvement",
+      "title": "Runbook switches reach active conversations",
+      "body": "Runbooks that opt in can now tell the first mate and active crewmates when their switch changes. Crewmates receive the current on or off guidance at a safe turn, without interrupting their work.",
+      "area": "settings",
+      "noPicture": "The switch looks the same; the change is in guidance delivered to conversations.",
+      "docsSite": ["runbooks"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

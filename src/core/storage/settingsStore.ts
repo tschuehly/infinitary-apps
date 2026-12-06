@@ -749,8 +749,15 @@ export class SettingsStore {
   }
 
   getRunbookStates(): Record<string, boolean> {
-    const parsed = runbookStateSchema.safeParse(this.get("runbooks"));
-    if (!parsed.success) return {};
+    return this.getRunbookStatesChecked() ?? {};
+  }
+
+  /** A corrupt saved map is unavailable, not an absent set of switches. */
+  getRunbookStatesChecked(): Record<string, boolean> | null {
+    const value = this.get("runbooks");
+    if (value === undefined) return this.has("runbooks") ? null : {};
+    const parsed = runbookStateSchema.safeParse(value);
+    if (!parsed.success) return null;
     // Batched pull requests was saved as `queue` before its id became `batches`: the choice carries.
     const { queue, ...states } = parsed.data;
     return queue === undefined || states.batches !== undefined
@@ -758,8 +765,12 @@ export class SettingsStore {
       : { ...states, batches: queue };
   }
 
-  setRunbookStates(states: Record<string, boolean>): void {
-    this.set("runbooks", runbookStateSchema.parse(states));
+  setRunbookStates(states: Record<string, boolean>, record?: () => void): void {
+    const parsed = runbookStateSchema.parse(states);
+    this.db.transaction(() => {
+      this.set("runbooks", parsed);
+      record?.();
+    })();
   }
 
   /** Global instructions and skills for new crewmate sessions, off by default. */

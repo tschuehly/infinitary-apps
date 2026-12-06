@@ -29,9 +29,11 @@ Use a runbook's switch to turn it on or off.
 You can also ask your first mate, such as "turn off Lessons".
 
 Your first mate follows the change once it finishes what it is doing, and so does each crewmate that starts after it.
-A crewmate already at work keeps the guidance it started with.
+A crewmate already at work keeps the guidance it started with unless the runbook opts in to live switch updates.
+For an opt-in runbook, active conversations receive its current on or off guidance at a safe turn, without interrupting a command.
 
-A runbook that is off guides nobody, but it stays in the list, so you can turn it on again.
+A runbook that is off stays in the list, so you can turn it on again.
+An opt-in runbook can also say what its off state means for an ongoing conversation.
 
 ## The built-in runbooks
 

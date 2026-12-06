@@ -5,7 +5,7 @@ source:
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
-    "4a743c64bda75e82"
+    "ab1a1b5aa27f5443"
   "#the-built-in-runbooks":
     "3e6642ea58927cab"
   "#read-a-runbook":
@@ -50,9 +50,11 @@ Use o interruptor de um manual para ativá-lo ou desativá-lo.
 Você também pode pedir ao seu imediato, como “desative Lessons”.
 
 Seu imediato passa a seguir a mudança assim que termina o que está fazendo, e o mesmo vale para cada tripulante que começar depois.
-Um tripulante que já está trabalhando mantém a orientação com que começou.
+Um tripulante que já está trabalhando mantém a orientação inicial, a menos que o manual ative atualizações ao vivo do interruptor.
+Quando o manual as ativa, as conversas em andamento recebem a orientação atual de ligado ou desligado em um momento seguro, sem interromper um comando.
 
-Um manual desativado não orienta ninguém, mas continua na lista, então você pode ativá-lo de novo.
+Um manual desativado continua na lista, então você pode ativá-lo de novo.
+Um manual com atualização ao vivo também pode explicar o que o estado desativado significa para uma conversa em andamento.
 
 ## Os manuais incluídos {#the-built-in-runbooks}
 

@@ -5,7 +5,7 @@ source:
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
-    "4a743c64bda75e82"
+    "ab1a1b5aa27f5443"
   "#the-built-in-runbooks":
     "3e6642ea58927cab"
   "#read-a-runbook":
@@ -50,9 +50,11 @@ Usa el interruptor de un manual para activarlo o desactivarlo.
 También puedes pedírselo a tu primer oficial, como «desactiva Lessons».
 
 Tu primer oficial sigue el cambio cuando termina lo que está haciendo, y también cada tripulante que empieza después.
-Un tripulante que ya está trabajando conserva la guía con la que empezó.
+Un tripulante que ya trabaja conserva la guía con la que empezó, salvo que el manual habilite actualizaciones en vivo del interruptor.
+En un manual que las habilita, las conversaciones activas reciben la guía actual de activado o desactivado en un momento seguro, sin interrumpir un comando.
 
-Un manual desactivado no guía a nadie, pero se queda en la lista, para que puedas volver a activarlo.
+Un manual desactivado permanece en la lista para que puedas volver a activarlo.
+Un manual con actualizaciones en vivo también puede explicar qué significa estar desactivado para una conversación en curso.
 
 ## Los manuales incluidos {#the-built-in-runbooks}
 

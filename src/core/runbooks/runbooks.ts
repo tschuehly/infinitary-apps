@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   chmodSync,
   cpSync,
@@ -82,6 +82,32 @@ export type RunbookPanel = {
   runbook: { id: string; name: string; source: "installed" | "personal" };
 };
 
+export type LiveRunbookState =
+  | { state: "unavailable" }
+  | {
+      state: "ready";
+      id: string;
+      name: string;
+      enabled: boolean;
+      transition: string;
+      on: string;
+      off: string;
+    };
+
+export type LiveRunbookTransition = {
+  id: string;
+  runbook: string;
+  name: string;
+  before: boolean;
+  after: boolean;
+  guide: string;
+};
+
+type LiveRunbookWriter = {
+  record(transitions: readonly LiveRunbookTransition[]): void;
+  notify(transitions: readonly LiveRunbookTransition[]): void;
+};
+
 /**
  * What `crewPart` answers: each crew section with the selector that serves
  * it (an absent one serves every crewmate in the runbook's reach), and the
@@ -101,9 +127,11 @@ export class Runbooks {
   private readonly bundled: Entry[];
   /** Who hears that a switch, a copy or a turned-on built-in may have changed what is on. */
   private readonly listeners = new Set<() => void>();
+  private liveWriter?: LiveRunbookWriter;
   constructor(
     root: string,
-    private readonly settings: Pick<SettingsStore, "getRunbookStates" | "setRunbookStates">,
+    private readonly settings: Pick<SettingsStore, "getRunbookStates" | "setRunbookStates"> &
+      Partial<Pick<SettingsStore, "getRunbookStatesChecked">>,
     private readonly installed: () => string[] = () => [],
     private readonly personalRoot?: string,
     /**
@@ -143,6 +171,10 @@ export class Runbooks {
   }
   private changed(): void {
     for (const listener of this.listeners) listener();
+  }
+  /** The inbox writer records live changes in the settings transaction. */
+  setLiveSwitchWriter(writer: LiveRunbookWriter): void {
+    this.liveWriter = writer;
   }
   /** Layout outlives a runbook switch, but bundled guidance contributes no panels. */
   ownsPanelLayout(id: string): boolean {
@@ -327,7 +359,18 @@ export class Runbooks {
     const entries = this.entries;
     const entry = entries.find(({ manifest }) => manifest.id === id);
     if (!entry) throw new Error("This runbook is not available.");
-    const before = this.settings.getRunbookStates();
+    const affected = new Set([
+      id,
+      ...(enabled && entry.manifest.replaces ? [entry.manifest.replaces] : []),
+    ]);
+    const hasLive = entries.some(
+      ({ manifest }) => affected.has(manifest.id) && manifest.liveSwitch,
+    );
+    const before =
+      hasLive && this.settings.getRunbookStatesChecked
+        ? this.settings.getRunbookStatesChecked()
+        : this.settings.getRunbookStates();
+    if (before === null) throw new Error("Runbook switches are not readable.");
     const states = { ...before, [id]: enabled };
     if (enabled && entry.manifest.replaces) states[entry.manifest.replaces] = false;
     // A choice a project still uses keeps a runbook that offers it on.
@@ -338,7 +381,29 @@ export class Runbooks {
       const projects = this.using(offer);
       if (projects.length > 0) throw new Error(offerInUse(offer, projects));
     }
-    this.settings.setRunbookStates(states);
+    const transitions = entries.flatMap(({ manifest, ...source }) => {
+      if (!affected.has(manifest.id) || !manifest.liveSwitch) return [];
+      const previous = before[manifest.id] ?? !manifest.startsOff;
+      const current = states[manifest.id] ?? !manifest.startsOff;
+      if (previous === current) return [];
+      return [
+        {
+          id: randomUUID(),
+          runbook: manifest.id,
+          name: manifest.name,
+          before: previous,
+          after: current,
+          guide: this.read({ manifest, ...source }, manifest.liveSwitch.transition),
+        },
+      ];
+    });
+    if (transitions.length && !this.liveWriter)
+      throw new Error("Live runbook delivery is not ready.");
+    this.settings.setRunbookStates(
+      states,
+      transitions.length ? () => this.liveWriter?.record(transitions) : undefined,
+    );
+    if (transitions.length) this.liveWriter?.notify(transitions);
     this.changed();
     return this.list();
   }
@@ -369,6 +434,46 @@ export class Runbooks {
       }
     }
   }
+  /** Read an opt-in switch without treating an unreadable map or runbook as off. */
+  liveSwitchState(id: string): LiveRunbookState {
+    try {
+      const entry = this.entries.find(({ manifest }) => manifest.id === id);
+      const live = entry?.manifest.liveSwitch;
+      if (!entry || !live) return { state: "unavailable" };
+      const states = this.settings.getRunbookStatesChecked
+        ? this.settings.getRunbookStatesChecked()
+        : this.settings.getRunbookStates();
+      if (states === null) return { state: "unavailable" };
+      return {
+        state: "ready",
+        id,
+        name: entry.manifest.name,
+        enabled: states[id] ?? !entry.manifest.startsOff,
+        transition: this.read(entry, live.transition),
+        on: this.read(entry, live.on),
+        off: this.read(entry, live.off),
+      };
+    } catch {
+      return { state: "unavailable" };
+    }
+  }
+
+  /** The opt-in switches whose existing project and crew selectors reach this task. */
+  liveSwitchCrew(facts: RunbookFacts): LiveRunbookState[] {
+    try {
+      return this.entries
+        .filter(({ manifest }) => liveMatches(manifest, facts))
+        .map(({ manifest }) => this.liveSwitchState(manifest.id));
+    } catch {
+      return [{ state: "unavailable" }];
+    }
+  }
+
+  liveSwitchMatches(id: string, facts: RunbookFacts): boolean {
+    const entry = this.entries.find(({ manifest }) => manifest.id === id);
+    return entry !== undefined && liveMatches(entry.manifest, facts);
+  }
+
   /** The runbooks that are on, from one scan and one read of the switches. */
   private enabled(): Entry[] {
     const states = this.settings.getRunbookStates();
@@ -558,6 +663,15 @@ export class Runbooks {
     }
     return text.trim();
   }
+}
+
+function liveMatches(manifest: RunbookManifest, facts: RunbookFacts): boolean {
+  return Boolean(
+    manifest.liveSwitch &&
+      (!manifest.projects ||
+        (facts.project !== undefined && manifest.projects.includes(facts.project))) &&
+      crewSectionsOf(manifest).some((section) => runbookMatches(section.when, facts)),
+  );
 }
 
 function offersUnder(entries: Entry[], states: Record<string, boolean>): Set<RunbookOffer> {

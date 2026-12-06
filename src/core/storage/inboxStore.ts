@@ -555,6 +555,17 @@ export class InboxStore {
     );
   }
 
+  /** The most recently recorded once-name for this owner, even after its wake was acknowledged. */
+  latestWokenName(ref: string, prefix: string): string | undefined {
+    const row = this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown to a person.
+        "SELECT once_key FROM inbox_once WHERE ref = ? AND substr(once_key, 1, length(?)) = ? ORDER BY rowid DESC LIMIT 1",
+      )
+      .get(ref, prefix, prefix) as { once_key: string } | undefined;
+    return row?.once_key;
+  }
+
   /**
    * The names recorded about `ref` that start with `prefix`: the facts a
    * wake already went out once for, for an emitter that must say later

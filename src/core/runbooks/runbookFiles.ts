@@ -81,6 +81,9 @@ export function checkRunbookFiles(
   }
   for (const file of [
     manifest.firstmate,
+    manifest.liveSwitch?.transition,
+    manifest.liveSwitch?.on,
+    manifest.liveSwitch?.off,
     ...crewSectionsOf(manifest).map((section) => section.file),
   ]) {
     if (!file) continue;

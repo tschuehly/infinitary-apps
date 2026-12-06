@@ -104,6 +104,14 @@ export const runbookManifestSchema = z.strictObject({
   naming: namingRuleSchema.optional(),
   /** Off until its switch is turned on, for a runbook that ships as an experiment. */
   startsOff: z.literal(true).optional(),
+  /** Guidance for an opt-in switch transition and the current crew state. */
+  liveSwitch: z
+    .strictObject({
+      transition: z.string().min(1),
+      on: z.string().min(1),
+      off: z.string().min(1),
+    })
+    .optional(),
   /**
    * The host's wakes this runbook asks for while it is on, such as new
    * comments on a pull request (`RUNBOOK_WAKES`, docs/runbooks.md "Built-ins").

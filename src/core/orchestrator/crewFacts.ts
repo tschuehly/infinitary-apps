@@ -160,7 +160,15 @@ export class CrewFacts {
     // A row past the newest a send let through (`admit`) is not due to this delivery.
     const pending = this.core.options.inbox
       .pending(taskId, now, { maxAttempts: INBOX_ATTEMPT_MAX })
-      .filter((row) => row.id <= through);
+      .filter((row) => {
+        if (row.id > through) return false;
+        if (row.facts?.kind !== "runbook-switch" || row.facts.audience !== "crew") return true;
+        if (this.core.tasks.get(taskId)?.turn.busy) return false;
+        return (
+          this.core.options.runbooks?.liveSwitchState(row.facts.transition.runbook).state ===
+          "ready"
+        );
+      });
     // A captain's guidance mark is read in the order of its marks, which a declaration clears
     // through: marked rows wait behind a lower mark the conversation has not taken, so the
     // crewmate never declares a newer mark first and leaves an older one unread. A row the first

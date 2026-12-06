@@ -21,6 +21,27 @@ const completedSecret = await secretsReceipt("completed");
 const unknownSecret = await secretsReceipt("unknown");
 
 const CASES: WordsCases<CrewmateOtherWakeKind> = {
+  "runbook-switch": [
+    {
+      name: "the approved live-switch plan delivers operational guidance, not consent",
+      wake: {
+        facts: {
+          kind: "runbook-switch",
+          audience: "crew",
+          transition: {
+            id: "transition-1",
+            runbook: "field-notes",
+            name: "Field notes",
+            before: false,
+            after: true,
+            guide: "Handle the current field session.",
+          },
+        },
+      },
+      words:
+        "A runbook switch changed. Use the current runbook states in this input; they supersede older runbook state guidance.",
+    },
+  ],
   "review-handoff": [
     {
       name: "a passed review goes directly to its builder (session audit finding E)",

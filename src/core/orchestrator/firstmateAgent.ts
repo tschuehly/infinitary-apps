@@ -30,7 +30,7 @@ import { AnswerDeliveryCheck, cardLookups } from "./answerDeliveryCheck";
 import { AskCapture } from "./askCapture";
 import { DecisionCapture, type ServedInput } from "./decisionCapture";
 import { FirstmateContext } from "./firstmateContext";
-import { captainWordsOf, FirstmateLane, servedTurn } from "./firstmateLane";
+import { captainWordsOf, currentRunbookRows, FirstmateLane, servedTurn } from "./firstmateLane";
 import { premiumCanServe } from "./firstmateModelPick";
 import { FirstmatePictures } from "./firstmatePictures";
 import { FirstmateQuiet } from "./firstmateQuiet";
@@ -593,12 +593,16 @@ export class FirstmateAgent {
     // The one retry, and an answer a captain's message waits on, are served
     // alone (drainInbox), never carried on a captain turn.
     const served = this.pictures.serve(
-      this.options.inbox
-        .pending(FIRSTMATE_RECIPIENT, this.now(), { limit: 20 })
-        .filter(
-          (row) =>
-            row.facts?.kind !== "answer-missing" && this.delivery.waitingOn(row).length === 0,
-        ),
+      currentRunbookRows(
+        this.options.inbox
+          .pending(FIRSTMATE_RECIPIENT, this.now(), { limit: 20 })
+          .filter(
+            (row) =>
+              row.facts?.kind !== "answer-missing" && this.delivery.waitingOn(row).length === 0,
+          ),
+        this.options.inbox,
+        this.options.runbooks,
+      ),
       admitted,
     );
     const pending = served.rows;

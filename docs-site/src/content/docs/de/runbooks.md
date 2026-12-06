@@ -5,7 +5,7 @@ source:
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
-    "4a743c64bda75e82"
+    "ab1a1b5aa27f5443"
   "#the-built-in-runbooks":
     "3e6642ea58927cab"
   "#read-a-runbook":
@@ -50,9 +50,11 @@ Nutze den Schalter eines Leitfadens, um ihn ein- oder auszuschalten.
 Du kannst auch deinen ersten Offizier bitten, etwa „Schalte Lektionen aus“.
 
 Dein erster Offizier folgt der Änderung, sobald er fertig ist mit dem, was er gerade tut, und ebenso jedes Crewmitglied, das danach startet.
-Ein Crewmitglied, das schon arbeitet, behält die Anleitung, mit der es gestartet ist.
+Ein bereits arbeitendes Crewmitglied behält seine ursprüngliche Anleitung, sofern der Leitfaden keine Live-Aktualisierung des Schalters unterstützt.
+Bei einem Leitfaden mit Live-Aktualisierung erhalten laufende Gespräche die aktuelle Ein- oder Aus-Anleitung bei einer sicheren Gelegenheit, ohne einen Befehl zu unterbrechen.
 
-Ein ausgeschalteter Leitfaden leitet niemanden an, bleibt aber in der Liste, damit du ihn wieder einschalten kannst.
+Ein ausgeschalteter Leitfaden bleibt in der Liste, damit du ihn wieder einschalten kannst.
+Ein Leitfaden mit Live-Aktualisierung kann auch erklären, was sein ausgeschalteter Zustand für ein laufendes Gespräch bedeutet.
 
 ## Die mitgelieferten Leitfäden {#the-built-in-runbooks}
 

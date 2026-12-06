@@ -503,6 +503,8 @@ export type MockProviderServer = {
   heldRequests: () => number;
   /** Answer every held crewmate step with a progress note (MOCK_CLAUDE_HELD_PROGRESS). */
   releaseHeldCrew: () => void;
+  /** Finish every held crewmate turn, so queued guidance can reach its next safe turn. */
+  finishHeldCrew: () => void;
   /** Refuse the refused-login crewmate's turns (CLAUDE_REFUSED_PROMPT_MARKER), or stop. */
   refuseClaude: (refusing: boolean) => void;
   /** Cut the Firstmate's Claude seat off with a class's typed refusal, or stop (null). */
@@ -1360,6 +1362,13 @@ export async function startMockProvider(
           args: { text: MOCK_CLAUDE_HELD_PROGRESS },
         });
         finishAnthropicStream(res, "tool_use", 17);
+      }
+    },
+    finishHeldCrew: () => {
+      for (const [res] of held) {
+        held.delete(res);
+        writeAnthropicText(res, 0, "The current step is complete.");
+        finishAnthropicStream(res, "end_turn", 17);
       }
     },
     refuseClaude: (refusing) => {

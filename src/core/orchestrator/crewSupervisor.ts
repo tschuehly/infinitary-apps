@@ -20,6 +20,7 @@ import { resolveFirstmateCardId } from "../pi/cardTool";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import type { PlacedHost } from "../placed/crewMachines";
 import { CrewPrograms, ProgramRunner } from "../program/programRunner";
+import type { LiveRunbookTransition } from "../runbooks/runbooks";
 import { JobEnds, memoryJobRows } from "../session/conversationRules";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { bindTools, type EmittedCardInput } from "../session/tools";
@@ -41,6 +42,7 @@ import type { CrewCore } from "./crewCore";
 import { CrewFacts, serveabilityOf } from "./crewFacts";
 import { CrewmateCards } from "./crewmateCards";
 import { QUIT_SETTLE_MS, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
+import { crewmateProcedureFor } from "./crewSession";
 import { CrewSessions } from "./crewSessions";
 import { CrewSteer } from "./crewSteer";
 import type { CrewSupervisorOptions, FirstmateHooks } from "./crewSupervisorOptions";
@@ -173,6 +175,32 @@ export class CrewSupervisor {
   private disposed = false;
   private readonly now: () => number;
   private hooks: FirstmateHooks = { notifyOp: () => {}, retryConverse: () => {} };
+  /** Record only open conversations; a switch does not start parked work. */
+  recordRunbookSwitches(transitions: readonly LiveRunbookTransition[]): string[] {
+    const runbooks = this.options.runbooks;
+    if (!runbooks) return [];
+    const targets = new Set<string>();
+    for (const [taskId, runtime] of this.tasks) {
+      const record = this.options.tasks.get(taskId);
+      if (!record || record.status !== "active" || !runtime.session || this.facts.inBacklog(taskId))
+        continue;
+      const facts = this.briefs.runbookFacts(
+        taskId,
+        crewmateProcedureFor(this.options.tasks.policiesOf(record)),
+        runtime.backend ?? "",
+      );
+      for (const transition of transitions) {
+        if (!runbooks.liveSwitchMatches(transition.runbook, facts)) continue;
+        this.options.inbox.enqueueSteerOnce(taskId, {
+          facts: { kind: "runbook-switch", transition, audience: "crew" },
+          once: `runbook-switch:${transition.id}`,
+        });
+        targets.add(taskId);
+      }
+    }
+    return [...targets];
+  }
+
   /** The account a started task is bound to on its computer. */
   boundAccount(taskId: string): string | undefined {
     return this.ladder.accountOf(taskId);

@@ -1,8 +1,14 @@
 import { frameServedInput, type ServedSegmentInput } from "@shared/servedFrame";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { classifyInboxBatch, type KnowledgeOrigin } from "../knowledge/origin";
+import type { Runbooks } from "../runbooks/runbooks";
 import type { ModelSession } from "../session/session";
-import { FIRSTMATE_RECIPIENT, type InboxRow, WAKE_COALESCE_MS } from "../storage/inboxStore";
+import {
+  FIRSTMATE_RECIPIENT,
+  type InboxRow,
+  type InboxStore,
+  WAKE_COALESCE_MS,
+} from "../storage/inboxStore";
 import type { AnswerDeliveryCheck } from "./answerDeliveryCheck";
 import type { TurnOrigin } from "./askCapture";
 import type { ServedInput } from "./decisionCapture";
@@ -11,6 +17,7 @@ import type { FirstmateContext } from "./firstmateContext";
 import type { FirstmatePictures } from "./firstmatePictures";
 import type { FirstmateSeat } from "./firstmateSeat";
 import type { FirstmateTurn } from "./firstmateTurn";
+import { RUNBOOK_SWITCH_ONCE, runbookSwitchRef } from "./runbookSwitchWakes";
 import {
   FIRSTMATE_CAPTAIN_THINKING_LEVEL,
   FIRSTMATE_OPERATIONAL_THINKING_LEVEL,
@@ -19,6 +26,34 @@ import {
 import type { TakeBacks } from "./takeBack";
 import { turnOriginOf } from "./turnOrigins";
 import { aboutCardIdFromRef, drainWakes, leadingFirst } from "./wakes";
+
+/** Re-read a switch before its operational wake can be served or acknowledged. */
+export function currentRunbookRows(
+  rows: readonly InboxRow[],
+  inbox: InboxStore,
+  runbooks?: Runbooks,
+): InboxRow[] {
+  return rows.flatMap((row) => {
+    const facts = row.facts;
+    if (facts?.kind !== "runbook-switch" || facts.audience !== "firstmate") return [row];
+    const current = runbooks?.liveSwitchState(facts.transition.runbook);
+    const latest = inbox.latestWokenName(
+      runbookSwitchRef(facts.transition.runbook),
+      RUNBOOK_SWITCH_ONCE,
+    );
+    if (!current || current.state !== "ready" || !latest) return [];
+    return [
+      {
+        ...row,
+        facts: {
+          ...facts,
+          current: current.enabled,
+          latest: latest.slice(RUNBOOK_SWITCH_ONCE.length),
+        },
+      },
+    ];
+  });
+}
 
 /** Whether a batch of inbox rows carries a message the captain typed, not only a choice. */
 function captainTypedIn(rows: readonly InboxRow[]): boolean {
@@ -178,7 +213,11 @@ export class FirstmateLane {
     // Admission, the instructions served or a cut turn may have queued a
     // wake of their own: the batch is read after it.
     const served = this.host.pictures.serve(
-      this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, this.host.now(), { limit: 20 }),
+      currentRunbookRows(
+        this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, this.host.now(), { limit: 20 }),
+        this.host.options.inbox,
+        this.host.options.runbooks,
+      ),
       admitted,
     );
     const pending = served.rows;

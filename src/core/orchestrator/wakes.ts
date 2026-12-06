@@ -61,6 +61,7 @@ import { JOB_WORDS, type JobFacts } from "./jobWakes";
 import { NOTICE_WORDS, type NoticeFacts } from "./noticeWakes";
 import { OUTAGE_WORDS, type OutageFacts } from "./outageWakes";
 import { REPORT_WORDS, type ReportFacts } from "./reportWakes";
+import { RUNBOOK_SWITCH_WORDS, type RunbookSwitchFacts } from "./runbookSwitchWakes";
 import { START_WORDS, type StartFacts } from "./startWakes";
 import { type TagSuggestionFacts, tagSuggestionNote } from "./tagSuggestionNote";
 import { TURN_WORDS, type TurnFacts } from "./turnWakes";
@@ -204,7 +205,8 @@ export type WakeFacts =
   | CaptainFacts
   | TurnFacts
   | StartFacts
-  | NoticeFacts;
+  | NoticeFacts
+  | RunbookSwitchFacts;
 
 /**
  * A wake whose facts are typed, with the ways out when it is a hold. `once`
@@ -391,6 +393,7 @@ const WAKE_WORDS: KindWords<WakeFacts> = {
   ...TURN_WORDS,
   ...START_WORDS,
   ...NOTICE_WORDS,
+  ...RUNBOOK_SWITCH_WORDS,
 };
 
 function renderFacts(facts: WakeFacts, wake: Pick<WakeEnvelope, "ways" | "text">): string {

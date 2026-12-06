@@ -5,7 +5,7 @@ source:
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
-    "4a743c64bda75e82"
+    "ab1a1b5aa27f5443"
   "#the-built-in-runbooks":
     "3e6642ea58927cab"
   "#read-a-runbook":
@@ -50,9 +50,11 @@ Utilisez l’interrupteur d’une procédure pour l’activer ou la désactiver.
 Vous pouvez aussi le demander à votre second, par exemple « désactive Leçons ».
 
 Votre second suit le changement une fois qu’il a fini ce qu’il fait, tout comme chaque équipier qui démarre ensuite.
-Un équipier déjà au travail garde les consignes avec lesquelles il a commencé.
+Un équipier déjà au travail garde ses consignes initiales, sauf si la procédure active les mises à jour en direct de son interrupteur.
+Pour une procédure qui les active, les conversations en cours reçoivent les consignes correspondant à l’état activé ou désactivé à un moment sûr, sans interrompre une commande.
 
-Une procédure désactivée ne guide personne, mais elle reste dans la liste, pour que vous puissiez la réactiver.
+Une procédure désactivée reste dans la liste pour que vous puissiez la réactiver.
+Une procédure avec mise à jour en direct peut aussi expliquer ce que son état désactivé signifie pour une conversation en cours.
 
 ## Les procédures intégrées {#the-built-in-runbooks}
 
