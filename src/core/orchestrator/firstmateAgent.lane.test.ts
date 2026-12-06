@@ -6,6 +6,8 @@ import { DEFAULT_SHARING } from "@shared/sharing";
 import { describe, expect, it, vi } from "vitest";
 import { freshDatabase as openInMemoryDatabase } from "../../../tests/helpers/database";
 import { fakeBinding, fakeSessionFactory } from "../../../tests/helpers/fakeSession";
+import { CLAUDE_ACCOUNT } from "../../../tests/helpers/claudeFlagship";
+import { claudeLoginSeat } from "../../../tests/helpers/firstmateFlagship";
 import {
   createTrackedAgent,
   drained,
@@ -20,7 +22,12 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { appPathsFor } from "../paths";
 import type { ModelRuntime } from "../pi/types";
 import { CardStore } from "../storage/cardStore";
-import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
+import {
+  FIRSTMATE_RECIPIENT,
+  INBOX_BACKOFF_MS,
+  INBOX_GRACE_MS,
+  InboxStore,
+} from "../storage/inboxStore";
 import { ScheduleStore } from "../storage/scheduleStore";
 import { SettingsStore } from "../storage/settingsStore";
 import { TaskService } from "../tasks/taskService";
@@ -298,7 +305,7 @@ describe("FirstmateAgent", () => {
     agent.pokeInbox();
     await tick();
     expect(session.prompts).toHaveLength(1);
-    vi.setSystemTime(Date.now() + 90_001);
+    vi.setSystemTime(Date.now() + INBOX_BACKOFF_MS[0]! + 1);
     agent.pokeInbox();
     await tick();
     expect(session.prompts).toHaveLength(2);
@@ -306,6 +313,81 @@ describe("FirstmateAgent", () => {
     expect(inbox.inFlight(FIRSTMATE_RECIPIENT).map((row) => row.id)).toEqual([id]);
     session.emitTurnEnd("Done.");
     session.resolveNextPrompt();
+    await tick();
+    expect(inbox.get(id)).toBeUndefined();
+  });
+
+  it("holds a frame choice on a paused seat until the account serves again (INA-74)", async () => {
+    const t = await claudeLoginSeat();
+    await t.agent.converse("hello");
+    const seat = t.sessions[0]!;
+    seat.emit({
+      type: "turn_failed",
+      taskId: "firstmate",
+      error: "Not logged in",
+      cutOff: { class: "signed_out" },
+    });
+    seat.emit({ type: "turn_end", taskId: "firstmate" });
+    seat.emit({ type: "turn_closed" });
+    seat.resolveNextPrompt();
+    await tick();
+    t.agent.notifyOp(
+      {
+        facts: {
+          kind: "card-choice",
+          to: "firstmate",
+          source: "frame",
+          card: { id: "card-fm-choice", title: "Choose" },
+          choice: { id: "go", label: "Frame action" },
+        },
+      },
+      "agent",
+    );
+    await tick();
+    const row = t.inbox
+      .allFor(FIRSTMATE_RECIPIENT)
+      .find((item) => item.facts?.kind === "card-choice")!;
+    expect(row).toMatchObject({ origin: "agent", deliveredAt: null, attempts: 0 });
+    expect(seat.prompts).toHaveLength(1);
+    t.account(CLAUDE_ACCOUNT).cutOff = undefined;
+    vi.setSystemTime(Date.now() + 20 * 60_000);
+    t.agent.pokeInbox();
+    await tick();
+    expect(seat.prompts).toHaveLength(2);
+    expect(seat.prompts[1]).toContain("Frame action");
+    expect(t.inbox.inFlight(FIRSTMATE_RECIPIENT).map((item) => item.id)).toContain(row.id);
+  });
+
+  it("replays an in-flight frame choice after a quit (INA-74)", async () => {
+    const first = setup({ coalesceMs: 3_000 });
+    const inbox = new InboxStore(first.db);
+    first.agent.notifyOp(
+      {
+        facts: {
+          kind: "card-choice",
+          to: "firstmate",
+          source: "frame",
+          card: { id: "card-fm-choice", title: "Choose" },
+          choice: { id: "go", label: "Frame action" },
+        },
+      },
+      "agent",
+    );
+    await tick();
+    expect(first.session.prompts).toHaveLength(1);
+    const id = inbox.inFlight(FIRSTMATE_RECIPIENT)[0]!.id;
+    await first.agent.dispose();
+    expect(inbox.resetInFlight()).toBe(1);
+    expect(inbox.get(id)).toMatchObject({ deliveredAt: null, attempts: 0, cuts: 1 });
+    vi.setSystemTime(Date.now() + INBOX_GRACE_MS + 1);
+    const second = setup({ db: first.db, coalesceMs: 3_000 });
+    second.agent.pokeInbox();
+    await tick();
+    expect(second.session.prompts).toHaveLength(1);
+    expect(second.session.prompts[0]).toContain("Frame action");
+    expect(inbox.inFlight(FIRSTMATE_RECIPIENT).map((item) => item.id)).toEqual([id]);
+    second.session.emitTurnEnd("Done.");
+    second.session.resolveNextPrompt();
     await tick();
     expect(inbox.get(id)).toBeUndefined();
   });
