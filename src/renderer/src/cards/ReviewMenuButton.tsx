@@ -46,6 +46,7 @@ export function ReviewMenuButton({
   const [typing, setTyping] = useState(false);
   const [notice, setNotice] = useState<string>();
   const [sending, setSending] = useState(false);
+  const [fresh, setFresh] = useState(false);
   const field = useRef<HTMLInputElement>(null);
   const typedNow = useRef<string[]>([]);
   typedNow.current = typed;
@@ -56,11 +57,16 @@ export function ReviewMenuButton({
   const latest = useRef(0);
   const read = useCallback(async () => {
     const mine = ++latest.current;
+    // Sending waits for a read that succeeded after this one began.
+    setFresh(false);
     try {
       const next = await window.infinitary.cards.reviewMenu(cardId);
-      // A read made for another offer of the card never supplies the consent of this one.
-      if (mine === latest.current && next.offerId === offerNow.current) {
+      // A read made for another offer of the card never supplies the consent of this one;
+      // a refusal names no offer, and shows as the current read's answer.
+      if (mine === latest.current && next.refusal !== undefined) setView(next);
+      else if (mine === latest.current && next.offerId === offerNow.current) {
         setView(next);
+        setFresh(true);
         // Picks follow the refreshed rows: someone no longer listed, or already asked, drops out.
         const open = [
           ...next.items.filter((item) => !item.asked).map((item) => item.login),
@@ -151,7 +157,7 @@ export function ReviewMenuButton({
     rows.push({
       id: "send",
       label: view.draft ? m.mergeReviewSendDraft() : m.mergeReviewSendReady(),
-      disabled: !chosen || sending || disabled || view.refusal !== undefined,
+      disabled: !chosen || sending || disabled || !fresh || view.refusal !== undefined,
       detail: view.refusal ?? (chosen ? undefined : m.mergeReviewPickFirst()),
       onSelect: () => void send(),
     });

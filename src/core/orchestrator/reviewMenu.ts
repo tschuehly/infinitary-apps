@@ -315,16 +315,20 @@ export class ReviewMenu {
     const place = forge.place ?? "";
     const after = await this.observe(taskId, forge, number);
     const notes = [...(failure ? [failure] : []), ...problems];
-    const outstanding = after ? askedOf(after) : [];
+    // Only the pressed version's own reading speaks for this press; a pull request that moved leaves the rest uncertain.
+    const sameVersion = after !== undefined && after.headSha === head;
+    const outstanding = after && sameVersion ? askedOf(after) : [];
     const who = able.filter(
       (login) =>
         confirmed.some((name) => sameLogin(name, login)) ||
         outstanding.some((name) => sameLogin(name, login)),
     );
     // A ready step the host did not answer for still stands when the reread says the draft is ready.
-    const ready = wasDraft && (markedReady || (after !== undefined && after.readiness !== "draft"));
+    const ready =
+      wasDraft &&
+      (markedReady || (sameVersion && after !== undefined && after.readiness !== "draft"));
     const missing = able.filter((login) => !who.includes(login));
-    if (!after) notes.push(m.mergeReviewUncertain());
+    if (!sameVersion) notes.push(m.mergeReviewUncertain());
     else if (!failure && missing.length)
       notes.push(
         who.length === 0
@@ -364,7 +368,7 @@ export class ReviewMenu {
     return {
       requested: who,
       ...(ready ? { ready: true } : {}),
-      ...(!after ? { uncertain: true } : {}),
+      ...(!sameVersion ? { uncertain: true } : {}),
       ...(notes.length ? { refusal: notes.join(" ") } : {}),
     };
   }

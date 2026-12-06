@@ -45,6 +45,8 @@ function setup(
     access?: () => void;
     ready?: (patch: (extra: Partial<ForgePull>) => void) => void;
     failAsk?: boolean;
+    /** Runs right after the host accepts the request. */
+    afterAsk?: (patch: (extra: Partial<ForgePull>) => void) => void;
     /** The ready step answers like GitHub does for a pull request that was already ready. */
     readyAnswersNoFlag?: boolean;
     /** Pull reads after this many fail. */
@@ -82,7 +84,9 @@ function setup(
       if (hooks.failAsk) throw new Error("GitHub said no");
       calls.push(`ask ${logins.join(",")}`);
       pull = { ...pull, requested: [...(pull.requested ?? []), ...logins] };
-      return pull.requested ?? [];
+      const listed = pull.requested ?? [];
+      hooks.afterAsk?.(patch);
+      return listed;
     },
   } as unknown as Forge;
   if (!capable) Object.assign(forge, { requestReviewers: undefined, reviewerAccess: undefined });
@@ -244,6 +248,21 @@ describe("ReviewMenu", () => {
     expect(result.requested).toEqual(["bob"]);
     expect(result.uncertain).toBe(true);
     expect(tasks.note).toHaveBeenCalledOnce();
+  });
+
+  it("credits only the pressed version: a head that moved during the press leaves the rest uncertain", async () => {
+    const { menu, hooks, tasks } = setup(
+      { bob: "able", dave: "able" },
+      openPull({ readiness: "clean" }),
+      false,
+    );
+    hooks.afterAsk = (patch) =>
+      patch({ headSha: "d".repeat(40), requested: ["bob", "dave", "erin"] });
+    const result = await menu.request("t", 42, ["bob"], seen);
+    expect(result.requested).toEqual(["bob"]);
+    expect(result.uncertain).toBe(true);
+    const kept = tasks.get() as { delivery: { reviewMenu: { requested: { head: string } } } };
+    expect(kept.delivery.reviewMenu.requested.head).toBe(change.headSha);
   });
 
   it("calls the outcome uncertain when the host cannot be read back after a write", async () => {
