@@ -553,10 +553,6 @@ A dot inside a control, or one whose words are already written beside it, stays 
 
 The shown card is one of the window's parts, and inside it a person reads its body, answers its questions, presses its buttons, replies and opens its pictures, all from the keyboard (FI3-800 piece 6).
 
-A personal panel's opted-in row question starts when Enter activates the focused row's Annotate control; Tab reaches the native thread and reply field, where Enter sends.
-A row note's native button reveals the same row when available, including after reordering; it reports an unavailable row instead of moving to another.
-On an iPhone or iPad with an external keyboard, Command-Return sends the native panel reply.
-
 - F6 lands on the card whole, ringed; while it holds focus the reading keys scroll its body (`readingScrollTop`): ↑ and ↓ a line, Page Up, Page Down and Space (⇧Space back) a screen, and Home and End to the ends (under Vim and tmux, Home and End start the card cursor at the first or last character instead).
   Tab goes on into the card from there.
 - Page Up and Page Down from the main message or a card’s reply scroll the shown card, past card, conversation or task record a screen at a time.
@@ -576,6 +572,10 @@ On an iPhone or iPad with an external keyboard, Command-Return sends the native 
   Under a preset with a not-typing binding (Vim, tmux, Emacs) that Escape instead goes to the card and stops there, from the card itself, its controls, its reply or a panel card's page alike (`escapeToMaximizedCard`), so the reading keys go on scrolling it; Maximize or restore card's key (⌃W O under Vim) or Restore gives the size back.
   Go to the main message, and anything else that asks for the main message, restores the card first, and so does going to Settings.
 - A merge card's risk chart puts each of its dots in the Tab order right after the card's put-away control: the keyboard's focus on one opens its note as the pointer's rest does, Esc lets the note go and nothing else, and a dot reached while the body is scrolled brings the chart back (`docs/card-authoring.md`, "The risk chart").
+
+A personal panel's opted-in row question starts when Enter activates the focused row's Annotate control; Tab reaches the native thread and reply field, where Enter sends.
+A row note's native button reveals the same row when available, including after reordering; it reports an unavailable row instead of moving to another.
+On an iPhone or iPad with an external keyboard, Command-Return sends the native panel reply.
 
 Inside a card's body the bridge completes the keyboard (`src/shared/plugins/frameKeyboardScript.ts`, with the pictures' Tab stops and the demos' Play buttons in `framePictureScript.ts`), once the host says which of the body's keys it hears (`keys`, sent to a mount that opens pictures or hears Escape):
 
