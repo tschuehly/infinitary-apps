@@ -190,7 +190,7 @@ export class ReviewMenu {
     taskId: string,
     number: number,
     logins: readonly string[],
-    seen: { head: string },
+    seen: { head: string; draft: boolean },
     current: () => boolean = () => true,
   ): Promise<RequestReviewResult> {
     const refuse = (refusal: string): RequestReviewResult => ({ requested: [], refusal });
@@ -230,6 +230,8 @@ export class ReviewMenu {
     if (able.length === 0)
       return refuse(problems.length ? problems.join(" ") : m.mergeReviewNothingNew());
     const draft = change.draft === true || pull.readiness === "draft";
+    // The press consented to the effect it displayed: a pull request returned to draft since then is not marked ready by it.
+    if (draft && !seen.draft) return refuse(m.mergeReviewCardOld());
     if (draft && !forge.markReady)
       return refuse(m.mergeReviewHostCannot({ place: forge.place ?? "" }));
     // The press is the consent; what can still change is whether the offer stands.
@@ -245,14 +247,21 @@ export class ReviewMenu {
       if (latest.headSha !== seen.head || !current()) return m.mergeReviewCardOld();
       return latest;
     };
-    let ready = false;
-    let still = able;
+    const newOf = (on: ForgePull) =>
+      able.filter((login) => !askedOf(on).some((name) => sameLogin(name, login)));
     let latest = await stands();
     if (typeof latest === "string") return refuse(latest);
+    let still = newOf(latest);
+    // Anyone asked since the read needs no second request, and without a new person nothing is written.
+    if (still.length === 0) return refuse(m.mergeReviewNothingNew());
+    const ctx = { taskId, forge, change, number, able, head: seen.head, wasDraft: draft };
+    let ready = false;
+    let confirmed: string[] = [];
     try {
       if (draft && latest.readiness === "draft") {
         const marked = await forge.markReady?.(change, send);
-        if (marked?.draft !== false)
+        // GitHub answers an already-ready pull request without a draft flag.
+        if (marked?.draft === true)
           return refuse(
             m.mergeReviewFailed({ message: m.mergeReviewNotReady({ place: forge.place ?? "" }) }),
           );
@@ -260,62 +269,63 @@ export class ReviewMenu {
         // The ready step can ask code owners itself: read who is outstanding now.
         latest = await stands();
         if (typeof latest === "string")
-          return this.settled(taskId, forge, change, number, able, draft, ready, latest, problems);
-        const nowAsked = askedOf(latest);
-        still = able.filter((login) => !nowAsked.some((name) => sameLogin(name, login)));
+          return this.settled(ctx, ready, confirmed, latest, problems);
+        still = newOf(latest);
       }
-      if (still.length) await forge.requestReviewers(change, still, send);
+      if (still.length) {
+        const listed = await forge.requestReviewers(change, still, send);
+        confirmed = still.filter((login) => listed.some((name) => sameLogin(name, login)));
+      }
     } catch (caught) {
       return this.settled(
-        taskId,
-        forge,
-        change,
-        number,
-        able,
-        draft,
+        ctx,
         ready,
+        confirmed,
         m.mergeReviewFailed({ message: messageOf(caught) }),
         problems,
       );
     }
-    return this.settled(taskId, forge, change, number, able, draft, ready, undefined, problems);
+    return this.settled(ctx, ready, confirmed, undefined, problems);
   }
 
   /**
    * Reads the host again and reports what stands: the picks it lists as
    * asked, whether the draft is now ready, and in words what did not happen.
-   * An unreadable host leaves the outcome uncertain, said so before another send.
+   * What the host confirmed in its own answers is kept even when the reread
+   * fails; an unreadable host leaves the rest uncertain, said so before
+   * another send. Records are kept at the version that was pressed.
    */
   private async settled(
-    taskId: string,
-    forge: Forge,
-    change: ForgeChange,
-    number: number,
-    able: readonly string[],
-    wasDraft: boolean,
+    ctx: {
+      taskId: string;
+      forge: Forge;
+      change: ForgeChange;
+      number: number;
+      able: readonly string[];
+      head: string;
+      wasDraft: boolean;
+    },
     markedReady: boolean,
+    confirmed: readonly string[],
     failure: string | undefined,
     problems: readonly string[] = [],
   ): Promise<RequestReviewResult> {
+    const { taskId, forge, change, number, able, head, wasDraft } = ctx;
     const tasks = this.context.options.tasks;
-    const after = await this.observe(taskId, forge, number);
     const place = forge.place ?? "";
+    const after = await this.observe(taskId, forge, number);
     const notes = [...(failure ? [failure] : []), ...problems];
-    if (!after) {
-      const uncertain = m.mergeReviewUncertain();
-      return {
-        requested: [],
-        uncertain: true,
-        ...(markedReady ? { ready: true } : {}),
-        refusal: [...notes, uncertain].join(" "),
-      };
-    }
-    const outstanding = askedOf(after);
-    const who = able.filter((login) => outstanding.some((name) => sameLogin(name, login)));
+    const outstanding = after ? askedOf(after) : [];
+    const who = able.filter(
+      (login) =>
+        confirmed.some((name) => sameLogin(name, login)) ||
+        outstanding.some((name) => sameLogin(name, login)),
+    );
     // A ready step the host did not answer for still stands when the reread says the draft is ready.
-    const ready = wasDraft && (markedReady || after.readiness !== "draft");
+    const ready = wasDraft && (markedReady || (after !== undefined && after.readiness !== "draft"));
     const missing = able.filter((login) => !who.includes(login));
-    if (!failure && missing.length)
+    if (!after) notes.push(m.mergeReviewUncertain());
+    else if (!failure && missing.length)
       notes.push(
         who.length === 0
           ? m.mergeReviewNotListed({ place })
@@ -326,15 +336,14 @@ export class ReviewMenu {
       );
     if (failure && ready && who.length === 0)
       notes.splice(0, 1, m.mergeReviewReadyNotAsked({ message: failure }));
-    if (who.length) {
+    if (who.length)
       tasks.delivery.recordChangeEvidence(taskId, {
         reviewMenu: {
           number,
           suggestions: tasks.get(taskId)?.delivery?.reviewMenu?.suggestions ?? [],
-          requested: { logins: who, head: after.headSha, at: this.context.now() },
+          requested: { logins: who, head, at: this.context.now() },
         },
       });
-    }
     const label = forge.label(change);
     const fact = who.length
       ? said("mergeReviewRequested", {
@@ -355,6 +364,7 @@ export class ReviewMenu {
     return {
       requested: who,
       ...(ready ? { ready: true } : {}),
+      ...(!after ? { uncertain: true } : {}),
       ...(notes.length ? { refusal: notes.join(" ") } : {}),
     };
   }

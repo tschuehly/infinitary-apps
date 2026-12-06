@@ -31,7 +31,9 @@ export class CardReviewMenu {
    */
   private cardOf(
     cardId: string,
-  ): { taskId: string; number: number; offerId: string | undefined } | { refusal: string } {
+  ):
+    | { taskId: string; number: number; offerId: string | undefined; head: string }
+    | { refusal: string } {
     const card = this.core.cards.shown(cardId);
     const menu = card?.actions.find(isReviewMenu);
     const number = menu?.effect?.kind === "host" ? Number(menu.effect.arg) : Number.NaN;
@@ -56,7 +58,13 @@ export class CardReviewMenu {
     // once the card is shown again, as Merge does.
     if (holdsMerge(this.merges.mergeBehind(card, associated)))
       return { refusal: m.mergeReviewCardOld() };
-    return { taskId: card.taskId, number, offerId: card.offerId };
+    // The menu belongs to the host's record of this very offer: not retired, and at the version it showed.
+    const offered = associated.delivery?.completionOffers?.find(
+      (offer) => offer.cardId === card.id && offer.offerId === card.offerId,
+    );
+    if (!offered || offered.retired || !offered.headSha || card.offerId === undefined)
+      return { refusal: m.mergeReviewCardOld() };
+    return { taskId: card.taskId, number, offerId: card.offerId, head: offered.headSha };
   }
 
   async view(cardId: string): Promise<ReviewMenuView> {
@@ -69,8 +77,11 @@ export class CardReviewMenu {
     });
     if ("refusal" in found) return gone(found.refusal);
     const view = await this.core.options.reviewMenu?.view(found.taskId, found.number);
+    // A pull request that moved past the offer's version offers no menu for it.
+    if (!view || (view.head !== undefined && view.head !== found.head))
+      return gone(m.mergeReviewCardOld());
     // The press carries back the offer and head this read belongs to.
-    return view ? { ...view, offerId: found.offerId } : gone(m.mergeReviewCardOld());
+    return { ...view, offerId: found.offerId };
   }
 
   /** Marks the draft ready and asks the picked people, once; the card stays up and its strip reads the new fact. */
@@ -79,7 +90,8 @@ export class CardReviewMenu {
     const found = this.cardOf(cardId);
     if ("refusal" in found) return { requested: [], refusal: found.refusal };
     // The press is consent for the menu it was read from, never for a later offer of the same card.
-    if (found.offerId !== input.offerId) return { requested: [], refusal: m.mergeReviewCardOld() };
+    if (found.offerId !== input.offerId || found.head !== head)
+      return { requested: [], refusal: m.mergeReviewCardOld() };
     // One press at a time per task: a second press while one is on the host would ask twice.
     if (this.sending.has(found.taskId)) return { requested: [], refusal: m.mergeReviewBusy() };
     this.sending.add(found.taskId);
@@ -88,7 +100,7 @@ export class CardReviewMenu {
         found.taskId,
         found.number,
         logins,
-        { head },
+        { head, draft: input.draft },
         () => {
           const now = this.cardOf(cardId);
           return !("refusal" in now) && now.offerId === found.offerId;

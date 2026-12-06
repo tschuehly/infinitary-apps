@@ -70,6 +70,8 @@ export const requestReviewInputSchema = z.strictObject({
   logins: z.array(reviewLoginSchema).min(1),
   /** The head and offer the displayed menu was read at: a press for any other asks no one. */
   head: z.string().min(1),
+  /** Whether the displayed last item also marks the pull request ready: a press never grows that effect. */
+  draft: z.boolean(),
   offerId: z.string().optional(),
 });
 export type RequestReviewInput = z.infer<typeof requestReviewInputSchema>;

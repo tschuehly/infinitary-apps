@@ -15,6 +15,7 @@ import type { ChangePresentation, MergeCardRequest } from "@shared/changePresent
 import { describe, expect, it, vi } from "vitest";
 import {
   askedOn,
+  endTurn,
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
@@ -260,6 +261,46 @@ describe("show_merge_card's card steps (INF-3717 piece 2)", () => {
     expect(card.actions.findIndex((action) => action.effect?.kind === "merge")).toBeGreaterThan(
       at1,
     );
+  });
+
+  // INA-89: the press is consent for the exact offer and version the menu was read at.
+  it("sends a Request review press only for the displayed offer and its version", async () => {
+    const request = vi.fn(async () => ({ requested: ["bob"] }));
+    const at = await ready("green", false, {
+      reviewMenu: {
+        actions: () => [
+          {
+            id: "request-review",
+            label: "Request review",
+            menu: "review",
+            effect: { kind: "host", op: "request-review", arg: "7" },
+          },
+        ],
+        told: async () => [],
+        view: async () => ({ draft: false, from: "crew", items: [], head: HEAD }),
+        request,
+      },
+    });
+    await at.call({ id: "merge-meter" });
+    await endTurn(at.crewmate, at.taskId);
+    const card = at.cards().find((entry) => entry.title === "The meter reads true") as Card;
+    const view = await at.supervisor.cardActions.reviewMenuView(card.id);
+    expect(view.offerId).toBe(card.offerId);
+    const press = { cardId: card.id, logins: ["bob"], head: HEAD, draft: false };
+    const other = await at.supervisor.cardActions.requestReview({
+      ...press,
+      offerId: "older-offer",
+    });
+    expect(other.refusal).toContain("behind its pull request");
+    const moved = await at.supervisor.cardActions.requestReview({
+      ...press,
+      head: "9".repeat(40),
+      offerId: card.offerId,
+    });
+    expect(moved.refusal).toContain("behind its pull request");
+    expect(request).not.toHaveBeenCalled();
+    const sent = await at.supervisor.cardActions.requestReview({ ...press, offerId: card.offerId });
+    expect(sent.requested).toEqual(["bob"]);
   });
 
   it("stops at the checks while they run, recording no refused card", async () => {

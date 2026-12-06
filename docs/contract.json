@@ -28411,6 +28411,9 @@
                 "type": "string",
                 "minLength": 1
               },
+              "draft": {
+                "type": "boolean"
+              },
               "offerId": {
                 "type": "string"
               }
@@ -28418,7 +28421,8 @@
             "required": [
               "cardId",
               "logins",
-              "head"
+              "head",
+              "draft"
             ],
             "additionalProperties": false
           }

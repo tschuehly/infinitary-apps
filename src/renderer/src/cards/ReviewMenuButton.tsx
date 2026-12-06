@@ -49,6 +49,8 @@ export function ReviewMenuButton({
   const field = useRef<HTMLInputElement>(null);
   const typedNow = useRef<string[]>([]);
   typedNow.current = typed;
+  const offerNow = useRef(offerId);
+  offerNow.current = offerId;
 
   // Each read belongs to the offer it was made for; a slower, older answer never replaces a newer one.
   const latest = useRef(0);
@@ -56,7 +58,8 @@ export function ReviewMenuButton({
     const mine = ++latest.current;
     try {
       const next = await window.infinitary.cards.reviewMenu(cardId);
-      if (mine === latest.current) {
+      // A read made for another offer of the card never supplies the consent of this one.
+      if (mine === latest.current && next.offerId === offerNow.current) {
         setView(next);
         // Picks follow the refreshed rows: someone no longer listed, or already asked, drops out.
         const open = [
@@ -77,6 +80,7 @@ export function ReviewMenuButton({
   useEffect(() => {
     session.current += 1;
     setSending(false);
+    setTyping(false);
     setView(undefined);
     setTicked([]);
     setTyped([]);
@@ -102,7 +106,13 @@ export function ReviewMenuButton({
   const buildItems = (): RowMenuItem[] => {
     if (!view) return [{ id: "reading", label: m.mergeReviewReading(), disabled: true }];
     const listed = view.items.map((item) => item.login);
-    const extra = typed.filter((login) => !listed.some((entry) => same(entry, login)));
+    // A handle typed under Someone else is a pick only while it is not already asked.
+    const askedNow = view.items.filter((item) => item.asked).map((item) => item.login);
+    const extra = typed.filter(
+      (login) =>
+        !listed.some((entry) => same(entry, login)) &&
+        !askedNow.some((entry) => same(entry, login)),
+    );
     const rows: RowMenuItem[] = [];
     rows.push({
       id: "heading",
@@ -134,15 +144,15 @@ export function ReviewMenuButton({
     });
     rows.push({ separator: true });
     const chosen = ticked.some((login) =>
-      [...view.items.filter((item) => !item.asked).map((item) => item.login), ...typed].some(
+      [...view.items.filter((item) => !item.asked).map((item) => item.login), ...extra].some(
         (entry) => same(entry, login),
       ),
     );
     rows.push({
       id: "send",
       label: view.draft ? m.mergeReviewSendDraft() : m.mergeReviewSendReady(),
-      disabled: !chosen || sending || disabled,
-      detail: chosen ? undefined : m.mergeReviewPickFirst(),
+      disabled: !chosen || sending || disabled || view.refusal !== undefined,
+      detail: view.refusal ?? (chosen ? undefined : m.mergeReviewPickFirst()),
       onSelect: () => void send(),
     });
     return rows;
@@ -155,15 +165,17 @@ export function ReviewMenuButton({
     setSending(true);
     setNotice(undefined);
     try {
+      const askedNow = view.items.filter((item) => item.asked).map((item) => item.login);
       const shown = [
-        ...(view?.items.filter((item) => !item.asked).map((item) => item.login) ?? []),
-        ...typed,
+        ...view.items.filter((item) => !item.asked).map((item) => item.login),
+        ...typed.filter((login) => !askedNow.some((entry) => same(entry, login))),
       ];
       const logins = ticked.filter((login) => shown.some((entry) => same(entry, login)));
       const result = await window.infinitary.cards.requestReview({
         cardId,
         logins,
         head: view.head,
+        draft: view.draft,
         offerId: view.offerId,
       });
       if (mine !== session.current) return;
@@ -191,14 +203,6 @@ export function ReviewMenuButton({
     setTyping(false);
   };
 
-  if (view?.refusal && view.items.length === 0 && !typing && !notice)
-    return (
-      <span data-card-review-menu="" data-card-action-id={action.id} role="status">
-        <Button variant="secondary" off note={view.refusal} disabled>
-          {m.mergeReviewMenu()}
-        </Button>
-      </span>
-    );
   return (
     <span
       data-card-review-menu=""
@@ -225,9 +229,9 @@ export function ReviewMenuButton({
           onBlur={(event) => addTyped(event.currentTarget.value)}
         />
       )}
-      {notice && (
+      {(notice ?? view?.refusal) && (
         <span role="status" style={{ color: "var(--fg-3)", fontSize: 12.5, maxWidth: 260 }}>
-          {notice}
+          {notice ?? view?.refusal}
         </span>
       )}
       <RowMenu

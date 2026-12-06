@@ -16,7 +16,7 @@ const change: ForgeChange = {
   draft: true,
 } as ForgeChange;
 
-const seen = { head: change.headSha };
+const seen = { head: change.headSha, draft: true };
 
 const openPull = (extra: Partial<ForgePull> = {}): ForgePull =>
   ({
@@ -45,6 +45,8 @@ function setup(
     access?: () => void;
     ready?: (patch: (extra: Partial<ForgePull>) => void) => void;
     failAsk?: boolean;
+    /** The ready step answers like GitHub does for a pull request that was already ready. */
+    readyAnswersNoFlag?: boolean;
     /** Pull reads after this many fail. */
     failReadAfter?: number;
     reads?: number;
@@ -71,7 +73,9 @@ function setup(
       calls.push("ready");
       pull = { ...pull, readiness: "clean" };
       hooks.ready?.(patch);
-      return { ...change, draft: false };
+      return hooks.readyAnswersNoFlag
+        ? { ...change, draft: undefined }
+        : { ...change, draft: false };
     },
     requestReviewers: async (_c: ForgeChange, logins: string[], beforeSend: () => void) => {
       beforeSend();
@@ -152,7 +156,7 @@ describe("ReviewMenu", () => {
   // Intent: the press is consent for the menu the captain saw (INA-89: the exact displayed offer and head).
   it("asks no one for a menu read at another head of the pull request", async () => {
     const { menu, calls } = setup({ bob: "able" });
-    const result = await menu.request("t", 42, ["bob"], { head: "b".repeat(40) });
+    const result = await menu.request("t", 42, ["bob"], { head: "b".repeat(40), draft: true });
     expect(calls).toEqual([]);
     expect(result.refusal).toContain("behind its pull request");
   });
@@ -203,6 +207,43 @@ describe("ReviewMenu", () => {
     expect(result.ready).toBe(true);
     expect(result.refusal).toContain("ready for review");
     expect(result.refusal).toContain("GitHub said no");
+  });
+
+  // INA-89: the press consents to the effect it displayed, so a ready pull request returned to draft is not marked ready by it.
+  it("sends nothing when a pull request shown as ready is a draft again at the same head", async () => {
+    const { menu, calls } = setup({ bob: "able" });
+    const result = await menu.request("t", 42, ["bob"], { head: change.headSha, draft: false });
+    expect(calls).toEqual([]);
+    expect(result.refusal).toContain("behind its pull request");
+  });
+
+  it("writes nothing when every pick was asked by someone else since the menu was read", async () => {
+    const { menu, calls, hooks, patch } = setup(
+      { bob: "able" },
+      openPull({ readiness: "clean" }),
+      false,
+    );
+    hooks.access = () => patch({ requested: ["bob"] });
+    const result = await menu.request("t", 42, ["bob"], seen);
+    expect(calls).toEqual([]);
+    expect(result.refusal).toContain("already asked");
+  });
+
+  it("takes a ready step answered without a draft flag as ready", async () => {
+    const { menu, calls, hooks } = setup({ bob: "able" });
+    hooks.readyAnswersNoFlag = true;
+    const result = await menu.request("t", 42, ["bob"], seen);
+    expect(calls).toEqual(["ready", "ask bob"]);
+    expect(result.ready).toBe(true);
+  });
+
+  it("keeps the people the host confirmed asking when the reread then fails", async () => {
+    const { menu, hooks, tasks } = setup({ bob: "able" }, openPull({ readiness: "clean" }), false);
+    hooks.failReadAfter = 2;
+    const result = await menu.request("t", 42, ["bob"], seen);
+    expect(result.requested).toEqual(["bob"]);
+    expect(result.uncertain).toBe(true);
+    expect(tasks.note).toHaveBeenCalledOnce();
   });
 
   it("calls the outcome uncertain when the host cannot be read back after a write", async () => {
