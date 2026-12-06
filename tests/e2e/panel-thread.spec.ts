@@ -3,6 +3,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
+import type { Scenario } from "./mockProvider";
 import {
   panelCardChrome,
   panelHeaderButton,
@@ -11,14 +12,41 @@ import {
 } from "./panelCards";
 import { READER_CARD_TITLE, READER_TASK_TITLE, seedPanelThread } from "./panelThreadFixture";
 import { heroShot, windowShot } from "./pictures";
+import { answering } from "./providerRequest";
 import { clickInBody } from "./stack";
 import { pressKey } from "./windowKeys";
+
+const answers: Record<string, string> = {
+  "Which edition is this?": "This is the paperback.",
+  "Is this the complete translation?": "This is the complete translation.",
+  "Does the paperback include a foreword?": "The paperback has a foreword.",
+};
+const answerEachRow: Scenario =
+  () =>
+  ({ isFirstmate, wantsStream, hasToolResults, latestUserTail }) => {
+    const question = Object.keys(answers).find((text) => latestUserTail.includes(text));
+    if (!isFirstmate && wantsStream && !hasToolResults && question) {
+      return {
+        calls: [
+          {
+            name: "reply",
+            args: {
+              card_id: "reader-anchor",
+              text: answers[question],
+              ...answering(latestUserTail),
+            },
+          },
+        ],
+      };
+    }
+    return undefined;
+  };
 
 // The approved native panel plan sends a row question once to its confirmed task.
 test("connects a reading row to the native thread without losing the panel", async () => {
   const userDataDir = scratchDir("infinitary-panel-thread-");
   seedPanelThread(userDataDir);
-  const home = await launchApp({ userDataDir, withMockProvider: true });
+  const home = await launchApp({ userDataDir, withMockProvider: true, scenarios: [answerEachRow] });
   try {
     await resizeWindow(home.app, home.page, { width: 1600, height: 900 });
     const panel = shownPanelCard(home.page, "reading-list", "reader");
@@ -78,6 +106,9 @@ test("connects a reading row to the native thread without losing the panel", asy
       messages.messages.find((message) => message.text === "Which edition is this?")?.notes?.[0]
         ?.row?.id,
     ).toBe("book-17");
+    await expect(thread.getByText(answers["Which edition is this?"])).toBeVisible({
+      timeout: 30_000,
+    });
     await expect(field).toHaveValue("");
     await expect(thread.getByText(m.cardThreadNoComment(), { exact: true })).toHaveCount(0);
     await frame.getByLabel("Filter").fill("The");
@@ -94,6 +125,9 @@ test("connects a reading row to the native thread without losing the panel", asy
             .length,
       )
       .toBe(1);
+    await expect(thread.getByText(answers["Is this the complete translation?"])).toBeVisible({
+      timeout: 30_000,
+    });
     await expect(field).toHaveValue("");
     // e2e-frame-actions: native -- annotation requires genuine user activation in the focused frame.
     await frame.getByRole("button", { name: "Ask about The Left Hand of Darkness" }).click();
@@ -108,7 +142,15 @@ test("connects a reading row to the native thread without losing the panel", asy
             .length,
       )
       .toBe(1);
+    await expect(thread.getByText(answers["Does the paperback include a foreword?"])).toBeVisible({
+      timeout: 30_000,
+    });
     const final = await home.page.evaluate(() => window.infinitary.cards.thread("reader-anchor"));
+    for (const [questionText, answerText] of Object.entries(answers)) {
+      const question = final.messages.find((message) => message.text === questionText);
+      const answer = final.messages.find((message) => message.text === answerText);
+      expect(answer?.answersMessage).toBe(question?.id);
+    }
     expect(
       final.messages
         .filter((message) => message.who === "captain")
@@ -137,13 +179,23 @@ test("connects a reading row to the native thread without losing the panel", asy
     await home.page.getByRole("tab", { name: "Appearance", exact: true }).click();
     await home.page.getByRole("radio", { name: "150%", exact: true }).check();
     await home.page.keyboard.press("Escape");
-    await frame.getByLabel("Filter").fill("Dispossessed");
+    await frame.getByLabel("Filter").fill("The");
     await clickInBody(frame.getByRole("button", { name: "Reverse", exact: true }));
+    const scrollBefore = await frame.locator("body").evaluate((body) => {
+      window.scrollTo(0, 400);
+      return { top: window.scrollY, max: body.scrollHeight - window.innerHeight };
+    });
+    expect(scrollBefore.top).toBeGreaterThan(0);
     await panel.getByRole("button", { name: "Thread", exact: true }).click();
     await expect(thread).toBeVisible();
     await expect(frame.getByLabel("Filter")).toBeHidden();
     await panel.getByRole("button", { name: "Reading", exact: true }).click();
-    await expect(frame.getByLabel("Filter")).toHaveValue("Dispossessed");
+    await expect(frame.getByLabel("Filter")).toHaveValue("The");
+    await expect(frame.locator("body")).toHaveJSProperty(
+      "scrollHeight",
+      scrollBefore.max + (await frame.locator("body").evaluate(() => window.innerHeight)),
+    );
+    expect(await frame.locator("body").evaluate(() => window.scrollY)).toBe(scrollBefore.top);
     await expect(frame.locator("[data-reading-list]")).toHaveAttribute("data-order", "reversed");
     await panel.getByRole("button", { name: "Thread", exact: true }).click();
     await expect(thread).toBeVisible();

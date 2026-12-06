@@ -4,6 +4,11 @@ import { useState } from "react";
 const books = [
   { id: "book-17", label: "The Left Hand of Darkness", snapshot: "Paperback; page 42" },
   { id: "book-22", label: "The Dispossessed", snapshot: "Hardcover; page 18" },
+  ...Array.from({ length: 20 }, (_, index) => ({
+    id: `book-${index + 30}`,
+    label: `The reading list item ${index + 1}`,
+    snapshot: "Reading list",
+  })),
 ];
 
 export default function Reader({ card }: PanelProps) {
