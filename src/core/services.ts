@@ -983,6 +983,7 @@ export async function createServices(
     cardDrafts,
     supervisor.cards,
     inbox,
+    (taskId, inboxId) => supervisor.facts.admit(taskId, inboxId),
     (taskId) => {
       void supervisor.watch.sweepTaskLane(taskId, ticker.now()).catch(() => {
         console.warn("[panel-thread] the queued reply could not wake its task");

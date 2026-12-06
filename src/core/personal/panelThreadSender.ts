@@ -34,6 +34,7 @@ export class PanelThreadSender {
     private readonly cards: Pick<CardService, "addMessage">,
     private readonly inbox: Pick<InboxStore, "enqueue">,
     private readonly visibleMount: (mount: string, panel: string, view: string) => boolean,
+    private readonly admit: (taskId: string, inboxId: number) => void,
     private readonly wake: (taskId: string) => void,
   ) {}
 
@@ -145,7 +146,10 @@ export class PanelThreadSender {
     if (!result.ok) return result;
     if (publish) (publish as () => void)();
     if (publishDraft) (publishDraft as () => void)();
-    if (result.delivery.state === "queued") this.wake(target.binding.task);
+    if (result.delivery.state === "queued") {
+      this.admit(target.binding.task, result.delivery.inboxId);
+      this.wake(target.binding.task);
+    }
     return result;
   }
 }

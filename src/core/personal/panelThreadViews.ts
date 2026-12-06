@@ -26,6 +26,7 @@ export class PanelThreadViews {
     private readonly drafts: CardDrafts,
     private readonly cards: Pick<CardService, "addMessage" | "thread">,
     private readonly inbox: Pick<InboxStore, "enqueue">,
+    private readonly admit: (taskId: string, inboxId: number) => void,
     private readonly wake: (taskId: string) => void,
   ) {}
 
@@ -176,6 +177,7 @@ export class PanelThreadViews {
       this.cards,
       this.inbox,
       (mount, panel, view) => this.mounts.has(owner, mount, panel, view),
+      this.admit,
       this.wake,
     );
     return sender.send(input);

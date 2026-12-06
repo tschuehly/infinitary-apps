@@ -655,7 +655,8 @@ function FramedCard({
         fill
           ? {
               height: "100%",
-              ...(threadEligible ? { display: "flex", flexDirection: "column" } : {}),
+              display: "flex",
+              flexDirection: "column",
             }
           : undefined
       }

@@ -35,6 +35,11 @@ describe("approved native panel send", () => {
     const deliveries = new PanelThreadDeliveries(h.db, bindings, h.inbox);
     try {
       seedTask(h.tasks, { id: "reader-task", title: "Answer reading questions", status: "idle" });
+      h.supervisor.hostOps.moveToBacklog("reader-task", {
+        actor: "firstmate",
+        via: "tool",
+        decision: null,
+      });
       h.supervisor.cards.put({
         id: "reader-anchor",
         taskId: "reader-task",
@@ -70,6 +75,7 @@ describe("approved native panel send", () => {
         h.cardDrafts,
         h.supervisor.cards,
         h.inbox,
+        (task, inboxId) => h.supervisor.facts.admit(task, inboxId),
         (task) => woken.push(task),
       );
       const opened = views.open(homeWindow, {
@@ -144,6 +150,8 @@ describe("approved native panel send", () => {
       const first = views.send(homeWindow, input);
       if (!first.ok) throw new Error(`Send refused: ${first.reason}`);
       expect(first.delivery.state).toBe("queued");
+      expect(h.supervisor.facts.inBacklog("reader-task")).toBe(true);
+      expect(h.supervisor.facts.admitted("reader-task")).toBe(first.delivery.inboxId);
       expect(
         views.status(homeWindow, binding.panel, binding.view, mount, binding.id, input.requestId),
       ).toEqual({ delivery: first.delivery });
