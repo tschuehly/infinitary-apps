@@ -246,9 +246,8 @@ export class CrewTurns {
         assignment,
       });
     try {
-      // Briefs hold no project directions; send them when the conversation has not read the current set.
       const directions = promptContext.directionsFor(this.core, task.id, task);
-      const runbooks = promptContext.runbookStatesFor(this.core, task.id, task);
+      let runbooks = promptContext.runbookStatesFor(this.core, task.id, task, laneIds);
       const assignment = await this.core.refreshReview(task, ids);
       // A limit saved while the review refreshed counts too: nothing is handed over yet.
       if (boundLeftOut(this.core, task.id, task.accountId)) throw new UseOnRefusal(task.id);
@@ -273,6 +272,7 @@ export class CrewTurns {
         const lines = laneTurnText(rows);
         laneText = options.lead ? `${options.lead}\n\n${lines}` : lines;
         laneImages = this.core.facts.rowPictures(task.id, rows).images;
+        runbooks = promptContext.runbookStatesFor(this.core, task.id, task, laneIds);
         ({ served, lane } = compose(directions, assignment, runbooks));
         order = laneOrder(ids);
       }

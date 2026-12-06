@@ -74,15 +74,21 @@ export function runbookStatesFor(
   core: CrewCore,
   taskId: string,
   task: TaskRuntime | undefined,
+  laneIds: readonly number[] = [],
 ): string | undefined {
   const block = liveRunbookGuidance(core, taskId);
   if (!block) return undefined;
-  return servesDirections(
-    task?.runbookStates,
-    task?.session?.sessionId,
-    block,
-    core.facts.foldsHeard(taskId),
-  )
+  const switchWake = laneIds.some((id) => {
+    const facts = core.options.inbox.get(id)?.facts;
+    return facts?.kind === "runbook-switch" && facts.audience === "crew";
+  });
+  return switchWake ||
+    servesDirections(
+      task?.runbookStates,
+      task?.session?.sessionId,
+      block,
+      core.facts.foldsHeard(taskId),
+    )
     ? block
     : undefined;
 }
@@ -200,7 +206,7 @@ export function candidateFrameBytes(
       laneIds: [id],
       ids,
       directions: directionsFor(core, taskId, task),
-      runbooks: runbookStatesFor(core, taskId, task),
+      runbooks: runbookStatesFor(core, taskId, task, [id]),
       assignment: task?.servedAssignment,
     },
     true,
