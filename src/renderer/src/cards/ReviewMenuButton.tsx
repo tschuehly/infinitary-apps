@@ -21,6 +21,8 @@ type Props = {
   keyShortcuts?: string | undefined;
   keyCommand?: string | undefined;
   choice?: number | undefined;
+  /** Where the card draws the notice: its own row above the buttons, so the merge words stay in view. */
+  onNotice: (words: string | undefined) => void;
 };
 
 /**
@@ -39,6 +41,7 @@ export function ReviewMenuButton({
   keyShortcuts,
   keyCommand,
   choice,
+  onNotice,
 }: Props) {
   const [view, setView] = useState<ReviewMenuView>();
   const [ticked, setTicked] = useState<string[]>([]);
@@ -52,6 +55,12 @@ export function ReviewMenuButton({
   typedNow.current = typed;
   const offerNow = useRef(offerId);
   offerNow.current = offerId;
+
+  const words = notice ?? view?.refusal;
+  useEffect(() => {
+    onNotice(words);
+  }, [words, onNotice]);
+  useEffect(() => () => onNotice(undefined), [onNotice]);
 
   // Each read belongs to the offer it was made for; a slower, older answer never replaces a newer one.
   const latest = useRef(0);
@@ -214,7 +223,6 @@ export function ReviewMenuButton({
       data-card-review-menu=""
       data-card-action-id={action.id}
       style={{
-        position: "relative",
         display: "inline-flex",
         alignItems: "center",
         gap: "var(--space-2)",
@@ -239,29 +247,6 @@ export function ReviewMenuButton({
           }}
           onBlur={(event) => addTyped(event.currentTarget.value)}
         />
-      )}
-      {(notice ?? view?.refusal) && (
-        // A small panel over the row, out of its flow: in the row a notice squeezed Discard and Merge into broken words.
-        <span
-          role="status"
-          style={{
-            position: "absolute",
-            bottom: "calc(100% + var(--space-1))",
-            insetInlineStart: 0,
-            zIndex: 5,
-            width: "max-content",
-            maxWidth: 300,
-            padding: "var(--space-1) var(--space-2)",
-            borderRadius: "var(--radius-m)",
-            border: "1px solid var(--line-1)",
-            background: "var(--bg-2)",
-            textAlign: "start",
-            color: "var(--fg-2)",
-            fontSize: 12.5,
-          }}
-        >
-          {notice ?? view?.refusal}
-        </span>
       )}
       <RowMenu
         label={m.mergeReviewMenu()}

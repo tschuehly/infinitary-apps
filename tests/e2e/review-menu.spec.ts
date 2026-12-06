@@ -88,6 +88,10 @@ async function start(draft: boolean) {
   github.headOf((branch) => project.git("rev-parse", `refs/heads/${branch}`));
   github.onPutIn((sha) => project.git("update-ref", "refs/heads/main", sha));
   github.setCollaborators({ alice: "write", bob: "write", dave: "write", carol: "read" });
+  if (!draft) {
+    // Alice is already asked on the ready pull request: the menu shows her ticked and dim.
+    github.setOpenedReview({ decision: "REVIEW_REQUIRED", requested: [{ login: "alice" }] });
+  }
   if (draft) {
     github.setRulesets([
       {
@@ -125,9 +129,25 @@ test("github, draft: the menu asks the ticked people, marks the draft ready firs
     const sendItem = menuOf(page).getByRole("menuitem", { name: m.mergeReviewSendDraft() });
     await expect(sendItem).toBeDisabled();
     await regionShot(menuOf(page), test.info().outputPath("evidence", "menu-draft-open.png"));
-    await item(page, "@alice").click();
     // Someone else takes a handle; one who cannot approve is told so and nothing about them is sent.
-    await menuOf(page).getByRole("menuitem", { name: m.mergeReviewSomeoneElse() }).click();
+    await pressKey(
+      menuOf(page).getByRole("menuitem", { name: m.mergeReviewSomeoneElse() }),
+      "Enter",
+    );
+    await card.getByLabel(m.mergeReviewHandle()).fill("carol");
+    await card.getByLabel(m.mergeReviewHandle()).press("Enter");
+    await openMenu(card, page);
+    // Picked alone, the one who cannot approve writes nothing: no ready step, no request.
+    await pressKey(menuOf(page).getByRole("menuitem", { name: m.mergeReviewSendDraft() }), "Enter");
+    await expect(card.locator("[data-card-review-notice]")).toBeVisible({ timeout: 15_000 });
+    expect(github.readied()).toEqual([]);
+    expect(github.reviewRequests()).toEqual([]);
+    await openMenu(card, page);
+    await pressKey(item(page, "@alice"), "Enter");
+    await pressKey(
+      menuOf(page).getByRole("menuitem", { name: m.mergeReviewSomeoneElse() }),
+      "Enter",
+    );
     const field = card.getByLabel(m.mergeReviewHandle());
     await field.fill("bob");
     await field.press("Enter");
@@ -136,15 +156,11 @@ test("github, draft: the menu asks the ticked people, marks the draft ready firs
     // The ticks survived closing the menu for the handle field.
     await expect(item(page, "@alice")).toHaveAttribute("aria-checked", "true");
     await expect(item(page, "@bob")).toHaveAttribute("aria-checked", "true");
-    await menuOf(page).getByRole("menuitem", { name: m.mergeReviewSomeoneElse() }).click();
-    await card.getByLabel(m.mergeReviewHandle()).fill("carol");
-    await card.getByLabel(m.mergeReviewHandle()).press("Enter");
-    await openMenu(card, page);
     await expect(item(page, "@carol")).toHaveAttribute("aria-checked", "true");
     expect(github.readied()).toEqual([]);
     expect(github.reviewRequests()).toEqual([]);
     await regionShot(menuOf(page), test.info().outputPath("evidence", "menu-draft-ticked.png"));
-    await sendItem.click();
+    await pressKey(sendItem, "Enter");
     await expect.poll(() => github.readied(), { timeout: 20_000 }).toEqual([100]);
     // Marking ready already asked the code owner alice, so only bob is new and sent.
     await expect
@@ -169,7 +185,24 @@ test("github, ready: a normal pull request only asks, with no ready step; a move
   try {
     expect(github.pulls()).toMatchObject([{ number: 100 }]);
     await openMenu(card, page);
-    await menuOf(page).getByRole("menuitem", { name: m.mergeReviewSomeoneElse() }).click();
+    // Who is already asked stays listed, ticked and dim, and is never asked again.
+    await expect(item(page, "@alice")).toBeDisabled();
+    // The author cannot review their own pull request: picked alone, nothing is sent.
+    await pressKey(
+      menuOf(page).getByRole("menuitem", { name: m.mergeReviewSomeoneElse() }),
+      "Enter",
+    );
+    await card.getByLabel(m.mergeReviewHandle()).fill("octo-crew");
+    await card.getByLabel(m.mergeReviewHandle()).press("Enter");
+    await openMenu(card, page);
+    await pressKey(menuOf(page).getByRole("menuitem", { name: m.mergeReviewSendReady() }), "Enter");
+    await expect(card.locator("[data-card-review-notice]")).toBeVisible({ timeout: 15_000 });
+    expect(github.reviewRequests()).toEqual([]);
+    await openMenu(card, page);
+    await pressKey(
+      menuOf(page).getByRole("menuitem", { name: m.mergeReviewSomeoneElse() }),
+      "Enter",
+    );
     await card.getByLabel(m.mergeReviewHandle()).fill("dave");
     await card.getByLabel(m.mergeReviewHandle()).press("Enter");
     await openMenu(card, page);
@@ -202,7 +235,7 @@ test("github, ready: a normal pull request only asks, with no ready step; a move
       timeout: 15_000,
     });
     await regionShot(menuOf(page), test.info().outputPath("evidence", "menu-ready-open.png"));
-    await menuOf(page).getByRole("menuitem", { name: m.mergeReviewSendReady() }).click();
+    await pressKey(menuOf(page).getByRole("menuitem", { name: m.mergeReviewSendReady() }), "Enter");
     await expect
       .poll(() => github.reviewRequests(), { timeout: 20_000 })
       .toEqual([{ number: 100, reviewers: ["dave"] }]);

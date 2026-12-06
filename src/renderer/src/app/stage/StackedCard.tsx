@@ -255,6 +255,11 @@ export function StackedCard({
     !carries && (notesFirst || (reply !== undefined && (pictureCount > 0 || fileCount > 0)));
   const setCardAnswers = useShellStore((s) => s.setCardAnswers);
   const [showing, setShowing] = useState<"card" | "thread">("card");
+  const [reviewNotice, setReviewNotice] = useState<{ cardId: string; words: string }>();
+  const onReviewNotice = useCallback(
+    (words: string | undefined) => setReviewNotice(words ? { cardId: card.id, words } : undefined),
+    [card.id],
+  );
   const bodyEntrance = useBodyEntrance();
   const admitted = useRef(active);
   admitted.current = active;
@@ -513,6 +518,7 @@ export function StackedCard({
                 keyShortcuts={choiceKey?.keys ? choiceKey["aria-keyshortcuts"] : undefined}
                 keyCommand={choiceKey?.["data-key-command"]}
                 choice={at !== undefined && at < choiceKeys.length ? at : undefined}
+                onNotice={onReviewNotice}
               />
             );
           return (
@@ -683,6 +689,20 @@ export function StackedCard({
             }}
           >
             {carriedLine}
+          </span>
+        )}
+        {reviewNotice?.cardId === card.id && (
+          <span
+            data-card-review-notice=""
+            role="status"
+            style={{
+              flexBasis: "100%",
+              textAlign: "end",
+              fontSize: "var(--text-sm)",
+              color: "var(--fg-2)",
+            }}
+          >
+            {reviewNotice.words}
           </span>
         )}
         {(groups.length > 0 ? groups : [{ key: "choices", actions: [] }])
