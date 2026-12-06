@@ -1209,19 +1209,20 @@ export async function startPhoneHome(
           break;
         // INF-3830 piece 2's phone part: the fixture panel on the computer, its data, its stop and its library.
         case "POST panel-seed":
-          result = await panels.seed();
-          break;
         case "POST panel-remove":
-          result = await panels.remove();
+          result = await (command === "panel-seed" ? panels.seed() : panels.remove());
+          break;
+        case "POST panel-thread-seed":
+        case "GET panel-thread-messages":
+        case "POST panel-thread-answer":
+          result = await panels.threadCommand(command ?? "");
           break;
         case "POST panel-shy-seed":
           result = await panels.seedShy();
           break;
         case "POST panel-shy-show":
-          result = await panels.showShy(true);
-          break;
         case "POST panel-shy-hide":
-          result = await panels.showShy(false);
+          result = await panels.showShy(command === "panel-shy-show");
           break;
         case "POST panel-shy-said-hidden":
           result = await panels.shySaid(false);
@@ -1231,10 +1232,8 @@ export async function startPhoneHome(
           break;
         // docs/runbooks.md, "Panels": a runbook of the captain's own shows its panel while it is on.
         case "POST panel-runbook-on":
-          result = await panels.runbookOn();
-          break;
         case "POST panel-runbook-off":
-          result = await panels.runbookOff();
+          result = await panels.runbook(command === "panel-runbook-on");
           break;
         // The app's own Automation panel, which shows on the phone while a rule is saved.
         case "POST panel-automation-on":

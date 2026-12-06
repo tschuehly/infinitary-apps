@@ -71,7 +71,7 @@ import SwiftUI
          appFiles: @escaping (String, String) async throws(PhonePanelFailure) -> PhonePanelFiles,
          library: @escaping (String) async throws(PhonePanelFailure) -> PhonePanelLibrary) {
         self.panel = panel; self.card = card; self.session = session; self.collapsed = collapsed
-        rowAnnotationEnabled = panel.source == "personal" && card.map { (panel.threadViews ?? []).contains($0.view) } == true
+        rowAnnotationEnabled = card.map { panel.permitsThread(view: $0.view) } == true
         focusedProjectId = session.projectFocus
         self.appFiles = appFiles; self.library = library
     }

@@ -1,6 +1,7 @@
 import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Core } from "@core/index";
+import { seedTask } from "@core/tasks/seedTask";
 import type { PersonalExtensionView, PersonalSnapshot } from "@shared/personal/manifest";
 import { budgetTimer } from "./budgets";
 
@@ -94,7 +95,17 @@ export function phonePanelControls(
     return built;
   };
   let automationRule: string | undefined;
+  let threadCard: string | undefined;
   return {
+    async runbook(enabled: boolean): Promise<unknown> {
+      return enabled ? this.runbookOn() : this.runbookOff();
+    },
+    async threadCommand(command: string): Promise<unknown> {
+      if (command === "panel-thread-seed") return this.seedThread();
+      if (command === "panel-thread-messages") return { messages: this.threadMessages() };
+      if (command === "panel-thread-answer") return this.threadAnswer();
+      throw new Error("Unknown panel thread fixture command");
+    },
     async seed() {
       await library();
       cpSync(join(process.cwd(), "tests", "fixtures", "phone-panels", PHONE_PANEL_ID), folder, {
@@ -103,6 +114,73 @@ export function phonePanelControls(
       await until(
         (panel) => Boolean(panel?.frame && panel.server),
         "The fixture panel was not built",
+      );
+      return { ok: true };
+    },
+    async seedThread() {
+      await library();
+      const panel = "reading-list";
+      cpSync(
+        join(process.cwd(), "tests", "fixtures", "panel-thread", panel),
+        join(core.paths.personalWorkspaceDir, panel),
+        { recursive: true },
+      );
+      await until((value) => Boolean(value?.frame), "The reading panel was not built", panel);
+      const task = seedTask(core.services.tasks, {
+        id: "phone-reader-task",
+        title: "Answer reading questions",
+        status: "idle",
+      });
+      const cards = core.services.supervisor.cards;
+      const cardId = cards.emitCrewmateCard(
+        task.id,
+        {
+          id: "phone-reader-anchor",
+          title: "Reading questions",
+          body: "<p>Ask about a reading item.</p>",
+          actions: [],
+        },
+        task.title,
+        "Test model",
+        "Test computer",
+      );
+      cards.closeOut({ kind: "crewmate", taskId: task.id }, "idle");
+      cards.flushBroadcast();
+      threadCard = cardId;
+      const card = cards.get(cardId);
+      if (!card?.lifecycleId) throw new Error("The reading anchor has no opening");
+      const result = core.services.panelThreadCoordinator.prepare({
+        panel,
+        view: "reader",
+        task: task.id,
+        card: cardId,
+        lifecycle: card.lifecycleId,
+      });
+      if (!result.ok) throw new Error(`The reading binding was refused: ${result.reason}`);
+      return { cardId };
+    },
+    threadMessages() {
+      if (!threadCard) throw new Error("The reading anchor has not been seeded");
+      return core.services.supervisor.cards
+        .thread(threadCard)
+        .messages.map(({ text, notes, answersMessage }) => ({ text, notes, answersMessage }));
+    },
+    threadAnswer() {
+      if (!threadCard) throw new Error("The reading anchor has not been seeded");
+      const cards = core.services.supervisor.cards;
+      const question = cards
+        .thread(threadCard)
+        .messages.find((message) => message.text === "Which edition is this?");
+      if (!question?.id) throw new Error("The phone question has not arrived");
+      cards.addMessage(
+        threadCard,
+        "crewmate",
+        "This is the paperback edition.",
+        undefined,
+        undefined,
+        undefined,
+        false,
+        { answersMessage: question.id },
       );
       return { ok: true };
     },

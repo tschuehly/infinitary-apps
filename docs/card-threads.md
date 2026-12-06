@@ -21,6 +21,10 @@ The first mate does not close someone else's card to relay the captain's words (
 A captain reply on a crewmate's card is a captain STEER to that crewmate - the same control-plane path a card click takes - stamped `via: "thread"` (`steerViaSchema`) with the card's id, carrying `THREAD_STEER_PREAMBLE` and then the captain's words verbatim.
 Delivery is not awaited, exactly as a card click's round-trip is not: the message is on the record the moment it is typed, and a delivery failure is a feed line rather than a lost reply.
 
+A native question from an opted-in personal panel uses that card's thread and durable task inbox with an exact confirmed binding, not the ordinary reply's fallback path (`docs/personal-panels.md`, "Native row questions").
+The host records the message and its inbox row together, keeps its draft until acceptance, and identifies answers by the existing message correlation.
+A delivered row note records its authorized panel and view; its native reveal reaches only the same registered row or reports it unavailable.
+
 A line the captain types in a task's Crewmate tab rides the same lane as the captain's own steer, stamped `via: "crewmate-tab"`, with no card and no thread (`docs/task-card-tabs.md`, "Typing").
 While the captain's kept merge approval stands on the task, the captain's reply, like the captain's line in the Crewmate tab, is guidance that holds that merge until the crewmate declares its impact (`docs/delivery-rigor.md`, "A kept merge approval").
 

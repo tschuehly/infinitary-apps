@@ -76,7 +76,7 @@ struct PhonePanelCardPane: View {
             if available && visible && shown { startThread() } else if !available { stopThread() }
         }
         .onChange(of: model.panel(of: entryID), initial: true) { _, panel in
-            if visible && shown, let entry, panel?.source == "personal", (panel?.threadViews ?? []).contains(entry.view) {
+            if visible && shown, let entry, panel?.permitsThread(view: entry.view) == true {
                 startThread()
             } else { stopThread() }
         }
@@ -93,7 +93,7 @@ struct PhonePanelCardPane: View {
 
     private func startThread() {
         guard model.session.homeHasPanelThreads, let entry, let panel = model.panel(of: entryID), let host = model.cardHost(entryID),
-              panel.source == "personal", (panel.threadViews ?? []).contains(entry.view), conversation == nil else { return }
+              panel.permitsThread(view: entry.view), conversation == nil else { return }
         let thread = PhonePanelThread(session: model.session, panel: entry.panel, view: entry.view, card: entry.id)
         conversation = thread
         host.rowAnnotationEnabled = true

@@ -553,6 +553,10 @@ A dot inside a control, or one whose words are already written beside it, stays 
 
 The shown card is one of the window's parts, and inside it a person reads its body, answers its questions, presses its buttons, replies and opens its pictures, all from the keyboard (FI3-800 piece 6).
 
+A personal panel's opted-in row question starts when Enter activates the focused row's Annotate control; Tab reaches the native thread and reply field, where Enter sends.
+A row note's native button reveals the same row when available, including after reordering; it reports an unavailable row instead of moving to another.
+On an iPhone or iPad with an external keyboard, Command-Return sends the native panel reply.
+
 - F6 lands on the card whole, ringed; while it holds focus the reading keys scroll its body (`readingScrollTop`): ↑ and ↓ a line, Page Up, Page Down and Space (⇧Space back) a screen, and Home and End to the ends (under Vim and tmux, Home and End start the card cursor at the first or last character instead).
   Tab goes on into the card from there.
 - Page Up and Page Down from the main message or a card’s reply scroll the shown card, past card, conversation or task record a screen at a time.

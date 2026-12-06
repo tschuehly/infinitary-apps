@@ -34,7 +34,7 @@ public struct PhonePanel: Decodable, Sendable, Equatable, Identifiable {
     }
 
     public let id: String
-    /// "personal" for the captain's own, "installed" for an added plugin's, "app" for one of the app's own
+    /// "yours" for the captain's own, "installed" for an added plugin's, "app" for one of the app's own
     /// (`PhoneAppPanelList`).
     public let source: String
     /// An added plugin's name, the header's owner word; nil for the captain's own.
@@ -70,6 +70,7 @@ public struct PhonePanel: Decodable, Sendable, Equatable, Identifiable {
     public var isApp: Bool { source == PhoneAppPanelList.source }
     /// What `inf:plugins:files` names it by, or "app" for one of the app's own.
     public var filesSource: String { isApp ? PhoneAppPanelList.source : source == "installed" ? "installed" : "yours" }
+    public func permitsThread(view: String) -> Bool { source == "yours" && (threadViews ?? []).contains(view) }
     /// The header's owner word: an added plugin's name; none for the captain's own or the app's own, as on the desktop.
     public var owner: String? { isApp ? nil : by }
     /// What the status mark by its name says, most urgent first, as the desktop's `panelStatusSections` orders it.

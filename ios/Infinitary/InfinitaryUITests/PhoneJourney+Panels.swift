@@ -186,6 +186,67 @@ extension PhoneJourney {
         XCTAssertTrue(panelsTab.waitForAbsence(timeout: 30), "The tab leaves once no rule is saved")
     }
 
+    func testPanelThreads() async throws {
+        try await launchFresh()
+        try await join()
+        _ = try await home("panel-thread-seed")
+        XCTAssertTrue(app.buttons["tab-panels"].waitForPresence(timeout: 30), app.debugDescription)
+        tab("Panels", repeatDiscarded: false)
+        let open = app.buttons["panel-button-reading-list-open"]
+        XCTAssertTrue(open.waitForPresence(timeout: 30), app.debugDescription)
+        tapOnPhone(open, repeatDiscarded: false)
+        let connect = app.buttons["Connect"]
+        XCTAssertTrue(connect.waitForPresence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Answer reading questions")).firstMatch.exists)
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Reading questions")).firstMatch.exists)
+        picture("panel-thread-confirm")
+        tapOnPhone(connect, repeatDiscarded: false)
+        let ask = app.webViews.buttons["Ask about The Left Hand of Darkness"]
+        if !ask.waitForPresence(timeout: 10) {
+            tapOnPhone(app.buttons["Reading"], repeatDiscarded: false)
+        }
+        XCTAssertTrue(ask.waitForPresence(timeout: 30), app.debugDescription)
+        tapOnPhone(ask, repeatDiscarded: false)
+        let reply = app.textFields["panel-thread-reply"]
+        XCTAssertTrue(reply.waitForPresence(timeout: 20), app.debugDescription)
+        tapOnPhone(reply, repeatDiscarded: false)
+        reply.typeText("Which edition is this?")
+        picture("panel-thread-compose")
+        tapOnPhone(app.buttons["panel-thread-send"], repeatDiscarded: false)
+        XCTAssertTrue(app.staticTexts["Which edition is this?"].waitForPresence(timeout: 20), app.debugDescription)
+        let receipt = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["Queued", "Delivered", "Answered"])).firstMatch
+        XCTAssertTrue(receipt.waitForPresence(timeout: 20), app.debugDescription)
+        let messages = try await home("panel-thread-messages", method: "GET")
+        let rows = messages["messages"] as? [[String: Any]] ?? []
+        let sent = rows.filter { $0["text"] as? String == "Which edition is this?" }
+        XCTAssertEqual(sent.count, 1)
+        let notes = sent.first?["notes"] as? [[String: Any]] ?? []
+        let row = notes.first?["row"] as? [String: Any]
+        XCTAssertEqual(row?["id"] as? String, "book-17")
+        XCTAssertEqual(row?["snapshot"] as? String, "Paperback; page 42")
+        _ = try await home("panel-thread-answer")
+        XCTAssertTrue(app.staticTexts["This is the paperback edition."].waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["Answered"].waitForPresence(timeout: 20), app.debugDescription)
+        picture("panel-thread-answer")
+        let reading = app.buttons["Reading"]
+        if reading.exists { tapOnPhone(reading, repeatDiscarded: false) }
+        let reverse = app.webViews.buttons["Reverse"]
+        XCTAssertTrue(reverse.waitForPresence(timeout: 20), app.debugDescription)
+        tapOnPhone(reverse, repeatDiscarded: false)
+        tapOnPhone(app.webViews.buttons["Ask about The Dispossessed"], repeatDiscarded: false)
+        XCTAssertTrue(reply.waitForPresence(timeout: 20), app.debugDescription)
+        tapOnPhone(reply, repeatDiscarded: false)
+        reply.typeText("Is this the complete translation?")
+        tapOnPhone(app.buttons["panel-thread-send"], repeatDiscarded: false)
+        XCTAssertTrue(app.staticTexts["Is this the complete translation?"].waitForPresence(timeout: 20), app.debugDescription)
+        let after = try await home("panel-thread-messages", method: "GET")
+        let afterRows = after["messages"] as? [[String: Any]] ?? []
+        let second = afterRows.filter { $0["text"] as? String == "Is this the complete translation?" }
+        XCTAssertEqual(second.count, 1)
+        let secondNotes = second.first?["notes"] as? [[String: Any]] ?? []
+        XCTAssertEqual((secondNotes.first?["row"] as? [String: Any])?["id"] as? String, "book-22")
+    }
+
     /// INF-3830 piece 3, done when "A panel's title-row buttons draw beside its fold and work", "A card a panel puts up
     /// shows on Home, and its buttons work" and "A panel's tap on a task opens that task's record on the phone". Data: the
     /// test home's real core serves the fixture panel (tests/fixtures/phone-panels/phone-tally) with its note card view,

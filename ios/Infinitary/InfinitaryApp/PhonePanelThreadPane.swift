@@ -63,12 +63,14 @@ struct PhonePanelThreadPane: View {
                         Text(row["snapshot"].text ?? "").textSelection(.enabled)
                     }
                     TextField(PhoneMessages.cardThreadLabel(), text: words, axis: .vertical)
+                        .accessibilityIdentifier("panel-thread-reply")
                         .disabled(thread.pending || thread.receipt == "unknown" || thread.receipt == "refused")
                         .textFieldStyle(.roundedBorder)
                     if words.wrappedValue.utf16.count > PhoneLimits.reply {
                         Text(PhoneMessages.phoneCardsReplyTooLong(count: PhoneLimits.reply)).font(PhoneFont.caption).foregroundStyle(PhoneTheme.warning)
                     }
                     Button(PhoneMessages.cardNoteSend(count: 1)) { Task { await thread.send() } }
+                        .accessibilityIdentifier("panel-thread-send")
                         .keyboardShortcut(.return, modifiers: .command)
                         .buttonStyle(PhoneChoiceStyle(.primary))
                         .disabled(thread.pending || words.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

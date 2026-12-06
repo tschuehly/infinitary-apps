@@ -141,7 +141,7 @@ export function QueuedNotes({ cardId }: { cardId: string }) {
           >
             <NoteAnchor cardId={cardId} note={note} mark={marks[at]} />
             <MarkedCopy cardId={cardId} note={note} mark={marks[at]} />
-            {(note.comment || !note.row) && <span>{note.comment || m.cardNoteEmpty()}</span>}
+            <span>{note.comment || m.cardNoteEmpty()}</span>
             {editFailure?.note === note && (
               <span role="status">
                 {editFailure.result === "missing" ? m.cardNoteStale() : m.cardNoteEditUnavailable()}

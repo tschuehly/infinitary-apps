@@ -150,7 +150,11 @@ export class PanelThreadDeliveries {
         if (!delivery) throw new Error("Panel thread delivery receipt was not recorded");
         return { ok: true, delivery };
       })();
-    } catch {
+    } catch (error) {
+      console.error(
+        "[panel-thread] Could not record a delivery",
+        error instanceof Error ? error.name : "unknown error",
+      );
       return { ok: false, reason: "not-accepted" };
     }
   }

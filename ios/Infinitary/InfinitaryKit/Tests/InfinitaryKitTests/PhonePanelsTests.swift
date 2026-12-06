@@ -41,6 +41,18 @@ struct PhonePanelsTests {
         ] as [String: Any])
     }
 
+    @Test func approvedPanelThreadNeedsTheHomesPersonalSourceAndDeclaredView() throws {
+        guard case .object(var entry) = try panel("reading-list") else { Issue.record("no panel"); return }
+        entry["source"] = .string("yours")
+        entry["threadViews"] = .array([.string("reader")])
+        let personal = try #require(PhonePanelList.decode(.object(["extensions": .array([.object(entry)])])).first)
+        #expect(personal.permitsThread(view: "reader"))
+        #expect(!personal.permitsThread(view: "other"))
+        entry["source"] = .string("installed")
+        let installed = try #require(PhonePanelList.decode(.object(["extensions": .array([.object(entry)])])).first)
+        #expect(!installed.permitsThread(view: "reader"))
+    }
+
     @Test func theColumnDrawsWhatARailWouldDraw() throws {
         let snapshot = PhoneJSON.object(["extensions": .array([
             try panel("tokens", order: 2), try panel("absent", present: false), try panel("broken", built: false),

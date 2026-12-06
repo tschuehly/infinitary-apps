@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { CardStore } from "./cardStore";
 import { openInMemoryDatabase } from "./db";
 import { InboxStore } from "./inboxStore";
@@ -116,6 +116,7 @@ describe("approved panel thread delivery correlation", () => {
   });
 
   it("rolls back a message if its row goes to a different recipient", () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
     const db = openInMemoryDatabase();
     const cards = new CardStore(db);
     cards.upsert({
@@ -176,6 +177,8 @@ describe("approved panel thread delivery correlation", () => {
     expect(cards.messages("anchor")).toEqual([]);
     expect(inbox.allFor("firstmate")).toEqual([]);
     expect(deliveries.get("send-1")).toBeUndefined();
+    expect(log).toHaveBeenCalledWith("[panel-thread] Could not record a delivery", "Error");
+    log.mockRestore();
     deliveries.dispose();
     db.close();
   });

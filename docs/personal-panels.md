@@ -480,4 +480,7 @@ The host checks the declared personal view, its mount, its binding and the task 
 The thread keeps the panel and view that supplied each row so a note cannot reveal a row in another panel.
 A removed or filtered row reports unavailable instead of pointing at a different one.
 A draft for one row remains on that row until it is sent or cleared.
+Keyboard users can focus a row's Annotate control and activate it with Enter, then tab into the native thread and composer; Enter sends the desktop reply.
+The row note in a reply is a native control: tab to it and activate it to reveal the same row, or hear that it is unavailable.
+On the phone or iPad, the native thread uses Command-Return to send when an external keyboard is attached.
 A dedicated question-handler can report `waiting_for_panel_message` with its panel and view once it has no other work; the host checks its live proposed or confirmed anchor and keeps it quiet until a message, revocation or closure changes that fact.
