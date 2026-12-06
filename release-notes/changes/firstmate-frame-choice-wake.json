@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "firstmate-frame-choice-wake",
+      "kind": "fix",
+      "title": "First mate responds sooner to card body actions",
+      "body": "Actions in a first mate card's body now reach an idle first mate without waiting for background reports to gather. Automatic body actions use the same path and do not gain permission to perform host effects.",
+      "area": "cards",
+      "noDocsSite": "The docs site does not describe the first mate inbox batching delay.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

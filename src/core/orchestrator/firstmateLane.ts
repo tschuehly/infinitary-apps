@@ -126,7 +126,7 @@ export class FirstmateLane {
    * consuming turn ends without error (runTurn), so a failed turn or a quit
    * re-presents the batch instead of losing it.
    *
-   * The wake diet (WI-13): the first pending wake waits `WAKE_COALESCE_MS`
+   * The wake diet (WI-13): a background wake waits `WAKE_COALESCE_MS`
    * for its siblings, then everything pending drains as ONE turn - so a burst
    * of crew reports or escalations is one interruption, not one each. The
    * window is anchored to the oldest pending row's `createdAt` and read from
@@ -140,7 +140,8 @@ export class FirstmateLane {
     const oldest = rows[0];
     if (!oldest) return;
     const waited = now - oldest.createdAt;
-    // A captain's words never wait out the window, nor does the one retry
+    // An admitted frame choice and a captain's words never wait out the window,
+    // nor does the one retry
     // for a message nothing took effect after, an answer a message of his
     // waits on, how his setup click or the add his click began came out,
     // an Update panel or Look for space to free press, or a Start held for
@@ -148,6 +149,10 @@ export class FirstmateLane {
     const waiting = rows.some(
       (row) =>
         row.origin === "captain" ||
+        (row.origin === "agent" &&
+          row.facts?.kind === "card-choice" &&
+          row.facts.to === "firstmate" &&
+          row.facts.source === "frame") ||
         row.facts?.kind === "answer-missing" ||
         this.host.delivery.waitingOn(row).length > 0 ||
         row.facts?.kind === "project-setup" ||

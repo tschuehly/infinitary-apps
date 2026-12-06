@@ -31,6 +31,7 @@ import { CrewSupervisor } from "./crewSupervisor";
 import { idleStallWays } from "./holds";
 import { FIRSTMATE_NO_PROVIDER_SIGN_IN_WORDS, PROVIDER_SIGN_IN_TITLE } from "./hostCards";
 import { Scheduler } from "./scheduler";
+import { FIRSTMATE_OPERATIONAL_THINKING_LEVEL } from "./seat";
 import { renderWake, type TypedWake } from "./wakes";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -158,6 +159,155 @@ describe("FirstmateAgent", () => {
     session.emitTurnEnd("Noted.");
     session.resolveNextPrompt();
     await tick();
+  });
+
+  it("delivers an admitted frame choice immediately with pending operational wakes (INA-74)", async () => {
+    const { agent, db, session } = setup({ coalesceMs: 3_000 });
+    notifyProse(
+      db,
+      agent,
+      "[fm-op] crewmate reported on task aa11: done",
+      "crewmate-report",
+      "aa11",
+    );
+    await tick();
+    expect(session.prompts).toHaveLength(0);
+    agent.notifyOp(
+      {
+        facts: {
+          kind: "card-choice",
+          to: "firstmate",
+          source: "frame",
+          card: { id: "card-fm-choice", title: "Choose" },
+          choice: { id: "go", label: "Go" },
+        },
+      },
+      "agent",
+    );
+    await tick();
+    expect(session.prompts).toHaveLength(1);
+    expect(session.prompts[0]).toContain("aa11");
+    expect(session.prompts[0]).toContain("Go");
+    expect(session.thinkingLevels.at(-1)).toBe(FIRSTMATE_OPERATIONAL_THINKING_LEVEL);
+    expect(
+      db.prepare("SELECT origin FROM inbox WHERE recipient = 'firstmate' ORDER BY id").all(),
+    ).toEqual([{ origin: "crewmate-report" }, { origin: "agent" }]);
+    session.emitTurnEnd("Noted.");
+    session.resolveNextPrompt();
+    await tick();
+    expect(
+      db.prepare("SELECT COUNT(*) AS n FROM inbox WHERE recipient = 'firstmate'").get(),
+    ).toEqual({ n: 0 });
+  });
+
+  it("holds a frame choice until a busy turn ends (INA-74)", async () => {
+    const { agent, session } = setup({ coalesceMs: 3_000 });
+    await agent.converse("start work");
+    agent.notifyOp(
+      {
+        facts: {
+          kind: "card-choice",
+          to: "firstmate",
+          source: "frame",
+          card: { id: "card-fm-choice", title: "Choose" },
+          choice: { id: "go", label: "Go" },
+        },
+      },
+      "agent",
+    );
+    await tick();
+    expect(session.prompts).toHaveLength(1);
+    session.emitTurnEnd("Noted.");
+    session.resolveNextPrompt();
+    await tick();
+    expect(session.prompts).toHaveLength(2);
+    expect(session.prompts[1]).toContain("Go");
+    session.emitTurnEnd("Done.");
+    session.resolveNextPrompt();
+    await tick();
+  });
+
+  it("keeps a captain choice isolated from a queued frame choice (INA-74)", async () => {
+    const { agent, db, session } = setup({ coalesceMs: 3_000 });
+    const inbox = new InboxStore(db);
+    await agent.converse("start work");
+    agent.notifyOp(
+      {
+        facts: {
+          kind: "card-choice",
+          to: "firstmate",
+          source: "frame",
+          card: { id: "card-fm-frame", title: "Frame choice" },
+          choice: { id: "frame-go", label: "Frame action" },
+        },
+      },
+      "agent",
+    );
+    inbox.enqueue(
+      FIRSTMATE_RECIPIENT,
+      {
+        facts: {
+          kind: "card-choice",
+          to: "firstmate",
+          source: "chrome",
+          card: { id: "card-fm-captain", title: "Captain choice" },
+          choice: { id: "captain-go", label: "Captain action" },
+        },
+      },
+      undefined,
+      "captain",
+    );
+    session.emitTurnEnd("Noted.");
+    session.resolveNextPrompt();
+    await tick();
+    expect(session.prompts).toHaveLength(2);
+    expect(session.prompts[1]).toContain("Captain action");
+    expect(session.prompts[1]).not.toContain("Frame action");
+    session.emitTurnEnd("Done.");
+    session.resolveNextPrompt();
+    await tick();
+    expect(session.prompts).toHaveLength(3);
+    expect(session.prompts[2]).toContain("Frame action");
+    session.emitTurnEnd("Done.");
+    session.resolveNextPrompt();
+    await tick();
+  });
+
+  it("backs off a failed frame wake and delivers the same row on retry (INA-74)", async () => {
+    const { agent, db, session } = setup({ coalesceMs: 3_000 });
+    const inbox = new InboxStore(db);
+    agent.notifyOp(
+      {
+        facts: {
+          kind: "card-choice",
+          to: "firstmate",
+          source: "frame",
+          card: { id: "card-fm-choice", title: "Choose" },
+          choice: { id: "go", label: "Go" },
+        },
+      },
+      "agent",
+    );
+    await tick();
+    expect(session.prompts).toHaveLength(1);
+    const id = inbox.inFlight(FIRSTMATE_RECIPIENT)[0]!.id;
+    session.emitTurnFailed("Connection error.");
+    session.resolveNextPrompt();
+    await tick();
+    expect(inbox.get(id)).toMatchObject({ deliveredAt: null, attempts: 0, failures: 1 });
+    agent.pokeInbox();
+    await tick();
+    expect(session.prompts).toHaveLength(1);
+    vi.setSystemTime(Date.now() + 90_001);
+    agent.pokeInbox();
+    await tick();
+    expect(session.prompts).toHaveLength(2);
+    expect(session.prompts[1]).toContain("Go");
+    expect(inbox.inFlight(FIRSTMATE_RECIPIENT).map((row) => row.id)).toEqual([id]);
+    session.emitTurnEnd("Done.");
+    session.resolveNextPrompt();
+    await tick();
+    expect(inbox.get(id)).toBeUndefined();
   });
 
   it("runs a captain turn at once during the window and carries the pending wakes (WI-13)", async () => {
