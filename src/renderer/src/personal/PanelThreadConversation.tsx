@@ -25,6 +25,8 @@ export function PanelThreadConversation({
   card: Card;
   onPending: (pending: boolean) => void;
 }) {
+  const liveCard =
+    useShellStore((state) => state.cards.find((item) => item.id === card.id)) ?? card;
   const notes = useShellStore((state) => state.replyNotes[card.id]) ?? [];
   const row =
     notes.length === 1 &&
@@ -253,7 +255,7 @@ export function PanelThreadConversation({
           {m.panelThreadDisconnect()}
         </Button>
       </div>
-      <CardThread cardId={card.id} card={card} style={{ flex: "1 1 auto" }} />
+      <CardThread cardId={card.id} card={liveCard} style={{ flex: "1 1 auto" }} />
       {words && (
         <p role="status" style={{ margin: "var(--space-2)" }}>
           {words}

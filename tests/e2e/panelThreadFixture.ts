@@ -10,6 +10,30 @@ export const READER_TASK_TITLE = "Answer reading questions";
 export const READER_CARD_TITLE = "Reading questions";
 
 /**
+ * Prepare the panel against an existing disposable task and card.
+ * @journey-area src/core/personal/
+ * @journey-area src/core/storage/panelThreadBindings.ts
+ */
+export function bindPanelToAnchor(
+  userDataDir: string,
+  anchor: { task: string; card: string; lifecycle: string },
+): void {
+  const workspace = join(userDataDir, "fleet", "personal");
+  mkdirSync(workspace, { recursive: true });
+  cpSync(
+    join(process.cwd(), "tests", "fixtures", "panel-thread", "reading-list"),
+    join(workspace, "reading-list"),
+    { recursive: true },
+  );
+  const db = openDatabase(userDataDir);
+  try {
+    new PanelThreadBindings(db).prepare({ panel: "reading-list", view: "reader", ...anchor });
+  } finally {
+    db.close();
+  }
+}
+
+/**
  * Seed the personal panel and its proposed task thread before launch.
  * @journey-area src/core/personal/
  * @journey-area src/core/storage/panelThreadBindings.ts

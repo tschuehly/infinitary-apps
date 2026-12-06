@@ -181,6 +181,18 @@ test("confirms a replacement and rejects the previous binding", async () => {
     home = await launchApp({ userDataDir, withMockProvider: true });
     await panelHeaderButton(home.page, "reading-list", "open").click();
     const panel = shownPanelCard(home.page, "reading-list", "reader");
+    const prior = await home.page.evaluate(async () => {
+      const api = window.infinitary.panelThread;
+      if (!api) throw new Error("Panel thread API is unavailable");
+      const opened = await api.open({ panel: "reading-list", view: "reader", card: "reader" });
+      if (!("mount" in opened)) throw new Error("Granted view did not open");
+      const result = await api.read({ panel: "reading-list", view: "reader", mount: opened.mount });
+      await api.close(opened.mount);
+      return result;
+    });
+    if (!("bindingId" in prior)) throw new Error("Previous binding missing before confirmation");
+    expect(prior.bindingId).toBe(oldBinding);
+    expect(prior.thread.cardId).toBe("reader-anchor");
     await panel.getByRole("button", { name: "Connect", exact: true }).click();
     const result = await home.page.evaluate(async (previous) => {
       const api = window.infinitary.panelThread;
