@@ -4,17 +4,20 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
+import { bodyIn } from "./frames";
 import { seedGitHubSignIn, startGitHubStub } from "./githubStub";
 import { launchApp, SHORT_TICK } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { heroShot, regionShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
+import { taskLine } from "./rails";
 import {
   GITHUB_CHANGE_PROMPT_MARKER,
   githubChange,
   MOCK_GITHUB_CHANGE,
 } from "./scenarios/githubChange";
+import { REVIEWER_CARD_MARKER, REVIEWER_CARD_TITLE, reviewerCard } from "./scenarios/reviewerCard";
 import { shownCard } from "./stack";
 import { pressKey } from "./windowKeys";
 
@@ -80,7 +83,7 @@ async function openMenu(card: Locator, page: Page) {
   await expect(menuOf(page)).toBeVisible();
 }
 
-async function start(draft: boolean) {
+async function start(draft: boolean, crew = false) {
   const userDataDir = scratchDir("infinitary-review-menu-");
   const project = seedPushedProject(userDataDir, "https://github.com/octo/meterlab.git");
   seedGitHubSignIn(userDataDir);
@@ -107,13 +110,16 @@ async function start(draft: boolean) {
   }
   const launched = await launchApp({
     withMockProvider: true,
-    scenarios: [githubChange],
+    scenarios: [crew ? reviewerCard() : githubChange],
     userDataDir,
     env: { ...github.env, ...SHORT_TICK },
   });
   const { page } = launched;
-  await send(page, `${SPAWN_PROMPT_MARKER} meterlab ${GITHUB_CHANGE_PROMPT_MARKER}`);
-  const card = shownCard(page, MOCK_GITHUB_CHANGE.title);
+  await send(
+    page,
+    `${SPAWN_PROMPT_MARKER} meterlab ${crew ? REVIEWER_CARD_MARKER : GITHUB_CHANGE_PROMPT_MARKER}`,
+  );
+  const card = shownCard(page, crew ? REVIEWER_CARD_TITLE : MOCK_GITHUB_CHANGE.title);
   await expect(card).toBeVisible({ timeout: 45_000 });
   return { launched, page, card, github, project };
 }
@@ -260,6 +266,88 @@ test("github: the open menu in both themes, for the release note", async () => {
         if (!(await menuOf(page).isVisible())) await openMenu(card, page);
       },
     });
+  } finally {
+    await launched.close();
+    await github.close();
+  }
+});
+
+test("github, crew reviewers: the menu lists only people who can approve, each with why; one press asks once; the strip names who waits", async () => {
+  const { launched, page, card, github } = await start(true, true);
+  try {
+    await openMenu(card, page);
+    // The crewmate ranked four people; the author and who cannot approve never reach the menu.
+    await expect(item(page, "@bob")).toBeVisible();
+    await expect(item(page, "@dave")).toBeVisible();
+    await expect(menuOf(page)).toContainText("Changed src/meter.ts most recently");
+    await expect(menuOf(page)).toContainText("Owns the meter tests");
+    await expect(menuOf(page).getByText("@octo-crew")).toHaveCount(0);
+    await expect(menuOf(page).getByText("@carol")).toHaveCount(0);
+    await regionShot(menuOf(page), test.info().outputPath("evidence", "menu-crew-reviewers.png"));
+    // A handle GitHub does not spell is not added.
+    await pressKey(
+      menuOf(page).getByRole("menuitem", { name: m.mergeReviewSomeoneElse() }),
+      "Enter",
+    );
+    await card.getByLabel(m.mergeReviewHandle()).fill("not a handle!");
+    await card.getByLabel(m.mergeReviewHandle()).press("Enter");
+    // The field stays open on it; closing it adds nobody.
+    await expect(card.getByLabel(m.mergeReviewHandle())).toBeVisible();
+    await card.getByLabel(m.mergeReviewHandle()).press("Escape");
+    await openMenu(card, page);
+    await expect(menuOf(page).getByText("not a handle")).toHaveCount(0);
+    await pressKey(item(page, "@bob"), "Enter");
+    await expect(item(page, "@bob")).toHaveAttribute("aria-checked", "true");
+    // One press asks once even while the host is slow to answer and the menu is pressed again.
+    github.delayAsking(2500);
+    const sendItem = menuOf(page).getByRole("menuitem", { name: m.mergeReviewSendDraft() });
+    await pressKey(sendItem, "Enter");
+    await expect.poll(() => github.reviewRequests().length, { timeout: 20_000 }).toBe(1);
+    // Reopened, both people asked are ticked and dim, and nothing new is left to send.
+    await openMenu(card, page);
+    await expect(item(page, "@bob")).toBeDisabled({ timeout: 20_000 });
+    await expect(
+      menuOf(page).getByRole("menuitem", { name: m.mergeReviewSendReady() }),
+    ).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await expect.poll(() => github.askedOn(100), { timeout: 20_000 }).toEqual(["bob"]);
+    expect(github.reviewRequests()).toEqual([{ number: 100, reviewers: ["bob"] }]);
+    expect(github.readied()).toEqual([100]);
+    // The card's strip now names who the approval waits on.
+    await expect(bodyIn(card.locator("[data-card-facts]")).locator("body")).toContainText(
+      "Approval waits on @alice, @bob",
+      { timeout: 20_000 },
+    );
+    // The task's activity line says whom the press asked.
+    await expect(taskLine(page, "METE-1", "note").filter({ hasText: "@bob" })).toBeVisible({
+      timeout: 20_000,
+    });
+    await regionShot(card, test.info().outputPath("evidence", "card-crew-after-request.png"));
+  } finally {
+    await launched.close();
+    await github.close();
+  }
+});
+
+test("github, in flight: a pull request that moves while the press checks people is written to nobody", async () => {
+  const { launched, page, card, github, project } = await start(true, true);
+  try {
+    await openMenu(card, page);
+    await pressKey(item(page, "@bob"), "Enter");
+    github.delayPermissionReads(3000);
+    await pressKey(menuOf(page).getByRole("menuitem", { name: m.mergeReviewSendDraft() }), "Enter");
+    // The press is now waiting on the host's answer about who may approve: the branch moves on.
+    const branch = github.pulls()[0]?.branch ?? "";
+    const was = project.git("rev-parse", `refs/heads/${branch}`);
+    const tree = project.git("rev-parse", `${was}^{tree}`);
+    project.git(
+      "update-ref",
+      `refs/heads/${branch}`,
+      project.git("commit-tree", tree, "-p", was, "-m", "chore: moved on"),
+    );
+    await expect(card.locator("[data-card-review-notice]")).toBeVisible({ timeout: 30_000 });
+    expect(github.readied()).toEqual([]);
+    expect(github.reviewRequests()).toEqual([]);
   } finally {
     await launched.close();
     await github.close();

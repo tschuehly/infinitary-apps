@@ -205,6 +205,8 @@ export async function startGitHubStub(
   const readied: number[] = [];
   const collaborators = new Map<string, string>();
   const askedReviewers = new Map<number, string[]>();
+  let permissionDelayMs = 0;
+  let askingDelayMs = 0;
   const reviewRequests: { number: number; reviewers: string[] }[] = [];
   let mergeButtons = { squash: true, merge: true, rebase: true };
   const reviews: Array<{ number: number; body: unknown }> = [];
@@ -428,7 +430,22 @@ export async function startGitHubStub(
           }
           // GitHub's review state of one pull request, which its REST reading does not carry.
           if (asked.query?.includes("reviewDecision")) {
-            const review = reviewsHeld.get(asked.variables?.number ?? -1);
+            const reviewed = reviewsHeld.get(asked.variables?.number ?? -1);
+            // People asked through the REST call wait on the pull request here too, as on GitHub.
+            const askedRest = (askedReviewers.get(asked.variables?.number ?? -1) ?? []).filter(
+              (login) => !(reviewed?.requested ?? []).some((who) => who.login === login),
+            );
+            const review: StubReview | undefined =
+              reviewed || askedRest.length
+                ? {
+                    decision: reviewed?.decision ?? "REVIEW_REQUIRED",
+                    ...reviewed,
+                    requested: [
+                      ...(reviewed?.requested ?? []),
+                      ...askedRest.map((login) => ({ login })),
+                    ],
+                  }
+                : undefined;
             send(200, {
               data: {
                 repository: {
@@ -770,8 +787,10 @@ export async function startGitHubStub(
         const collaborator = /^\/collaborators\/([^/]+)\/permission$/.exec(rest);
         if (method === "GET" && collaborator) {
           const permission = collaborators.get(decodeURIComponent(collaborator[1] ?? ""));
-          if (permission) send(200, { permission });
-          else send(404, { message: "Not Found" });
+          setTimeout(() => {
+            if (permission) send(200, { permission });
+            else send(404, { message: "Not Found" });
+          }, permissionDelayMs);
           return;
         }
         if (rest === `/issues/${STUB_OPEN_ISSUE}` && (method === "GET" || method === "PATCH")) {
@@ -985,16 +1004,18 @@ export async function startGitHubStub(
           const number = Number(asking[1]);
           const reviewers = (JSON.parse(raw || "{}") as { reviewers?: string[] }).reviewers ?? [];
           reviewRequests.push({ number, reviewers });
-          askedReviewers.set(number, [...(askedReviewers.get(number) ?? []), ...reviewers]);
           const pull = [...opened.values()].find((open) => open.number === number);
-          if (!pull) {
-            send(404, { message: "Not Found" });
-            return;
-          }
-          send(201, {
-            ...pullJson(pull, owner, name),
-            requested_reviewers: (askedReviewers.get(number) ?? []).map((login) => ({ login })),
-          });
+          setTimeout(() => {
+            if (!pull) {
+              send(404, { message: "Not Found" });
+              return;
+            }
+            askedReviewers.set(number, [...(askedReviewers.get(number) ?? []), ...reviewers]);
+            send(201, {
+              ...pullJson(pull, owner, name),
+              requested_reviewers: (askedReviewers.get(number) ?? []).map((login) => ({ login })),
+            });
+          }, askingDelayMs);
           return;
         }
         const listedFiles = /^\/pulls\/(\d+)\/files$/.exec(rest);
@@ -1544,6 +1565,12 @@ export async function startGitHubStub(
       openedFiles = files;
     },
     readied: () => [...readied],
+    delayPermissionReads: (ms) => {
+      permissionDelayMs = ms;
+    },
+    delayAsking: (ms) => {
+      askingDelayMs = ms;
+    },
     setCollaborators: (permissions) => {
       collaborators.clear();
       for (const [login, permission] of Object.entries(permissions))
