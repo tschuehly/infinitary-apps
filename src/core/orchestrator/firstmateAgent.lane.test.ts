@@ -4,9 +4,9 @@ import type { Card } from "@shared/cards";
 import type { Slot } from "@shared/quota";
 import { DEFAULT_SHARING } from "@shared/sharing";
 import { describe, expect, it, vi } from "vitest";
+import { CLAUDE_ACCOUNT } from "../../../tests/helpers/claudeFlagship";
 import { freshDatabase as openInMemoryDatabase } from "../../../tests/helpers/database";
 import { fakeBinding, fakeSessionFactory } from "../../../tests/helpers/fakeSession";
-import { CLAUDE_ACCOUNT } from "../../../tests/helpers/claudeFlagship";
 import { claudeLoginSeat } from "../../../tests/helpers/firstmateFlagship";
 import {
   createTrackedAgent,
