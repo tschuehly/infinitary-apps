@@ -62,6 +62,7 @@ import { digestEntry, digestFor, keepDigest } from "./seatDigest";
 import type { TagSuggestionFacts } from "./tagSuggestionNote";
 import { receiptOf, TakeBacks } from "./takeBack";
 import { batchWakeKind, captainTurn, captainTurnRef, renderWake, type TypedWake } from "./wakes";
+import { markWakeTiming } from "./wakeTiming";
 
 /** The inbox ref of a captain turn parked on the firstmate lane (`./wakes`). */
 export { CAPTAIN_TURN_REF } from "./wakes";
@@ -792,6 +793,7 @@ export class FirstmateAgent {
   notifyOp(wake: TypedWake, origin: ServedWakeOrigin, ref?: string): number | null {
     const id = this.options.inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, origin, ref);
     if (id === null) return null;
+    markWakeTiming("enqueue", [id]);
     void this.drainInbox();
     return id;
   }
@@ -808,7 +810,8 @@ export class FirstmateAgent {
   }
 
   private notifyCaptainChoice(wake: TypedWake, ref?: string): void {
-    this.options.inbox.enqueue(FIRSTMATE_RECIPIENT, wake, ref, "captain");
+    const id = this.options.inbox.enqueue(FIRSTMATE_RECIPIENT, wake, ref, "captain");
+    markWakeTiming("enqueue", [id]);
     void this.drainInbox();
   }
 

@@ -19,6 +19,7 @@ import {
 import type { TakeBacks } from "./takeBack";
 import { turnOriginOf } from "./turnOrigins";
 import { aboutCardIdFromRef, drainWakes, leadingFirst } from "./wakes";
+import { markWakeTiming } from "./wakeTiming";
 
 /** Whether a batch of inbox rows carries a message the captain typed, not only a choice. */
 function captainTypedIn(rows: readonly InboxRow[]): boolean {
@@ -139,6 +140,10 @@ export class FirstmateLane {
     const rows = this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, now, { limit: 20 });
     const oldest = rows[0];
     if (!oldest) return;
+    markWakeTiming(
+      "drain",
+      rows.map((row) => row.id),
+    );
     const waited = now - oldest.createdAt;
     // An admitted frame choice and a captain's words never wait out the window,
     // nor does the one retry
@@ -178,6 +183,10 @@ export class FirstmateLane {
     // Paused (no account can serve): rows stay queued for a later drain.
     const admitted = await this.host.seat.admitTurn(session);
     if (this.host.disposed() || !admitted || admitted.isStreaming() || this.host.running()) return;
+    markWakeTiming(
+      "admit",
+      rows.map((row) => row.id),
+    );
     this.host.seat.serveInstructionsAt(admitted);
     this.host.announceLimitCut();
     // Admission, the instructions served or a cut turn may have queued a
@@ -308,6 +317,10 @@ export class FirstmateLane {
     this.host.delivery.adopt(batch);
     this.host.takeBacks.serving(batch);
     this.host.turn.aboutCardId = aboutCardId;
+    markWakeTiming(
+      "turn",
+      batch.map((row) => row.id),
+    );
     void this.host.runTurn(
       admitted,
       input,
