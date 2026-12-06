@@ -258,6 +258,8 @@ type RecordUsageInput = {
 };
 
 export type SetupExtras = {
+  /** The merge card's Request review menu (docs/forge.md, "Asking for a review from the merge card"); absent, none. */
+  reviewMenu?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["reviewMenu"];
   /** The integrations a task reaches (docs/integrations.md); absent, none. */
   integrations?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["integrations"];
   realRouter?: (
@@ -653,6 +655,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
       : {}),
     ...(extras.accounts ? { accounts: extras.accounts } : {}),
     ...(extras.integrations ? { integrations: extras.integrations } : {}),
+    ...(extras.reviewMenu ? { reviewMenu: extras.reviewMenu } : {}),
     ...(extras.accountlessServes ? { accountlessServes: extras.accountlessServes } : {}),
     ...(extras.accountlessModels ? { accountlessModels: extras.accountlessModels } : {}),
     ...(extras.machines ? { machines: extras.machines } : {}),

@@ -393,6 +393,10 @@ export class CrewmateCards {
         return stop("waits", waiting.text, "first-mate");
       }
     }
+    // The crewmate's ranked reviewers are checked before the card goes up, so the menu never lists someone the host would refuse.
+    const told = request.reviewers
+      ? ((await this.options.reviewMenu?.told(task.id, request.reviewers)) ?? [])
+      : [];
     try {
       const shown = await this.crewmateCardWrite(task, {
         title: walk.ready.title,
@@ -409,7 +413,7 @@ export class CrewmateCards {
       const said = typeof shown === "string" ? shown : "";
       return mergeCardAnswer(
         walk,
-        `Showed the merge card from story revision ${walk.ready.revision}${said ? ` (${said})` : ""}.`,
+        `Showed the merge card from story revision ${walk.ready.revision}${said ? ` (${said})` : ""}.${told.length ? ` ${told.join(" ")}` : ""}`,
       );
     } catch (caught) {
       if (caught instanceof CardRefusedError && caught.reason === "checks")
@@ -1465,7 +1469,15 @@ export class CrewmateCards {
     const careful: EmittedAction[] = this.offersCareful(taskId)
       ? [{ id: "review-carefully", label: REVIEW_CAREFULLY_WORDS, care: "reviewed" }]
       : [];
-    return { ...input, actions: [...declared, merge, ...beside, ...careful] };
+    const menu =
+      this.host.mergeModeFor(taskId) === "merge-pr"
+        ? this.options.reviewMenu?.action(taskId, declaredMerge)
+        : undefined;
+    // The menu sits right before Merge, so it reads as Merge's neighbor.
+    return {
+      ...input,
+      actions: [...declared, ...(menu ? [menu] : []), merge, ...beside, ...careful],
+    };
   }
 
   /**

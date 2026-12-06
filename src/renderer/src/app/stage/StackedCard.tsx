@@ -19,6 +19,7 @@ import { wordedCardText } from "@shared/i18n/said";
 import { CARD_CHOICE_COMMANDS } from "@shared/keyboard";
 import type { FrameAnswers } from "@shared/plugins/bridge";
 import type { Theme } from "@shared/preferences";
+import { REQUEST_REVIEW_OP } from "@shared/reviewMenu";
 import { secretBringRows } from "@shared/secretBring";
 import { secretKeepFields } from "@shared/secrets";
 import { isWelcomeFirstmateStarter, isWelcomeFolderStarter, wordedTitle } from "@shared/welcome";
@@ -56,6 +57,7 @@ import {
 import { playCardSound, stopCardSound, useCardSound } from "../../cards/playingSound";
 import { QuestionStepper } from "../../cards/QuestionStepper";
 import { QUESTION_EVENT } from "../../cards/questionEvent";
+import { ReviewMenuButton } from "../../cards/ReviewMenuButton";
 import { revisedLine } from "../../cards/revisedLine";
 import { SecretAskFields } from "../../cards/SecretAskFields";
 import { SecretBringPicks } from "../../cards/SecretBringPicks";
@@ -498,6 +500,21 @@ export function StackedCard({
             action.effect.op === "confirm-required-action" &&
             card.awaiting === "answer";
           const actionOff = answering ? m.shellCardMateAnswering() : offWords;
+          // The Request review menu sends its picks on its own request, never as a choice.
+          if (action.effect?.kind === "host" && action.effect.op === REQUEST_REVIEW_OP)
+            return (
+              <ReviewMenuButton
+                key={action.id}
+                cardId={card.id}
+                offerId={card.offerId}
+                action={action}
+                disabled={Boolean(pending) || actionOff !== null}
+                keys={choiceKey?.keys}
+                keyShortcuts={choiceKey?.keys ? choiceKey["aria-keyshortcuts"] : undefined}
+                keyCommand={choiceKey?.["data-key-command"]}
+                choice={at !== undefined && at < choiceKeys.length ? at : undefined}
+              />
+            );
           return (
             <Button
               key={action.id}

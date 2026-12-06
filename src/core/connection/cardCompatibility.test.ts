@@ -757,3 +757,51 @@ describe("automatic fseventsd restart compatibility", () => {
     expect(actions(false, false)).toEqual(["later"]);
   });
 });
+
+// `request-review-menu.md`: an older view cannot draw the Request review menu and would
+// decode its host op strictly, so it gets the merge card without that action.
+describe("request review menu compatibility", () => {
+  const card = cardSchema.parse({
+    id: "merge-change-42",
+    author: "crewmate",
+    priority: 30,
+    title: "fix(login): keep the session",
+    meta: "INA-1",
+    body: "<p>Ready to merge.</p>",
+    actions: [
+      {
+        id: "request-review",
+        label: "Request review",
+        effect: { kind: "host", op: "request-review", arg: "42" },
+      },
+      { id: "merge", label: "Merge", default: true },
+    ],
+    status: "ready",
+    createdAt: 1,
+  });
+  const reads = {
+    updates: true,
+    ended: true,
+    annotations: true,
+    files: true,
+    fileOrigins: true,
+    through: true,
+    skipped: true,
+    places: true,
+    liveReads: true,
+    answeredByCrewmate: true,
+    sent: true,
+    planSteps: true,
+    fseventsd: true,
+    fseventsdAutomatic: true,
+  };
+  const actions = (requestReview: boolean) =>
+    (
+      legacyCardSnapshot([card], { ...reads, requestReview }) as { actions: { id: string }[] }[]
+    )[0]?.actions.map((action) => action.id);
+
+  it("keeps the menu only for a view that lists the change", () => {
+    expect(actions(true)).toEqual(["request-review", "merge"]);
+    expect(actions(false)).toEqual(["merge"]);
+  });
+});

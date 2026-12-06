@@ -7,6 +7,7 @@ import { DraftReadiness } from "./draftReadiness";
 import { MergeCardSteps } from "./mergeCardSteps";
 import { MergeReviews } from "./mergeReviews";
 import { PullComments } from "./pullComments";
+import { ReviewMenu } from "./reviewMenu";
 import type { SettleServiceHost } from "./settleHost";
 
 /**
@@ -26,6 +27,8 @@ export type ChangeDelivery = {
   mergeCard: MergeCardSteps;
   /** New comments on a task's or a batch's pull request (docs/forge.md, "Comments on a pull request"). */
   comments: PullComments;
+  /** The merge card's Request review menu (docs/forge.md, "Asking for a review from the merge card"). */
+  reviewMenu: ReviewMenu;
 };
 
 export function createChangeDelivery(options: ChangeDeliveryOptions): ChangeDelivery {
@@ -55,5 +58,6 @@ export function createChangeDelivery(options: ChangeDeliveryOptions): ChangeDeli
     publication,
     mergeCard: new MergeCardSteps(context, publication),
     comments: new PullComments(context, () => options.commentsWatched?.() === true),
+    reviewMenu: new ReviewMenu(context, checks),
   };
 }

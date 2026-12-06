@@ -15,6 +15,7 @@ import {
   FSEVENTSD_RESTART_OP,
 } from "@shared/hostOps";
 import { withoutPlanStepsPanel } from "@shared/planStepsInBody";
+import { REQUEST_REVIEW_OP } from "@shared/reviewMenu";
 import { secretKeepFields } from "@shared/secrets";
 import { PACKAGE_KEPT_COPY_CHANGE } from "@shared/workUpdate";
 import { contractChange, listsChange } from "./contractChanges";
@@ -365,6 +366,8 @@ function without(appearance: unknown, unread: readonly string[]): unknown {
 
 export const FSEVENTSD_RESOURCE_READING = contractChange("fseventsd-resource-reading");
 export const FSEVENTSD_AUTO_RESTART = contractChange("fseventsd-auto-restart");
+/** The merge card's Request review menu (`request-review-menu.md`). */
+export const REQUEST_REVIEW_MENU = contractChange("request-review-menu");
 
 function withoutFseventsdAction<T>(actions: T, ops: readonly string[]): T {
   if (!Array.isArray(actions)) return actions;
@@ -372,9 +375,12 @@ function withoutFseventsdAction<T>(actions: T, ops: readonly string[]): T {
 }
 
 function unreadFseventsdOps(reads: CardReads): string[] {
+  const menu = reads.requestReview ? [] : [REQUEST_REVIEW_OP];
   if (!reads.fseventsd)
-    return [FSEVENTSD_RESTART_OP, FSEVENTSD_AUTO_RESTART_OP, FSEVENTSD_AUTO_OFF_OP];
-  return reads.fseventsdAutomatic ? [] : [FSEVENTSD_AUTO_RESTART_OP, FSEVENTSD_AUTO_OFF_OP];
+    return [FSEVENTSD_RESTART_OP, FSEVENTSD_AUTO_RESTART_OP, FSEVENTSD_AUTO_OFF_OP, ...menu];
+  return reads.fseventsdAutomatic
+    ? menu
+    : [FSEVENTSD_AUTO_RESTART_OP, FSEVENTSD_AUTO_OFF_OP, ...menu];
 }
 
 /** Which added card fields a view's card decoder reads. */
@@ -402,6 +408,8 @@ export type CardReads = {
   fseventsd?: boolean;
   /** Whether the view reads the automatic restart's op (`fseventsd-auto-restart.md`). */
   fseventsdAutomatic?: boolean;
+  /** Whether the view draws the merge card's Request review menu (`request-review-menu.md`). */
+  requestReview?: boolean;
 };
 
 /**
@@ -459,7 +467,8 @@ function readsEveryCardField(reads: CardReads): boolean {
     reads.answeredByCrewmate &&
     reads.planSteps === true &&
     reads.fseventsd === true &&
-    reads.fseventsdAutomatic === true
+    reads.fseventsdAutomatic === true &&
+    reads.requestReview === true
   );
 }
 

@@ -27383,7 +27383,8 @@
                               "secrets-keep",
                               "turn-on-event-screen",
                               "secrets-bring",
-                              "answer-run-card"
+                              "answer-run-card",
+                              "request-review"
                             ]
                           },
                           "arg": {
@@ -28311,6 +28312,121 @@
         }
       }
     },
+    "inf:cards:review-menu": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "draft": {
+            "type": "boolean"
+          },
+          "from": {
+            "type": "string",
+            "enum": [
+              "crew",
+              "host"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "login": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "why": {
+                  "type": "string"
+                },
+                "asked": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "login",
+                "asked"
+              ]
+            }
+          },
+          "refusal": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "draft",
+          "from",
+          "items"
+        ]
+      }
+    },
+    "inf:cards:request-review": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "cardId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "logins": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              }
+            },
+            "required": [
+              "cardId",
+              "logins"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "requested": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "refusal": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requested"
+        ]
+      }
+    },
     "inf:cards:minimize": {
       "effect": "change",
       "reach": "views",
@@ -28934,7 +29050,8 @@
                                 "secrets-keep",
                                 "turn-on-event-screen",
                                 "secrets-bring",
-                                "answer-run-card"
+                                "answer-run-card",
+                                "request-review"
                               ]
                             },
                             "arg": {
@@ -119491,7 +119608,8 @@
                                     "secrets-keep",
                                     "turn-on-event-screen",
                                     "secrets-bring",
-                                    "answer-run-card"
+                                    "answer-run-card",
+                                    "request-review"
                                   ]
                                 },
                                 "arg": {
@@ -124826,6 +124944,30 @@
                       },
                       "sinceSeen": {
                         "type": "string"
+                      },
+                      "reviewers": {
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "login": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            },
+                            "why": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            }
+                          },
+                          "required": [
+                            "login",
+                            "why"
+                          ],
+                          "additionalProperties": false
+                        }
                       }
                     },
                     "required": [
@@ -137889,7 +138031,8 @@
                               "secrets-keep",
                               "turn-on-event-screen",
                               "secrets-bring",
-                              "answer-run-card"
+                              "answer-run-card",
+                              "request-review"
                             ]
                           },
                           "arg": {

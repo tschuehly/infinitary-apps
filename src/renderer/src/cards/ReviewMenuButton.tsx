@@ -1,0 +1,192 @@
+import type { CardAction } from "@shared/cards";
+import * as m from "@shared/i18n/messages.generated";
+import type { ReviewMenuView } from "@shared/reviewMenu";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "../design";
+import { Input } from "../design/core/Input";
+import { RowMenu, type RowMenuItem } from "../design/core/RowMenu";
+
+/** A handle as GitHub spells one: letters, digits and single hyphens. */
+const HANDLE = /^@?[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
+
+type Props = {
+  cardId: string;
+  /** The offer this footer shows; the menu reads again when it changes. */
+  offerId: string | undefined;
+  action: CardAction;
+  disabled: boolean;
+  keys?: string | undefined;
+  keyShortcuts?: string | undefined;
+  keyCommand?: string | undefined;
+  choice?: number | undefined;
+};
+
+/**
+ * The merge card's Request review menu (docs/forge.md, "Asking for a review
+ * from the merge card"): the crewmate's ranked reviewers with one line on
+ * why each, Someone else, and a last item that marks a draft ready and asks
+ * the ticked people. Ticks stay put while the captain picks; only the last
+ * item sends, and the card stays open.
+ */
+export function ReviewMenuButton({
+  cardId,
+  offerId,
+  action,
+  disabled,
+  keys,
+  keyShortcuts,
+  keyCommand,
+  choice,
+}: Props) {
+  const [view, setView] = useState<ReviewMenuView>();
+  const [ticked, setTicked] = useState<string[]>([]);
+  const [typed, setTyped] = useState<string[]>([]);
+  const [typing, setTyping] = useState(false);
+  const [notice, setNotice] = useState<string>();
+  const [sending, setSending] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+
+  const read = useCallback(async () => {
+    try {
+      setView(await window.infinitary.cards.reviewMenu(cardId));
+    } catch (caught) {
+      setNotice(caught instanceof Error ? caught.message : String(caught));
+    }
+  }, [cardId]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new offer of the card reads the menu again
+  useEffect(() => {
+    void read();
+  }, [read, offerId]);
+  useEffect(() => {
+    if (typing) field.current?.focus();
+  }, [typing]);
+
+  const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+  const toggle = (login: string) =>
+    setTicked((now) =>
+      now.some((entry) => same(entry, login))
+        ? now.filter((entry) => !same(entry, login))
+        : [...now, login],
+    );
+
+  const buildItems = (): RowMenuItem[] => {
+    if (!view) return [];
+    const listed = view.items.map((item) => item.login);
+    const extra = typed.filter((login) => !listed.some((entry) => same(entry, login)));
+    const rows: RowMenuItem[] = [];
+    rows.push({
+      id: "heading",
+      label: view.from === "crew" ? m.mergeReviewSuggested() : m.mergeReviewWouldAsk(),
+      disabled: true,
+      detail: view.items.length === 0 && extra.length === 0 ? m.mergeReviewNoOne() : undefined,
+    });
+    for (const item of view.items)
+      rows.push({
+        id: `pick:${item.login}`,
+        label: `@${item.login}`,
+        detail: item.asked ? m.mergeReviewAsked() : item.why,
+        checked: item.asked || ticked.some((entry) => same(entry, item.login)),
+        disabled: item.asked,
+        onSelect: () => toggle(item.login),
+      });
+    for (const login of extra)
+      rows.push({
+        id: `pick:${login}`,
+        label: `@${login}`,
+        checked: ticked.some((entry) => same(entry, login)),
+        onSelect: () => toggle(login),
+      });
+    rows.push({ separator: true });
+    rows.push({
+      id: "someone-else",
+      label: m.mergeReviewSomeoneElse(),
+      onSelect: () => setTyping(true),
+    });
+    rows.push({ separator: true });
+    const chosen = ticked.length > 0;
+    rows.push({
+      id: "send",
+      label: view.draft ? m.mergeReviewSendDraft() : m.mergeReviewSendReady(),
+      disabled: !chosen || sending || disabled,
+      detail: chosen ? undefined : m.mergeReviewPickFirst(),
+      onSelect: () => void send(),
+    });
+    return rows;
+  };
+  const items = buildItems();
+
+  async function send() {
+    setSending(true);
+    setNotice(undefined);
+    try {
+      const result = await window.infinitary.cards.requestReview({ cardId, logins: ticked });
+      setNotice(result.refusal);
+      if (result.requested.length) setTicked([]);
+      await read();
+    } catch (caught) {
+      setNotice(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setSending(false);
+    }
+  }
+
+  const addTyped = (value: string) => {
+    const handle = value.trim();
+    if (!HANDLE.test(handle)) return;
+    const login = handle.replace(/^@/, "");
+    setTyped((now) => (now.some((entry) => same(entry, login)) ? now : [...now, login]));
+    setTicked((now) => (now.some((entry) => same(entry, login)) ? now : [...now, login]));
+    setTyping(false);
+  };
+
+  if (view?.refusal && view.items.length === 0 && !typing && !notice)
+    return (
+      <span data-card-review-menu="" data-card-action-id={action.id} role="status">
+        <Button variant="secondary" off note={view.refusal} disabled>
+          {m.mergeReviewMenu()}
+        </Button>
+      </span>
+    );
+  return (
+    <span
+      data-card-review-menu=""
+      data-card-action-id={action.id}
+      style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)" }}
+    >
+      {typing && (
+        <Input
+          ref={field}
+          mono
+          aria-label={m.mergeReviewHandle()}
+          // i18n-exempt: the shape of a GitHub handle, the same in every language
+          placeholder="@login"
+          style={{ width: 160 }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              addTyped(event.currentTarget.value);
+            } else if (event.key === "Escape") {
+              event.stopPropagation();
+              setTyping(false);
+            }
+          }}
+          onBlur={(event) => addTyped(event.currentTarget.value)}
+        />
+      )}
+      {notice && (
+        <span role="status" style={{ color: "var(--fg-3)", fontSize: 12.5, maxWidth: 260 }}>
+          {notice}
+        </span>
+      )}
+      <RowMenu
+        label={m.mergeReviewMenu()}
+        word={`${m.mergeReviewMenu()} ▾`}
+        items={items}
+        keys={keys}
+        aria-keyshortcuts={keyShortcuts}
+        data-key-command={keyCommand}
+        triggerData={{ "data-card-choice": choice, "data-card-review-trigger": "" }}
+      />
+    </span>
+  );
+}

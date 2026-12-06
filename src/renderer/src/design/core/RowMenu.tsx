@@ -34,6 +34,8 @@ export type RowMenuProps = {
   "aria-keyshortcuts"?: string | undefined;
   /** That command, for the key reminder a mouse click on the trigger shows; pass it with the key. */
   "data-key-command"?: string | undefined;
+  /** More attributes on the word's button, such as the card footer's choice mark (`data-card-choice`). */
+  triggerData?: Record<`data-${string}`, string | number | undefined>;
 };
 
 /** Space between the kebab and the panel. */
@@ -78,6 +80,7 @@ export function RowMenu({
   keys,
   "aria-keyshortcuts": ariaKeys,
   "data-key-command": keyCommand,
+  triggerData,
 }: RowMenuProps) {
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<{ top: number; right: number } | null>(null);
@@ -170,6 +173,7 @@ export function RowMenu({
           variant="ghost"
           size="sm"
           {...(keys ? { keys, "aria-keyshortcuts": ariaKeys, "data-key-command": keyCommand } : {})}
+          {...triggerData}
           aria-haspopup="menu"
           aria-expanded={open}
           tabIndex={triggerTabIndex}

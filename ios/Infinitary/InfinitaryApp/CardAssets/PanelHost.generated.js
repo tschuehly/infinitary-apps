@@ -64949,6 +64949,94 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This task's branch has newer commits that were not pushed, so I did not merge. The crewmate must push them and show the card again.`;
   }
+  function mergeReviewAsked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم طلبه مسبقًا`;
+      case "de":
+        return `Bereits angefragt`;
+      case "es":
+        return `Ya se pidió`;
+      case "fr":
+        return `Déjà sollicité`;
+      case "ja":
+        return `依頼済み`;
+      case "ko":
+        return `이미 요청했어요`;
+      case "pt-BR":
+        return `Já solicitado`;
+      case "vi":
+        return `Đã được mời`;
+      case "zh-Hans":
+        return `已请求`;
+      case "zh-Hant":
+        return `已請求`;
+      case "en-XA":
+        return `[Åļŕéáðý ášķéð ~~~~~]`;
+      case "ar-XB":
+        return `‮Already asked‬`;
+    }
+    return `Already asked`;
+  }
+  function mergeReviewCannotApprove(input2) {
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع ${who} الموافقة على طلبات السحب في هذا المشروع، لذلك لم أطلب منه.`;
+      case "de":
+        return `${who} kann in diesem Projekt keine Pull Requests freigeben, deshalb habe ich nicht angefragt.`;
+      case "es":
+        return `${who} no puede aprobar pull requests en este proyecto, así que no se lo pedí.`;
+      case "fr":
+        return `${who} ne peut pas approuver de pull requests dans ce projet, je ne l'ai donc pas sollicité.`;
+      case "ja":
+        return `${who} はこのプロジェクトでプルリクエストを承認できないため、依頼しませんでした。`;
+      case "ko":
+        return `${who}님은 이 프로젝트에서 풀 리퀘스트를 승인할 수 없어서 요청하지 않았어요.`;
+      case "pt-BR":
+        return `${who} não pode aprovar pull requests neste projeto, então não pedi.`;
+      case "vi":
+        return `${who} không thể duyệt pull request trong dự án này nên tôi không mời.`;
+      case "zh-Hans":
+        return `${who} 在此项目中无权批准拉取请求，所以我没有请求。`;
+      case "zh-Hant":
+        return `${who} 在此專案中無權核准拉取請求，所以我沒有請求。`;
+      case "en-XA":
+        return `[${who} çáññöţ áþþŕöṽé þûļļ ŕéǫûéšţš îñ ţĥîš þŕöĵéçţ, šö Î ðîð ñöţ ášķ ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${who}‮ cannot approve pull requests in this project, so I did not ask them.‬`;
+    }
+    return `${who} cannot approve pull requests in this project, so I did not ask them.`;
+  }
+  function mergeReviewCardOld() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذه البطاقة متأخرة عن طلب السحب الخاص بها. يعود طلب المراجعة عند عرض البطاقة من جديد.`;
+      case "de":
+        return `Diese Karte liegt hinter ihrem Pull Request zurück. „Review anfragen“ kommt zurück, sobald die Karte neu gezeigt wird.`;
+      case "es":
+        return `Esta tarjeta va por detrás de su pull request. Pedir revisión vuelve cuando la tarjeta se muestre de nuevo.`;
+      case "fr":
+        return `Cette carte est en retard sur sa pull request. Demander une revue revient quand la carte est de nouveau affichée.`;
+      case "ja":
+        return `このカードはプルリクエストより古い状態です。カードが再表示されると「レビューを依頼」が戻ります。`;
+      case "ko":
+        return `이 카드가 풀 리퀘스트보다 뒤처져 있어요. 카드가 다시 표시되면 검토 요청이 돌아와요.`;
+      case "pt-BR":
+        return `Este cartão está atrás do seu pull request. Pedir revisão volta quando o cartão for mostrado de novo.`;
+      case "vi":
+        return `Thẻ này đã cũ so với pull request của nó. Mời rà soát sẽ quay lại khi thẻ được hiển thị lại.`;
+      case "zh-Hans":
+        return `此卡片落后于它的拉取请求。卡片重新显示后，“请求审查”会回来。`;
+      case "zh-Hant":
+        return `此卡片落後於它的拉取請求。卡片重新顯示後，「請求審查」會回來。`;
+      case "en-XA":
+        return `[Ţĥîš çáŕð îš ƀéĥîñð îţš þûļļ ŕéǫûéšţ. Ŕéǫûéšţ ŕéṽîéŵ ŕéţûŕñš ŵĥéñ ţĥé çáŕð îš šĥöŵñ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This card is behind its pull request. Request review returns when the card is shown again.‬`;
+    }
+    return `This card is behind its pull request. Request review returns when the card is shown again.`;
+  }
   function mergeReviewChangesRunbook(input2) {
     const who = input2.who;
     switch (currentLanguage()) {
@@ -65007,6 +65095,506 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮A reviewer asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.‬`;
     }
     return `A reviewer asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.`;
+  }
+  function mergeReviewFailed(input2) {
+    const message = input2.message;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر طلب المراجعة: ${message}`;
+      case "de":
+        return `Ich konnte kein Review anfragen: ${message}`;
+      case "es":
+        return `No pude pedir la revisión: ${message}`;
+      case "fr":
+        return `Je n'ai pas pu demander de revue : ${message}`;
+      case "ja":
+        return `レビューを依頼できませんでした：${message}`;
+      case "ko":
+        return `검토를 요청하지 못했어요: ${message}`;
+      case "pt-BR":
+        return `Não consegui pedir a revisão: ${message}`;
+      case "vi":
+        return `Tôi không thể mời rà soát: ${message}`;
+      case "zh-Hans":
+        return `无法请求审查：${message}`;
+      case "zh-Hant":
+        return `無法請求審查：${message}`;
+      case "en-XA":
+        return `[Î çöûļð ñöţ ášķ ƒöŕ ŕéṽîéŵ: ${message} ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮I could not ask for review: ‬${message}`;
+    }
+    return `I could not ask for review: ${message}`;
+  }
+  function mergeReviewGone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلب السحب هذا لم يعد مفتوحًا، لذلك لم أطلب من أحد.`;
+      case "de":
+        return `Dieser Pull Request ist nicht mehr offen, deshalb habe ich niemanden angefragt.`;
+      case "es":
+        return `Este pull request ya no está abierto, así que no pedí revisión a nadie.`;
+      case "fr":
+        return `Cette pull request n'est plus ouverte, je n'ai donc sollicité personne.`;
+      case "ja":
+        return `このプルリクエストはすでに閉じているため、誰にも依頼しませんでした。`;
+      case "ko":
+        return `이 풀 리퀘스트는 더 이상 열려 있지 않아서 아무에게도 요청하지 않았어요.`;
+      case "pt-BR":
+        return `Este pull request não está mais aberto, então não pedi a ninguém.`;
+      case "vi":
+        return `Pull request này không còn mở nên tôi không mời ai.`;
+      case "zh-Hans":
+        return `此拉取请求已不再开放，所以我没有请求任何人。`;
+      case "zh-Hant":
+        return `此拉取請求已不再開放，所以我沒有請求任何人。`;
+      case "en-XA":
+        return `[Ţĥîš þûļļ ŕéǫûéšţ îš ñö ļöñĝéŕ öþéñ, šö Î ášķéð ñö öñé. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This pull request is no longer open, so I asked no one.‬`;
+    }
+    return `This pull request is no longer open, so I asked no one.`;
+  }
+  function mergeReviewHandle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسم حساب المراجع`;
+      case "de":
+        return `Handle der Reviewerin oder des Reviewers`;
+      case "es":
+        return `Usuario del revisor`;
+      case "fr":
+        return `Identifiant du relecteur`;
+      case "ja":
+        return `レビュアーのハンドル`;
+      case "ko":
+        return `검토자 핸들`;
+      case "pt-BR":
+        return `Usuário do revisor`;
+      case "vi":
+        return `Tên tài khoản người rà soát`;
+      case "zh-Hans":
+        return `审查者的账号名`;
+      case "zh-Hant":
+        return `審查者的帳號名稱`;
+      case "en-XA":
+        return `[Ŕéṽîéŵéŕ'š ĥáñðļé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Reviewer's handle‬`;
+    }
+    return `Reviewer's handle`;
+  }
+  function mergeReviewHostCannot(input2) {
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع ${place} استقبال طلب مراجعة من هنا.`;
+      case "de":
+        return `${place} nimmt von hier aus keine Review-Anfrage an.`;
+      case "es":
+        return `${place} no puede recibir una solicitud de revisión desde aquí.`;
+      case "fr":
+        return `${place} ne peut pas recevoir de demande de revue d'ici.`;
+      case "ja":
+        return `${place} には、ここからレビュー依頼を送れません。`;
+      case "ko":
+        return `${place}에는 여기서 검토 요청을 보낼 수 없어요.`;
+      case "pt-BR":
+        return `${place} não pode receber um pedido de revisão daqui.`;
+      case "vi":
+        return `${place} không nhận được yêu cầu rà soát từ đây.`;
+      case "zh-Hans":
+        return `${place} 无法从这里接收审查请求。`;
+      case "zh-Hant":
+        return `${place} 無法從這裡接收審查請求。`;
+      case "en-XA":
+        return `[${place} çáññöţ ţáķé á ŕéṽîéŵ ŕéǫûéšţ ƒŕöɱ ĥéŕé. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${place}‮ cannot take a review request from here.‬`;
+    }
+    return `${place} cannot take a review request from here.`;
+  }
+  function mergeReviewIsAuthor(input2) {
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${who} هو من فتح طلب السحب هذا، لذلك لم أطلب منه.`;
+      case "de":
+        return `${who} hat diesen Pull Request geöffnet, deshalb habe ich nicht angefragt.`;
+      case "es":
+        return `${who} abrió este pull request, así que no se lo pedí.`;
+      case "fr":
+        return `${who} a ouvert cette pull request, je ne l'ai donc pas sollicité.`;
+      case "ja":
+        return `${who} がこのプルリクエストを作成したため、依頼しませんでした。`;
+      case "ko":
+        return `${who}님이 이 풀 리퀘스트를 열었기 때문에 요청하지 않았어요.`;
+      case "pt-BR":
+        return `${who} abriu este pull request, então não pedi.`;
+      case "vi":
+        return `${who} đã mở pull request này nên tôi không mời.`;
+      case "zh-Hans":
+        return `${who} 创建了此拉取请求，所以我没有请求。`;
+      case "zh-Hant":
+        return `${who} 建立了此拉取請求，所以我沒有請求。`;
+      case "en-XA":
+        return `[${who} öþéñéð ţĥîš þûļļ ŕéǫûéšţ, šö Î ðîð ñöţ ášķ ţĥéɱ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${who}‮ opened this pull request, so I did not ask them.‬`;
+    }
+    return `${who} opened this pull request, so I did not ask them.`;
+  }
+  function mergeReviewMenu() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلب مراجعة`;
+      case "de":
+        return `Review anfragen`;
+      case "es":
+        return `Pedir revisión`;
+      case "fr":
+        return `Demander une revue`;
+      case "ja":
+        return `レビューを依頼`;
+      case "ko":
+        return `검토 요청`;
+      case "pt-BR":
+        return `Pedir revisão`;
+      case "vi":
+        return `Mời rà soát`;
+      case "zh-Hans":
+        return `请求审查`;
+      case "zh-Hant":
+        return `請求審查`;
+      case "en-XA":
+        return `[Ŕéǫûéšţ ŕéṽîéŵ ~~~~~]`;
+      case "ar-XB":
+        return `‮Request review‬`;
+    }
+    return `Request review`;
+  }
+  function mergeReviewNoOne() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد أحد في القائمة بعد. استخدم شخصًا آخر.`;
+      case "de":
+        return `Noch niemand aufgeführt. Nutze „Jemand anderes“.`;
+      case "es":
+        return `Aún no hay nadie en la lista. Usa Otra persona.`;
+      case "fr":
+        return `Personne n'est encore listé. Utilisez Quelqu'un d'autre.`;
+      case "ja":
+        return `まだ誰も挙がっていません。「ほかの人」を使ってください。`;
+      case "ko":
+        return `아직 목록에 아무도 없어요. 다른 사람을 쓰세요.`;
+      case "pt-BR":
+        return `Ninguém está na lista ainda. Use Outra pessoa.`;
+      case "vi":
+        return `Chưa có ai trong danh sách. Hãy dùng Người khác.`;
+      case "zh-Hans":
+        return `列表里还没有人。请使用“其他人”。`;
+      case "zh-Hant":
+        return `清單裡還沒有人。請使用「其他人」。`;
+      case "en-XA":
+        return `[Ñö öñé îš ļîšţéð ýéţ. Ûšé Šöɱéöñé éļšé. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No one is listed yet. Use Someone else.‬`;
+    }
+    return `No one is listed yet. Use Someone else.`;
+  }
+  function mergeReviewNothingNew() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل من اخترتهم طُلب منهم بالفعل.`;
+      case "de":
+        return `Alle, die du gewählt hast, sind bereits angefragt.`;
+      case "es":
+        return `Todos los que elegiste ya fueron solicitados.`;
+      case "fr":
+        return `Toutes les personnes choisies sont déjà sollicitées.`;
+      case "ja":
+        return `選んだ全員にすでに依頼済みです。`;
+      case "ko":
+        return `고른 모든 사람에게 이미 요청했어요.`;
+      case "pt-BR":
+        return `Todos que você escolheu já foram solicitados.`;
+      case "vi":
+        return `Mọi người bạn chọn đều đã được mời.`;
+      case "zh-Hans":
+        return `你选的人都已被请求。`;
+      case "zh-Hant":
+        return `你選的人都已被請求。`;
+      case "en-XA":
+        return `[Éṽéŕýöñé ýöû þîçķéð îš áļŕéáðý ášķéð. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Everyone you picked is already asked.‬`;
+    }
+    return `Everyone you picked is already asked.`;
+  }
+  function mergeReviewPickFirst() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر مراجعًا واحدًا على الأقل أولًا.`;
+      case "de":
+        return `Wähle zuerst mindestens eine Person.`;
+      case "es":
+        return `Elige primero al menos un revisor.`;
+      case "fr":
+        return `Choisissez d'abord au moins un relecteur.`;
+      case "ja":
+        return `先にレビュアーを1人以上選んでください。`;
+      case "ko":
+        return `먼저 검토자를 한 명 이상 고르세요.`;
+      case "pt-BR":
+        return `Escolha primeiro pelo menos um revisor.`;
+      case "vi":
+        return `Hãy chọn ít nhất một người rà soát trước.`;
+      case "zh-Hans":
+        return `请先至少选一位审查者。`;
+      case "zh-Hant":
+        return `請先至少選一位審查者。`;
+      case "en-XA":
+        return `[Þîçķ áţ ļéášţ öñé ŕéṽîéŵéŕ ƒîŕšţ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Pick at least one reviewer first.‬`;
+    }
+    return `Pick at least one reviewer first.`;
+  }
+  function mergeReviewReading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ قراءة من يستطيع المراجعة…`;
+      case "de":
+        return `Lese, wer ein Review geben kann …`;
+      case "es":
+        return `Leyendo quién puede revisar…`;
+      case "fr":
+        return `Lecture de qui peut relire…`;
+      case "ja":
+        return `レビューできる人を読み込み中…`;
+      case "ko":
+        return `검토할 수 있는 사람을 읽는 중…`;
+      case "pt-BR":
+        return `Lendo quem pode revisar…`;
+      case "vi":
+        return `Đang đọc ai có thể rà soát…`;
+      case "zh-Hans":
+        return `正在读取谁可以审查…`;
+      case "zh-Hant":
+        return `正在讀取誰可以審查…`;
+      case "en-XA":
+        return `[Ŕéáðîñĝ ŵĥö çáñ ŕéṽîéŵ… ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reading who can review…‬`;
+    }
+    return `Reading who can review…`;
+  }
+  function mergeReviewRequested(input2) {
+    const change = input2.change;
+    const place = input2.place;
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `طُلب من ${who} مراجعة ${change} على ${place}.`;
+      case "de":
+        return `${who} um ein Review von ${change} auf ${place} gebeten.`;
+      case "es":
+        return `Pedí a ${who} que revisara ${change} en ${place}.`;
+      case "fr":
+        return `${who} sollicité pour relire ${change} sur ${place}.`;
+      case "ja":
+        return `${who} に ${place} 上の ${change} のレビューを依頼しました。`;
+      case "ko":
+        return `${who}님에게 ${place}의 ${change} 검토를 요청했어요.`;
+      case "pt-BR":
+        return `Pedi a ${who} que revisasse ${change} no ${place}.`;
+      case "vi":
+        return `Đã mời ${who} rà soát ${change} trên ${place}.`;
+      case "zh-Hans":
+        return `已请 ${who} 审查 ${place} 上的 ${change}。`;
+      case "zh-Hant":
+        return `已請 ${who} 審查 ${place} 上的 ${change}。`;
+      case "en-XA":
+        return `[Åšķéð ${who} ţö ŕéṽîéŵ ${change} öñ ${place}. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Asked ‬${who}‮ to review ‬${change}‮ on ‬${place}‮.‬`;
+    }
+    return `Asked ${who} to review ${change} on ${place}.`;
+  }
+  function mergeReviewSendDraft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وضع علامة جاهز وطلب مراجعة`;
+      case "de":
+        return `Als bereit markieren und Review anfragen`;
+      case "es":
+        return `Marcar como lista y pedir revisión`;
+      case "fr":
+        return `Marquer comme prête et demander une revue`;
+      case "ja":
+        return `レビュー可能にしてレビューを依頼`;
+      case "ko":
+        return `준비 완료로 표시하고 검토 요청`;
+      case "pt-BR":
+        return `Marcar como pronto e pedir revisão`;
+      case "vi":
+        return `Đánh dấu sẵn sàng và mời rà soát`;
+      case "zh-Hans":
+        return `标记为就绪并请求审查`;
+      case "zh-Hant":
+        return `標記為就緒並請求審查`;
+      case "en-XA":
+        return `[Ṁáŕķ ŕéáðý áñð ŕéǫûéšţ ŕéṽîéŵ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mark ready and request review‬`;
+    }
+    return `Mark ready and request review`;
+  }
+  function mergeReviewSendReady() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلب مراجعة`;
+      case "de":
+        return `Review anfragen`;
+      case "es":
+        return `Pedir revisión`;
+      case "fr":
+        return `Demander une revue`;
+      case "ja":
+        return `レビューを依頼`;
+      case "ko":
+        return `검토 요청`;
+      case "pt-BR":
+        return `Pedir revisão`;
+      case "vi":
+        return `Mời rà soát`;
+      case "zh-Hans":
+        return `请求审查`;
+      case "zh-Hant":
+        return `請求審查`;
+      case "en-XA":
+        return `[Ŕéǫûéšţ ŕéṽîéŵ ~~~~~]`;
+      case "ar-XB":
+        return `‮Request review‬`;
+    }
+    return `Request review`;
+  }
+  function mergeReviewSomeoneElse() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شخص آخر…`;
+      case "de":
+        return `Jemand anderes …`;
+      case "es":
+        return `Otra persona…`;
+      case "fr":
+        return `Quelqu'un d'autre…`;
+      case "ja":
+        return `ほかの人…`;
+      case "ko":
+        return `다른 사람…`;
+      case "pt-BR":
+        return `Outra pessoa…`;
+      case "vi":
+        return `Người khác…`;
+      case "zh-Hans":
+        return `其他人…`;
+      case "zh-Hant":
+        return `其他人…`;
+      case "en-XA":
+        return `[Šöɱéöñé éļšé… ~~~~~]`;
+      case "ar-XB":
+        return `‮Someone else…‬`;
+    }
+    return `Someone else…`;
+  }
+  function mergeReviewStrip(input2) {
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم طلب المراجعة · ${who}`;
+      case "de":
+        return `Review angefragt · ${who}`;
+      case "es":
+        return `Revisión pedida · ${who}`;
+      case "fr":
+        return `Revue demandée · ${who}`;
+      case "ja":
+        return `レビュー依頼済み · ${who}`;
+      case "ko":
+        return `검토 요청함 · ${who}`;
+      case "pt-BR":
+        return `Revisão pedida · ${who}`;
+      case "vi":
+        return `Đã mời rà soát · ${who}`;
+      case "zh-Hans":
+        return `已请求审查 · ${who}`;
+      case "zh-Hant":
+        return `已請求審查 · ${who}`;
+      case "en-XA":
+        return `[Ŕéṽîéŵ ŕéǫûéšţéð · ${who} ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Review requested · ‬${who}`;
+    }
+    return `Review requested · ${who}`;
+  }
+  function mergeReviewSuggested() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المقترحون، الأنسب أولًا`;
+      case "de":
+        return `Vorgeschlagen, beste Wahl zuerst`;
+      case "es":
+        return `Sugeridos, el mejor primero`;
+      case "fr":
+        return `Suggérés, le mieux adapté d'abord`;
+      case "ja":
+        return `おすすめ（適任順）`;
+      case "ko":
+        return `추천, 가장 잘 맞는 순서`;
+      case "pt-BR":
+        return `Sugeridos, o mais indicado primeiro`;
+      case "vi":
+        return `Gợi ý, phù hợp nhất đứng đầu`;
+      case "zh-Hans":
+        return `推荐，最合适的在前`;
+      case "zh-Hant":
+        return `建議，最適合的在前`;
+      case "en-XA":
+        return `[Šûĝĝéšţéð, ƀéšţ ƒîţ ƒîŕšţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Suggested, best fit first‬`;
+    }
+    return `Suggested, best fit first`;
+  }
+  function mergeReviewWouldAsk() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `من سيُطلب منه`;
+      case "de":
+        return `Wer angefragt würde`;
+      case "es":
+        return `A quién se le pediría`;
+      case "fr":
+        return `Qui serait sollicité`;
+      case "ja":
+        return `依頼される人`;
+      case "ko":
+        return `요청받을 사람`;
+      case "pt-BR":
+        return `Quem seria solicitado`;
+      case "vi":
+        return `Ai sẽ được mời`;
+      case "zh-Hans":
+        return `将会请求的人`;
+      case "zh-Hant":
+        return `將會請求的人`;
+      case "en-XA":
+        return `[Ŵĥö ŵöûļð ƀé ášķéð ~~~~~~]`;
+      case "ar-XB":
+        return `‮Who would be asked‬`;
+    }
+    return `Who would be asked`;
   }
   function mergeSentForReview(input2) {
     const change = input2.change;
@@ -165300,8 +165888,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergeHeldUnpushed,
     mergeRefusedEarlier,
     mergeRefusedUnpushed,
+    mergeReviewAsked,
+    mergeReviewCannotApprove,
+    mergeReviewCardOld,
     mergeReviewChangesRunbook,
     mergeReviewChangesRunbookUnnamed,
+    mergeReviewFailed,
+    mergeReviewGone,
+    mergeReviewHandle,
+    mergeReviewHostCannot,
+    mergeReviewIsAuthor,
+    mergeReviewMenu,
+    mergeReviewNoOne,
+    mergeReviewNothingNew,
+    mergeReviewPickFirst,
+    mergeReviewReading,
+    mergeReviewRequested,
+    mergeReviewSendDraft,
+    mergeReviewSendReady,
+    mergeReviewSomeoneElse,
+    mergeReviewStrip,
+    mergeReviewSuggested,
+    mergeReviewWouldAsk,
     mergeSentForReview,
     mergeSentForReviewUnnamed,
     mergeSetByFirstMate,
@@ -170280,8 +170888,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergeHeldUnpushed": [],
     "mergeRefusedEarlier": [],
     "mergeRefusedUnpushed": [],
+    "mergeReviewAsked": [],
+    "mergeReviewCannotApprove": ["who"],
+    "mergeReviewCardOld": [],
     "mergeReviewChangesRunbook": ["who"],
     "mergeReviewChangesRunbookUnnamed": [],
+    "mergeReviewFailed": ["message"],
+    "mergeReviewGone": [],
+    "mergeReviewHandle": [],
+    "mergeReviewHostCannot": ["place"],
+    "mergeReviewIsAuthor": ["who"],
+    "mergeReviewMenu": [],
+    "mergeReviewNoOne": [],
+    "mergeReviewNothingNew": [],
+    "mergeReviewPickFirst": [],
+    "mergeReviewReading": [],
+    "mergeReviewRequested": ["change", "place", "who"],
+    "mergeReviewSendDraft": [],
+    "mergeReviewSendReady": [],
+    "mergeReviewSomeoneElse": [],
+    "mergeReviewStrip": ["who"],
+    "mergeReviewSuggested": [],
+    "mergeReviewWouldAsk": [],
     "mergeSentForReview": ["change", "place", "who"],
     "mergeSentForReviewUnnamed": ["change", "place"],
     "mergeSetByFirstMate": [],
@@ -175790,7 +176418,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secrets-keep",
     "turn-on-event-screen",
     "secrets-bring",
-    "answer-run-card"
+    "answer-run-card",
+    "request-review"
   ];
   const settleEffectSchema = object({
     kind: literal("settle"),

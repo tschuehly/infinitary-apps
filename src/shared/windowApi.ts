@@ -93,7 +93,7 @@ import type {
   IntegrationSignInConsent,
   IntegrationsView,
 } from "./integrations";
-import type { AppInfo, InvokeResponse, RecordedKey } from "./ipc";
+import type { AppInfo, InvokeRequest, InvokeResponse, RecordedKey } from "./ipc";
 import type { JoinAtAnswer, JoinAtOptions, SetUpHere, SetUpReads } from "./joinByAddress";
 import type { KeptFilesComputers, KeptFilesLength, KeptFilesView } from "./keptFiles";
 import type { KeptJobsView, KeptJobView, KeptRemoveResult } from "./keptJobs";
@@ -724,6 +724,12 @@ export type FirstmateApi = {
       value?: unknown,
       submission?: CardSubmission,
     ) => Promise<InvokeResponse<"inf:cards:act">>;
+    /** What a merge card's Request review menu lists (`inf:cards:review-menu`). */
+    reviewMenu: (cardId: string) => Promise<InvokeResponse<"inf:cards:review-menu">>;
+    /** The captain's press on that menu's last item (`inf:cards:request-review`). */
+    requestReview: (
+      input: InvokeRequest<"inf:cards:request-review">[0],
+    ) => Promise<InvokeResponse<"inf:cards:request-review">>;
     minimize: (cardId: string, minimized: boolean) => Promise<{ ok: true }>;
     close: (cardId: string, submission?: CardSubmission) => Promise<{ ok: true }>;
     /**

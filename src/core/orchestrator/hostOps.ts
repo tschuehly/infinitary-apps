@@ -218,6 +218,7 @@ export class HostOps {
       case "secrets-decision":
         if (effect.arg) void this.secretsDecision?.(effect.arg);
         return {};
+      case "request-review":
       case "secrets-bring":
       case "secrets-keep":
         // Its values ride their own request (`inf:secrets:keep`), never a card choice.

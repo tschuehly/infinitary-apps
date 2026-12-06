@@ -37,7 +37,10 @@
  * `turn-on-event-screen` (`arg` = the disclosure version the card showed;
  * docs/automation.md, "Offering the screen"). A rule's run card answers
  * its rows with `answer-run-card` (`arg` = `send` or `decline` and the
- * rule's id, joined by a colon; docs/automation.md, "A run's card"). `plan-queue`
+ * rule's id, joined by a colon; docs/automation.md, "A run's card"). A merge
+ * card's `request-review` draws the Request review menu in place of a
+ * button; its picks ride `inf:cards:request-review`, never a card choice
+ * (docs/forge.md, "Asking for a review from the merge card"). `plan-queue`
  * and `keep-delivery` are retired: a card saved by an earlier version may
  * still carry one, and it does nothing. An effect is
  * never declared to a body's frame, so only the captain's click on the
@@ -93,4 +96,5 @@ export const HOST_OPS = [
   "turn-on-event-screen",
   "secrets-bring",
   "answer-run-card",
+  "request-review",
 ] as const;

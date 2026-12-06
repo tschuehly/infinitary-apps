@@ -55,6 +55,13 @@ const physical = (way: string): LimitEntry => ({ rests: "physical limit", way })
 
 /** Each limit that rests on a fact, consent or a physical limit, by file, with its way out. */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // The captain's "up to five" on INA-86's plan card for the merge card's Request review menu.
+  "src/shared/reviewMenu.ts": {
+    MAX_REVIEW_SUGGESTIONS: {
+      rests: "consent",
+      way: "name fewer reviewers in show_merge_card's reviewers; the answer lists who the menu kept",
+    },
+  },
   "src/shared/planParts.ts": {
     PLAN_PART_GOAL_MAX: record(
       "shorten the part's goal to 2,000 characters or fewer, named in emit_card's parts description and its refusal",

@@ -1056,6 +1056,23 @@ A person who returns it to a draft is respected: the same approval stops on `dra
 When the captain names a reviewer in a reply, the crew requests that person's review on the pull request.
 Evidence: `codeOwners.test.ts` holds the matching rules; each forge test maps a draft's answers and the rules' reading; `repoRegistry.test.ts` holds the record and the person's switch; `changePublication.test.ts` holds the draft opening; `settleCardFacts.test.ts` holds the strip; `changeMerge.test.ts` holds the click's one ready step and the draft a person returned to, and `changeMerge.reviewDraft.test.ts` checks the ready step's rule over every order of up to three events and replays the orders a spec check of the design found (an approval ending at the send, a lost answer, a restart); `tests/e2e/review-draft.spec.ts` carries a crewmate's change on GitHub and GitLab from its publication as a draft through the click's one ready step, a reviewer the captain names in a reply, and the reviewer's approval to one merge of the approved version; `tests/e2e/request-merge.spec.ts` learns the record from the first pull request held for a review and merges an administrator's draft at once.
 
+### Asking for a review from the merge card
+
+A merge card for the task's own open pull request carries a **Request review** menu beside Merge, whatever the project's review gate says (the captain's INA-86 plan, part 1).
+It is a host action (`request-review`, `src/shared/hostOps.ts`) that the card's footer draws as a dropdown (`ReviewMenuButton.tsx`) and that never resolves the card: the menu reads `inf:cards:review-menu` and its last item sends `inf:cards:request-review`, so the merge card stays open.
+A view whose contract lacks `request-review-menu` never receives the action (`cardCompatibility.ts`).
+
+The crewmate ranks up to five people with `show_merge_card`'s `reviewers` (`login`, one-line `why`).
+`ReviewMenu.suggest` (`src/core/orchestrator/reviewMenu.ts`) keeps only people the host reads as able to approve (`Forge.reviewerAccess`; GitHub's collaborator permission of write, maintain or admin) and never the pull request's author, and tells the crewmate who was left out and why.
+It keeps the result as `delivery.reviewMenu`; with no suggestions the menu lists who the host's own reading says would be asked.
+The menu's **Someone else** field takes a handle, checked the same way when the press arrives.
+
+The last item (**Mark ready and request review** on a draft, **Request review** on a ready pull request) re-checks each ticked person, skips anyone already asked, marks a draft ready (`Forge.markReady`) and asks the rest (`Forge.requestReviewers`; GitHub's `requested_reviewers`).
+It reads the review back (`ChangeChecks.observeReview`), keeps `reviewMenu.requested`, writes an Activity line, and refreshes the card's fact strip.
+Only GitHub implements both forge steps; a project on another host shows no names and the menu refuses in words.
+A card that is no longer on stage, or whose approval is kept, refuses the press.
+Evidence: `reviewMenu.test.ts` holds the filtering and the one ready step; `githubForge.test.ts` the two host calls.
+
 ### Disclosing AI assistance
 
 What the crew posts to an outside contributor opens with a line saying a crewmate wrote it: today, a fork review's story comment.

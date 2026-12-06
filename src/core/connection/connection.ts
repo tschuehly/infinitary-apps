@@ -81,6 +81,7 @@ import {
   MERGE_CARD_FILES,
   PLAN_STEPS_IN_BODY,
   pastCardFor,
+  REQUEST_REVIEW_MENU,
   SENT_FILES,
   SENT_PICTURES,
   threadAnswerFor,
@@ -718,6 +719,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         planSteps: listsChange(hello.changes, PLAN_STEPS_IN_BODY),
         fseventsd: listsChange(hello.changes, FSEVENTSD_RESOURCE_READING),
         fseventsdAutomatic: listsChange(hello.changes, FSEVENTSD_AUTO_RESTART),
+        requestReview: listsChange(hello.changes, REQUEST_REVIEW_MENU),
       };
       client.sharedCards =
         hello.system === "ios" || readsSharedCards(hello.protocolVersion, hello.changes);

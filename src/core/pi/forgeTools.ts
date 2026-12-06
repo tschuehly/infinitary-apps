@@ -261,6 +261,7 @@ export const SHOW_MERGE_CARD_TOOL_DESCRIPTION = [
   "The app prepares and publishes the story and opens the pull request, stopping at the first missing commit, push, review, proof, passing checks or closed waits. Accepted proof refreshes it; unchanged words add no revision.",
   "The answer names actions, missing item and owner; act or end the turn, then call again.",
   "The app builds the saved-story card and merge action; give no body, risk, required actions or actions. Reuse id to revise an open card; after the captain answers, the app uses a new id.",
+  "The card carries a Request review menu for an open pull request: rank who fits it best in reviewers (up to five, each with one line on why) from the changed files' history, reviews of related pull requests and code owners; the app checks each can approve before listing them.",
   "Use prepare_change, open_change and emit_card only for surrounding text, uncertain writes, another project, a stacked change, an upstream contribution or a fork review.",
 ].join(" ");
 
@@ -312,13 +313,26 @@ export const SHOW_MERGE_CARD_TOOL = crewmateTool({
         description: "As emit_card's since_seen.",
       }),
     ),
+    reviewers: Type.Optional(
+      Type.Array(
+        Type.Object({
+          login: Type.String({ description: "Their handle where the project lives." }),
+          why: Type.String({ description: "One line on why they fit this change." }),
+        }),
+        {
+          maxItems: 5,
+          description:
+            "Up to five people best fit to review this pull request, best fit first, each with one line on why: who wrote most of the changed files, who reviewed related pull requests, its code owners. The merge card's Request review menu lists them once the app checks each can approve and did not open it.",
+        },
+      ),
+    ),
   }),
   bind: (delegate) => {
     const show = delegate.onShowMergeCard;
     return (
       show &&
       (async (
-        { id, story, reply, interim, answers_message, after, asks_first, since_seen },
+        { id, story, reply, interim, answers_message, after, asks_first, since_seen, reviewers },
         signal,
       ) => {
         let staged: Awaited<ReturnType<typeof stageChangePresentation>> | undefined;
@@ -340,6 +354,7 @@ export const SHOW_MERGE_CARD_TOOL = crewmateTool({
           ...(after !== undefined ? { after } : {}),
           ...(asks_first !== undefined ? { asksFirst: asks_first } : {}),
           ...(since_seen !== undefined ? { sinceSeen: since_seen } : {}),
+          ...(reviewers !== undefined ? { reviewers } : {}),
         };
         return {
           text: await callWithSignal(

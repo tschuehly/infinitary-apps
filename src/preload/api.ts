@@ -398,6 +398,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:cards:act", () =>
           invoke("inf:cards:act", cardId, actionId, source, value, submission),
         ),
+      reviewMenu: (cardId) => invoke("inf:cards:review-menu", cardId),
+      requestReview: (input) => invoke("inf:cards:request-review", input),
       minimize: (cardId, minimized) => invoke("inf:cards:minimize", cardId, minimized),
       close: (cardId, submission) => invoke("inf:cards:close", cardId, submission),
       noteDone: (cardId, submission, value) =>

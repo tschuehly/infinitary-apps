@@ -545,6 +545,8 @@ describe("ipc contract", () => {
       "inf:cards:past",
       "inf:cards:picture",
       "inf:cards:reply",
+      "inf:cards:request-review",
+      "inf:cards:review-menu",
       "inf:cards:seen",
       "inf:cards:seen-update",
       "inf:cards:show",

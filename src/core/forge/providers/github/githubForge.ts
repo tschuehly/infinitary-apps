@@ -35,6 +35,7 @@ import {
   isFullCommitId,
   isSignInForgeFailure,
   type MergeAnswer,
+  type ReviewerAccess,
   type TeamQueueLeftovers,
 } from "../../forge";
 import { waysUnderRules } from "../../mergeWays";
@@ -855,6 +856,43 @@ export class GitHubForge implements Forge {
     return { ...changeOf(pull, change.branch), draft: false };
   }
 
+  async requestReviewers(
+    change: ForgeChange,
+    logins: readonly string[],
+    beforeSend: () => void,
+  ): Promise<string[]> {
+    const answer = (await this.request(
+      "POST",
+      `${this.repoPath()}/pulls/${change.number}/requested_reviewers`,
+      { reviewers: [...logins] },
+      API_VERSION,
+      beforeSend,
+    )) as { requested_reviewers?: { login?: string }[] } | null;
+    return (answer?.requested_reviewers ?? []).flatMap((who) => (who.login ? [who.login] : []));
+  }
+
+  async reviewerAccess(logins: readonly string[]): Promise<Record<string, ReviewerAccess>> {
+    const read = async (login: string): Promise<[string, ReviewerAccess]> => {
+      try {
+        const answer = (await this.request(
+          "GET",
+          `${this.repoPath()}/collaborators/${encodeURIComponent(login)}/permission`,
+        )) as { permission?: string } | null;
+        return [
+          login,
+          ["admin", "maintain", "write"].includes(answer?.permission ?? "") ? "able" : "cannot",
+        ];
+      } catch (caught) {
+        if (isSignInForgeFailure(caught)) throw caught;
+        // A login GitHub does not know has no access to give.
+        if (caught instanceof ForgeError && caught.failure === "not-found")
+          return [login, "cannot"];
+        return [login, "unknown"];
+      }
+    };
+    return Object.fromEntries(await Promise.all(logins.map(read)));
+  }
+
   async pull(number: number): Promise<ForgePull> {
     const pull = (await this.request("GET", `${this.repoPath()}/pulls/${number}`)) as PullStateJson;
     const merged = pull.merged === true;
@@ -889,6 +927,7 @@ export class GitHubForge implements Forge {
       ...(headRepo ? { headRepo } : {}),
       ...(pull.head.repo?.id !== undefined ? { headRepoId: pull.head.repo.id } : {}),
       readiness,
+      ...(pull.user?.login ? { author: pull.user.login } : {}),
       ...(review ? { review } : {}),
       mergeable: pull.mergeable ?? null,
       ...(pull.mergeable_state ? { mergeableState: pull.mergeable_state } : {}),

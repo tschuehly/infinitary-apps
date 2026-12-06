@@ -23,6 +23,7 @@ import {
   settleEffectOf,
 } from "@shared/cards";
 import { hasHook } from "@shared/codeNames";
+import { REQUEST_REVIEW_OP } from "@shared/reviewMenu";
 import type { Rigor } from "@shared/rigor";
 import { tradeoffProblem } from "@shared/tradeoffChart";
 import { ElementType, parseDocument } from "htmlparser2";
@@ -714,7 +715,11 @@ function anythingElseRefusal(body: string): string | undefined {
 export function lintCardShape(card: ShapedCard): string | undefined {
   // Consent: the host's own effect is the agent-down cards' and no agent's:
   // an agent that wants the captain in Settings declares open.
-  const hostEffect = card.actions.find((action) => action.effect?.kind === "host");
+  // The Request review menu is the one host action a merge card carries: the host adds it,
+  // and its press only reads and asks the people the captain ticks (docs/forge.md).
+  const hostEffect = card.actions.find(
+    (action) => action.effect?.kind === "host" && action.effect.op !== REQUEST_REVIEW_OP,
+  );
   if (hostEffect) {
     return `action "${hostEffect.id}" carries a host effect, which only the app's own cards may; declare settle or open, or no effect for a choice that returns to you.`;
   }

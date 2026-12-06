@@ -199,6 +199,7 @@ A file in the change comes from the version on offer, and the row says when a fi
 **Merge the pull request** merges it, **Review carefully** asks for an independent review first, and **Discard** drops the work.
 When the project's host still needs a person's review, the button reads **Merge once approved**: your click is kept, the task waits on the reviewers it names, and the change merges once they approve. If GitHub lets your sign-in merge without the review, the button keeps **Merge the pull request**, the Approval line says your sign-in may merge without it, and your click merges at once.
 When a project's merges need a review, its pull request opens as a draft, and the button reads **Send for review**: your click marks it ready for the reviewers the card names, or says who may approve where the host asks no one, and the change merges once approved.
+**Request review** sits beside the merge button on a pull request that is not approved yet. Its list offers up to five people the crewmate thinks fit the change, each with a line on why, and only people the host reads as able to approve. **Someone else** takes a handle you type. The last item marks a draft ready and asks the people you ticked, and the card stays open.
 See [Your first task](/your-first-task/) for what each button does while the checks run or after they fail.
 
 ## Things only you can do

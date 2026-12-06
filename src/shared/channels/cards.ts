@@ -27,6 +27,11 @@ import {
   shellEffectSchema,
 } from "../cards";
 import { messageFilesSchema, messagePicturesSchema } from "../pictureSets";
+import {
+  requestReviewInputSchema,
+  requestReviewResultSchema,
+  reviewMenuViewSchema,
+} from "../reviewMenu";
 import { taskBrowserHandleSchema } from "../taskBrowser";
 import { type ChannelDeclaration, okSchema, pastedFilesSchema } from "./common";
 
@@ -56,6 +61,23 @@ export const cardChannels = {
       z.unknown().optional(),
     ]),
     response: z.object({ effect: shellEffectSchema.optional(), refusal: z.string().optional() }),
+  },
+  // A merge card's Request review menu (docs/forge.md, "Asking for a review
+  // from the merge card"): what it lists, and the captain's one press that
+  // marks a draft ready and asks the picked people. Neither is a card choice.
+  "inf:cards:review-menu": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(128)]),
+    response: reviewMenuViewSchema,
+  },
+  "inf:cards:request-review": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([requestReviewInputSchema]),
+    response: requestReviewResultSchema,
   },
   "inf:cards:minimize": {
     effect: "change",

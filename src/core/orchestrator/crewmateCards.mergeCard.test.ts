@@ -45,7 +45,11 @@ const PUSHED = "732a709e5b1c48d2a9f03e6c7d1b84a2f5e90c13";
  * A queue-pr task whose story revision 1 is ready for its merge card; with
  * `onGitHub`, a direct-pr task of a project that lives on GitHub.
  */
-async function ready(checks: "green" | "pending" | "red" = "green", onGitHub = false) {
+async function ready(
+  checks: "green" | "pending" | "red" = "green",
+  onGitHub = false,
+  more: NonNullable<Parameters<typeof setup>[1]> = {},
+) {
   const crewmate = fakeCrewmate();
   let story: ChangePresentation | undefined;
   /** The pull request's checks as the next read finds them. */
@@ -75,6 +79,7 @@ async function ready(checks: "green" | "pending" | "red" = "green", onGitHub = f
     openChange,
     checkChange: async () => "Checks passed.",
     mergeCardSteps,
+    ...more,
   });
   const repoId = onGitHub
     ? seedProject(at.db, {
@@ -228,6 +233,31 @@ describe("show_merge_card's card steps (INF-3717 piece 2)", () => {
     expect(at.tasks.get(at.taskId)?.delivery?.completionOffers?.at(-1)).toMatchObject({
       presentationRevision: 1,
     });
+  });
+
+  // The captain's "dropdown as one of the buttons ... suggest who is most likely to be fitting" (INA-86 part 1).
+  it("puts the Request review menu before Merge and tells the crewmate who the host dropped", async () => {
+    const menu = { id: "request-review", label: "Request review" } as const;
+    const at = await ready("green", false, {
+      reviewMenu: {
+        action: () => ({ ...menu, effect: { kind: "host", op: "request-review", arg: "7" } }),
+        told: async () => ["@alice opened this pull request and cannot review it."],
+        view: async () => ({ draft: true, from: "crew", items: [] }),
+        request: async () => ({ requested: [] }),
+      },
+    });
+    const answer = await at.call({
+      id: "merge-meter",
+      reviewers: [{ login: "alice", why: "wrote it" }],
+    });
+    await tick();
+    expect(answer).toContain("@alice opened this pull request and cannot review it.");
+    const card = at.cards().find((entry) => entry.title === "The meter reads true") as Card;
+    const at1 = card.actions.findIndex((action) => action.id === "request-review");
+    expect(at1).toBeGreaterThanOrEqual(0);
+    expect(card.actions.findIndex((action) => action.effect?.kind === "merge")).toBeGreaterThan(
+      at1,
+    );
   });
 
   it("stops at the checks while they run, recording no refused card", async () => {
