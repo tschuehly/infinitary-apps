@@ -30,8 +30,14 @@ const openPull = (extra: Partial<ForgePull> = {}): ForgePull =>
     ...extra,
   }) as ForgePull;
 
-function setup(access: Record<string, ReviewerAccess>, pull = openPull(), draft = true) {
+function setup(
+  access: Record<string, ReviewerAccess>,
+  first = openPull(),
+  draft = true,
+  capable = true,
+) {
   const calls: string[] = [];
+  let pull = first;
   const forge = {
     place: "GitHub",
     label: () => "#42",
@@ -39,14 +45,18 @@ function setup(access: Record<string, ReviewerAccess>, pull = openPull(), draft 
     pull: async () => pull,
     reviewerAccess: async (logins: string[]) =>
       Object.fromEntries(logins.map((login) => [login, access[login] ?? "unknown"])),
-    markReady: async () => {
+    markReady: async (_c: ForgeChange, beforeSend: () => void) => {
+      beforeSend();
       calls.push("ready");
     },
-    requestReviewers: async (_c: ForgeChange, logins: string[]) => {
+    requestReviewers: async (_c: ForgeChange, logins: string[], beforeSend: () => void) => {
+      beforeSend();
       calls.push(`ask ${logins.join(",")}`);
-      return logins;
+      pull = { ...pull, requested: [...(pull.requested ?? []), ...logins] };
+      return pull.requested ?? [];
     },
   } as unknown as Forge;
+  if (!capable) Object.assign(forge, { requestReviewers: undefined, reviewerAccess: undefined });
   let record: Record<string, unknown> = { delivery: { prNumber: 42 } };
   const tasks = {
     get: () => record,
@@ -82,7 +92,7 @@ describe("ReviewMenu", () => {
   it("marks the draft ready once, then asks only the people not yet asked", async () => {
     const { menu, calls, checks } = setup(
       { bob: "able", dave: "able" },
-      openPull({ review: { waitsOn: [{ name: "dave" }] } as ForgePull["review"] }),
+      openPull({ requested: ["dave"] }),
     );
     const result = await menu.request("t", 42, ["bob", "dave"]);
     expect(calls).toEqual(["ready", "ask bob"]);
@@ -98,10 +108,53 @@ describe("ReviewMenu", () => {
     expect(result.refusal).toContain("@eve");
   });
 
-  it("offers the menu for the task's own open pull request only", () => {
+  it("sends nothing, not even the ready step, when no pick can be asked", async () => {
+    const { menu, calls, tasks } = setup({ eve: "cannot" }, openPull({ requested: ["dave"] }));
+    const result = await menu.request("t", 42, ["eve", "dave", "alice"]);
+    expect(calls).toEqual([]);
+    expect(result.requested).toEqual([]);
+    expect(result.refusal).toContain("@eve");
+    expect(tasks.note).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing when the card stopped being the offer before the write", async () => {
+    const { menu, calls } = setup({ bob: "able" });
+    const result = await menu.request("t", 42, ["bob"], () => false);
+    expect(calls).toEqual([]);
+    expect(result.refusal).toContain("behind its pull request");
+  });
+
+  // The captain: "not only draft but normal pull request as well" - a non-draft pull request only asks, with no ready step.
+  it("asks the picks on a normal non-draft pull request with no ready step, reporting only those the host lists as asked", async () => {
+    const { menu, calls } = setup(
+      { bob: "able" },
+      openPull({ requested: ["dave"], readiness: "clean" }),
+      false,
+    );
+    const result = await menu.request("t", 42, ["bob"]);
+    expect(calls).toEqual(["ask bob"]);
+    expect(result.requested).toEqual(["bob"]);
+  });
+
+  it("lists people already asked on a ready pull request, ticked, whatever its merge gate says", async () => {
+    const { menu } = setup({}, openPull({ requested: ["dave"], readiness: "clean" }), false);
+    const view = await menu.view("t", 42);
+    expect(view.items).toEqual([{ login: "dave", asked: true }]);
+  });
+
+  it("offers the menu for the task's own open pull request on a host that can ask", () => {
     const { menu } = setup({});
-    const own = menu.action("t", { kind: "merge", after: "close" });
+    const [own] = menu.actions("t", { kind: "merge", after: "close" }, "merge-pr");
     expect(own?.effect).toEqual({ kind: "host", op: "request-review", arg: "42" });
-    expect(menu.action("t", { kind: "merge", after: "close", review: "r1" })).toBeUndefined();
+    expect(own?.menu).toBe("review");
+    expect(menu.actions("t", { kind: "merge", after: "close", review: "r1" }, "merge-pr")).toEqual(
+      [],
+    );
+    expect(menu.actions("t", { kind: "merge", after: "close" }, "local")).toEqual([]);
+  });
+
+  it("offers no menu on a host whose forge cannot ask or check reviewers yet", () => {
+    const { menu } = setup({}, openPull(), true, false);
+    expect(menu.actions("t", { kind: "merge", after: "close" }, "merge-pr")).toEqual([]);
   });
 });

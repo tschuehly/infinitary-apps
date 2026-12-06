@@ -36,6 +36,8 @@ export type RowMenuProps = {
   "data-key-command"?: string | undefined;
   /** More attributes on the word's button, such as the card footer's choice mark (`data-card-choice`). */
   triggerData?: Record<`data-${string}`, string | number | undefined>;
+  /** Called each time the menu opens, for a list that reads its items fresh then. */
+  onOpen?: () => void;
 };
 
 /** Space between the kebab and the panel. */
@@ -81,6 +83,7 @@ export function RowMenu({
   "aria-keyshortcuts": ariaKeys,
   "data-key-command": keyCommand,
   triggerData,
+  onOpen,
 }: RowMenuProps) {
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<{ top: number; right: number } | null>(null);
@@ -177,7 +180,10 @@ export function RowMenu({
           aria-haspopup="menu"
           aria-expanded={open}
           tabIndex={triggerTabIndex}
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => {
+            if (!open) onOpen?.();
+            setOpen((value) => !value);
+          }}
         >
           {word}
         </Button>
@@ -192,7 +198,10 @@ export function RowMenu({
           aria-haspopup="menu"
           aria-expanded={open}
           tabIndex={triggerTabIndex}
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => {
+            if (!open) onOpen?.();
+            setOpen((value) => !value);
+          }}
         >
           {kebab}
         </IconButton>

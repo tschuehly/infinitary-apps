@@ -2119,6 +2119,7 @@
 "mergeRefusedEarlier" = "An earlier version of Infinitary showed this card, so I did not merge. Merge returns when the card is shown again.";
 "mergeRefusedUnpushed" = "This task's branch has newer commits that were not pushed, so I did not merge. The crewmate must push them and show the card again.";
 "mergeReviewAsked" = "Already asked";
+"mergeReviewBusy" = "A review request is already on its way for this task. Try again in a moment.";
 "mergeReviewCannotApprove" = "%1$@ cannot approve pull requests in this project, so I did not ask them.";
 "mergeReviewCardOld" = "This card is behind its pull request. Request review returns when the card is shown again.";
 "mergeReviewChangesRunbook" = "%1$@ asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.";
@@ -2130,6 +2131,7 @@
 "mergeReviewIsAuthor" = "%1$@ opened this pull request, so I did not ask them.";
 "mergeReviewMenu" = "Request review";
 "mergeReviewNoOne" = "No one is listed yet. Use Someone else.";
+"mergeReviewNotListed" = "%1$@ did not list them as asked, so nothing is recorded as requested.";
 "mergeReviewNothingNew" = "Everyone you picked is already asked.";
 "mergeReviewPickFirst" = "Pick at least one reviewer first.";
 "mergeReviewReading" = "Reading who can review…";

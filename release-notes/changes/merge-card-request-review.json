@@ -5,7 +5,7 @@
       "kind": "feature",
       "area": "cards",
       "title": "Ask someone to review from the merge card",
-      "body": "A merge card for an open pull request now has a Request review menu beside Merge. It suggests up to five people who fit the change, each with a line on why, and only people who can approve it. Tick them, or add someone else by handle, and the last item marks a draft ready and asks them. The card stays open.",
+      "body": "A merge card for an open GitHub pull request now has a Request review menu beside Merge. It suggests up to five people who fit the change, each with a line on why, and only people who can approve it. Tick them, or add someone else by handle, and the last item marks a draft ready and asks them. The card stays open.",
       "docsSite": [
         "cards-and-decisions"
       ],

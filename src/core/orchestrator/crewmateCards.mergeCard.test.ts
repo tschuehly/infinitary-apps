@@ -240,7 +240,9 @@ describe("show_merge_card's card steps (INF-3717 piece 2)", () => {
     const menu = { id: "request-review", label: "Request review" } as const;
     const at = await ready("green", false, {
       reviewMenu: {
-        action: () => ({ ...menu, effect: { kind: "host", op: "request-review", arg: "7" } }),
+        actions: () => [
+          { ...menu, menu: "review", effect: { kind: "host", op: "request-review", arg: "7" } },
+        ],
         told: async () => ["@alice opened this pull request and cannot review it."],
         view: async () => ({ draft: true, from: "crew", items: [] }),
         request: async () => ({ requested: [] }),

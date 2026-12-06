@@ -941,7 +941,15 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           value:
             channel === "inf:cards:list"
               ? legacyCardSnapshot(value, client.cardReads)
-              : threadAnswerFor(channel, value, client.cardReads, client.sharedCards),
+              : channel === "inf:cards:show" && value && typeof value === "object"
+                ? // The live card it shows is a card like any listed: the same view of its fields and actions.
+                  (
+                    legacyCardSnapshot(
+                      [threadAnswerFor(channel, value, client.cardReads, client.sharedCards)],
+                      client.cardReads,
+                    ) as unknown[]
+                  )[0]
+                : threadAnswerFor(channel, value, client.cardReads, client.sharedCards),
         });
       } catch (error) {
         reply({ ok: false, error: error instanceof Error ? error.message : String(error) });

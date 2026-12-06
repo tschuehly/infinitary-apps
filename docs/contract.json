@@ -27409,6 +27409,10 @@
                       "reviewed"
                     ]
                   },
+                  "menu": {
+                    "type": "string",
+                    "const": "review"
+                  },
                   "passes": {
                     "type": "string",
                     "const": "checks"
@@ -29076,6 +29080,10 @@
                         "reviewed"
                       ]
                     },
+                    "menu": {
+                      "type": "string",
+                      "const": "review"
+                    },
                     "passes": {
                       "type": "string",
                       "const": "checks"
@@ -29860,6 +29868,10 @@
                         "standard",
                         "reviewed"
                       ]
+                    },
+                    "menu": {
+                      "type": "string",
+                      "const": "review"
                     },
                     "passes": {
                       "type": "string",
@@ -33405,6 +33417,10 @@
                         "reviewed"
                       ]
                     },
+                    "menu": {
+                      "type": "string",
+                      "const": "review"
+                    },
                     "passes": {
                       "type": "string",
                       "const": "checks"
@@ -35047,6 +35063,10 @@
                     "standard",
                     "reviewed"
                   ]
+                },
+                "menu": {
+                  "type": "string",
+                  "const": "review"
                 },
                 "passes": {
                   "type": "string",
@@ -138056,6 +138076,10 @@
                       "standard",
                       "reviewed"
                     ]
+                  },
+                  "menu": {
+                    "type": "string",
+                    "const": "review"
                   },
                   "passes": {
                     "type": "string",

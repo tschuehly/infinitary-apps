@@ -2212,6 +2212,7 @@ public enum PhoneMessages {
     public static func `mergeRefusedEarlier`() -> String { PhoneWords.format("mergeRefusedEarlier", []) }
     public static func `mergeRefusedUnpushed`() -> String { PhoneWords.format("mergeRefusedUnpushed", []) }
     public static func `mergeReviewAsked`() -> String { PhoneWords.format("mergeReviewAsked", []) }
+    public static func `mergeReviewBusy`() -> String { PhoneWords.format("mergeReviewBusy", []) }
     public static func `mergeReviewCannotApprove`(`who`: String) -> String { PhoneWords.format("mergeReviewCannotApprove", [`who`]) }
     public static func `mergeReviewCardOld`() -> String { PhoneWords.format("mergeReviewCardOld", []) }
     public static func `mergeReviewChangesRunbook`(`who`: String) -> String { PhoneWords.format("mergeReviewChangesRunbook", [`who`]) }
@@ -2223,6 +2224,7 @@ public enum PhoneMessages {
     public static func `mergeReviewIsAuthor`(`who`: String) -> String { PhoneWords.format("mergeReviewIsAuthor", [`who`]) }
     public static func `mergeReviewMenu`() -> String { PhoneWords.format("mergeReviewMenu", []) }
     public static func `mergeReviewNoOne`() -> String { PhoneWords.format("mergeReviewNoOne", []) }
+    public static func `mergeReviewNotListed`(`place`: String) -> String { PhoneWords.format("mergeReviewNotListed", [`place`]) }
     public static func `mergeReviewNothingNew`() -> String { PhoneWords.format("mergeReviewNothingNew", []) }
     public static func `mergeReviewPickFirst`() -> String { PhoneWords.format("mergeReviewPickFirst", []) }
     public static func `mergeReviewReading`() -> String { PhoneWords.format("mergeReviewReading", []) }
@@ -8449,6 +8451,7 @@ extension PhoneWords {
         "mergeRefusedEarlier": [],
         "mergeRefusedUnpushed": [],
         "mergeReviewAsked": [],
+        "mergeReviewBusy": [],
         "mergeReviewCannotApprove": ["who"],
         "mergeReviewCardOld": [],
         "mergeReviewChangesRunbook": ["who"],
@@ -8460,6 +8463,7 @@ extension PhoneWords {
         "mergeReviewIsAuthor": ["who"],
         "mergeReviewMenu": [],
         "mergeReviewNoOne": [],
+        "mergeReviewNotListed": ["place"],
         "mergeReviewNothingNew": [],
         "mergeReviewPickFirst": [],
         "mergeReviewReading": [],

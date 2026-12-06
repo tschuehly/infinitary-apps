@@ -153,6 +153,7 @@ type PullStateJson = PullJson & {
   mergeable_state?: string;
   maintainer_can_modify?: boolean;
   user?: { login?: string } | null;
+  requested_reviewers?: { login?: string }[];
 };
 
 type AsyncMergeJson = {
@@ -928,6 +929,11 @@ export class GitHubForge implements Forge {
       ...(pull.head.repo?.id !== undefined ? { headRepoId: pull.head.repo.id } : {}),
       readiness,
       ...(pull.user?.login ? { author: pull.user.login } : {}),
+      ...(pull.requested_reviewers
+        ? {
+            requested: pull.requested_reviewers.flatMap((who) => (who.login ? [who.login] : [])),
+          }
+        : {}),
       ...(review ? { review } : {}),
       mergeable: pull.mergeable ?? null,
       ...(pull.mergeable_state ? { mergeableState: pull.mergeable_state } : {}),

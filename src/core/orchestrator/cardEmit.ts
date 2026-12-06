@@ -16,7 +16,7 @@ import {
 import { readyPresentation } from "@shared/changePresentation";
 import { mergeActionsOf, withoutHeldMark } from "@shared/mergeHeld";
 import { PANEL_READ_NAMES } from "@shared/personal/manifest";
-import { REQUEST_REVIEW_OP } from "@shared/reviewMenu";
+import { isReviewMenu } from "@shared/reviewMenu";
 import { isPublishedView } from "@shared/sql";
 import { revisedLineWords } from "@shared/threadLines";
 import { parseStableCardId, resolveFirstmateCardId } from "../pi/cardTool";
@@ -309,7 +309,7 @@ export class CardEmits {
     // its task or the button can settle nothing. Each lint already refuses
     // both with corrective text; this is the last line behind them.
     const hostEffect = input.actions.find(
-      (action) => action.effect?.kind === "host" && action.effect.op !== REQUEST_REVIEW_OP,
+      (action) => action.effect?.kind === "host" && !isReviewMenu(action),
     );
     if (hostEffect) {
       throw new Error(
@@ -780,6 +780,7 @@ export function buildEmittedCard(
         ...(danger ? { danger: true } : {}),
         ...(action.declines ? { declines: true as const } : {}),
         ...(action.care ? { care: action.care } : {}),
+        ...(action.menu ? { menu: action.menu } : {}),
         ...(action.until ? { until: action.until } : {}),
       };
     });

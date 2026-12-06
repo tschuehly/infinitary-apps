@@ -621,7 +621,7 @@ export type CrewSupervisorOptions = {
    * after the host checks each can approve, what the menu lists, and the
    * press (docs/forge.md, "Asking for a review from the merge card").
    */
-  reviewMenu?: Pick<import("./reviewMenu").ReviewMenu, "action" | "told" | "view" | "request">;
+  reviewMenu?: Pick<import("./reviewMenu").ReviewMenu, "actions" | "told" | "view" | "request">;
   /**
    * show_merge_card's steps up to the card (INF-3717 piece 2): the story
    * prepared, pushed, proved, opened and published, or the first step

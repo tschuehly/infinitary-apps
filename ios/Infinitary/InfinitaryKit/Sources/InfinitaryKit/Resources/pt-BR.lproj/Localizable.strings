@@ -2119,6 +2119,7 @@
 "mergeRefusedEarlier" = "Uma versão anterior do Infinitary mostrou este cartão, então não mesclei. Mesclar volta quando o cartão for mostrado de novo.";
 "mergeRefusedUnpushed" = "O branch desta tarefa tem commits mais recentes que não receberam push, então não mesclei. O tripulante precisa fazer push deles e mostrar o cartão de novo.";
 "mergeReviewAsked" = "Já solicitado";
+"mergeReviewBusy" = "Já há uma solicitação de revisão a caminho para esta tarefa. Tente de novo em instantes.";
 "mergeReviewCannotApprove" = "%1$@ não pode aprovar pull requests neste projeto, então não pedi.";
 "mergeReviewCardOld" = "Este cartão está atrás do seu pull request. Pedir revisão volta quando o cartão for mostrado de novo.";
 "mergeReviewChangesRunbook" = "%1$@ pediu mudanças na solicitação de pull. Sua tripulação espera sua palavra. Para que ela responda sozinha aos comentários de revisão, ative Comentários de solicitações de pull em Ajustes, Manuais.";
@@ -2130,6 +2131,7 @@
 "mergeReviewIsAuthor" = "%1$@ abriu este pull request, então não pedi.";
 "mergeReviewMenu" = "Pedir revisão";
 "mergeReviewNoOne" = "Ninguém está na lista ainda. Use Outra pessoa.";
+"mergeReviewNotListed" = "%1$@ não os lista como solicitados, então nenhuma solicitação foi registrada.";
 "mergeReviewNothingNew" = "Todos que você escolheu já foram solicitados.";
 "mergeReviewPickFirst" = "Escolha primeiro pelo menos um revisor.";
 "mergeReviewReading" = "Lendo quem pode revisar…";

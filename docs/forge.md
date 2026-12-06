@@ -1059,7 +1059,7 @@ Evidence: `codeOwners.test.ts` holds the matching rules; each forge test maps a 
 ### Asking for a review from the merge card
 
 A merge card for the task's own open pull request carries a **Request review** menu beside Merge, whatever the project's review gate says (the captain's INA-86 plan, part 1).
-It is a host action (`request-review`, `src/shared/hostOps.ts`) that the card's footer draws as a dropdown (`ReviewMenuButton.tsx`) and that never resolves the card: the menu reads `inf:cards:review-menu` and its last item sends `inf:cards:request-review`, so the merge card stays open.
+It is a host action (`request-review`, marked `menu: "review"`; only the host adds it, and lint and the emit step refuse an author's own) that the card's footer draws as a dropdown (`ReviewMenuButton.tsx`) and that never resolves the card: the menu reads `inf:cards:review-menu` and its last item sends `inf:cards:request-review`, so the merge card stays open.
 A view whose contract lacks `request-review-menu` never receives the action (`cardCompatibility.ts`).
 
 The crewmate ranks up to five people with `show_merge_card`'s `reviewers` (`login`, one-line `why`).
@@ -1069,7 +1069,10 @@ The menu's **Someone else** field takes a handle, checked the same way when the 
 
 The last item (**Mark ready and request review** on a draft, **Request review** on a ready pull request) re-checks each ticked person, skips anyone already asked, marks a draft ready (`Forge.markReady`) and asks the rest (`Forge.requestReviewers`; GitHub's `requested_reviewers`).
 It reads the review back (`ChangeChecks.observeReview`), keeps `reviewMenu.requested`, writes an Activity line, and refreshes the card's fact strip.
-Only GitHub implements both forge steps; a project on another host shows no names and the menu refuses in words.
+GitHub first: the action is offered only where the host implements both forge steps (`requestReviewers`, `reviewerAccess`); a project on GitLab or Bitbucket gets no menu until its forge gains them.
+"Already asked" reads the host's own list of requested reviewers (`ForgePull.requested`), whatever the pull request's merge state, so those people show ticked and dim.
+The press is bound to the card: it must still be the task's current merge offer for its own pull request and the pull request's head must be the recorded one, checked again right before each write.
+One press runs per task at a time; nothing is written when no pick can be asked; and only people the host reads back as asked are reported and recorded.
 A card that is no longer on stage, or whose approval is kept, refuses the press.
 Evidence: `reviewMenu.test.ts` holds the filtering and the one ready step; `githubForge.test.ts` the two host calls.
 

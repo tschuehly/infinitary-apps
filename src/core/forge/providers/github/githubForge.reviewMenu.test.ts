@@ -67,4 +67,26 @@ describe("GitHubForge's review menu", () => {
       broken: "unknown",
     });
   });
+
+  it("reads who is asked and who opened a ready pull request whatever its merge state", async () => {
+    const { forge } = await stub({
+      "GET /repos/octo/meter/pulls/23": () => ({
+        json: {
+          ...PULL,
+          state: "open",
+          base: { ref: "main" },
+          draft: false,
+          mergeable: true,
+          mergeable_state: "clean",
+          user: { login: "alice" },
+          requested_reviewers: [{ login: "johnsonr" }],
+        },
+      }),
+    });
+    await expect(forge.pull(23)).resolves.toMatchObject({
+      readiness: "clean",
+      author: "alice",
+      requested: ["johnsonr"],
+    });
+  });
 });

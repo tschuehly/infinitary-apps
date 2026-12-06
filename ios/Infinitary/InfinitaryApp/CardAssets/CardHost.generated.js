@@ -64756,6 +64756,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Already asked`;
   }
+  function mergeReviewBusy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلب مراجعة قيد الإرسال لهذه المهمة. حاول مرة أخرى بعد قليل.`;
+      case "de":
+        return `Für diese Aufgabe ist bereits eine Review-Anfrage unterwegs. Versuch es gleich noch einmal.`;
+      case "es":
+        return `Ya hay una solicitud de revisión en camino para esta tarea. Inténtalo de nuevo en un momento.`;
+      case "fr":
+        return `Une demande de relecture est déjà en cours pour cette tâche. Réessayez dans un instant.`;
+      case "ja":
+        return `このタスクのレビュー依頼はすでに送信中です。少し待ってからもう一度お試しください。`;
+      case "ko":
+        return `이 작업의 리뷰 요청이 이미 진행 중입니다. 잠시 후 다시 시도하세요.`;
+      case "pt-BR":
+        return `Já há uma solicitação de revisão a caminho para esta tarefa. Tente de novo em instantes.`;
+      case "vi":
+        return `Một yêu cầu đánh giá cho tác vụ này đang được gửi. Hãy thử lại sau giây lát.`;
+      case "zh-Hans":
+        return `这项任务的评审请求已在发送中，请稍后再试。`;
+      case "zh-Hant":
+        return `這項任務的審查請求已在傳送中，請稍後再試。`;
+      case "en-XA":
+        return `[Å ŕéṽîéŵ ŕéǫûéšţ îš áļŕéáðý öñ îţš ŵáý ƒöŕ ţĥîš ţášķ. Ţŕý áĝáîñ îñ á ɱöɱéñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A review request is already on its way for this task. Try again in a moment.‬`;
+    }
+    return `A review request is already on its way for this task. Try again in a moment.`;
+  }
   function mergeReviewCannotApprove(input2) {
     const who = input2.who;
     switch (currentLanguage()) {
@@ -65079,6 +65108,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮No one is listed yet. Use Someone else.‬`;
     }
     return `No one is listed yet. Use Someone else.`;
+  }
+  function mergeReviewNotListed(input2) {
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُدرجهم ${place} ضمن المطلوب منهم، فلا يُسجَّل أي طلب.`;
+      case "de":
+        return `${place} führt sie nicht als angefragt auf, daher wird keine Anfrage vermerkt.`;
+      case "es":
+        return `${place} no los lista como solicitados, así que no se registra ninguna solicitud.`;
+      case "fr":
+        return `${place} ne les liste pas comme sollicités, donc aucune demande n’est enregistrée.`;
+      case "ja":
+        return `${place} は依頼済みとして一覧に載せなかったため、依頼は記録されません。`;
+      case "ko":
+        return `${place}이(가) 요청한 사람으로 나열하지 않았으므로 요청은 기록되지 않습니다.`;
+      case "pt-BR":
+        return `${place} não os lista como solicitados, então nenhuma solicitação foi registrada.`;
+      case "vi":
+        return `${place} không liệt kê họ là đã được nhờ, nên không ghi nhận yêu cầu nào.`;
+      case "zh-Hans":
+        return `${place} 没有把他们列为已请求，因此不记录任何请求。`;
+      case "zh-Hant":
+        return `${place} 沒有把他們列為已請求，因此不記錄任何請求。`;
+      case "en-XA":
+        return `[${place} ðîð ñöţ ļîšţ ţĥéɱ áš ášķéð, šö ñöţĥîñĝ îš ŕéçöŕðéð áš ŕéǫûéšţéð. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${place}‮ did not list them as asked, so nothing is recorded as requested.‬`;
+    }
+    return `${place} did not list them as asked, so nothing is recorded as requested.`;
   }
   function mergeReviewNothingNew() {
     switch (currentLanguage()) {
@@ -165667,6 +165726,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergeRefusedEarlier,
     mergeRefusedUnpushed,
     mergeReviewAsked,
+    mergeReviewBusy,
     mergeReviewCannotApprove,
     mergeReviewCardOld,
     mergeReviewChangesRunbook,
@@ -165678,6 +165738,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergeReviewIsAuthor,
     mergeReviewMenu,
     mergeReviewNoOne,
+    mergeReviewNotListed,
     mergeReviewNothingNew,
     mergeReviewPickFirst,
     mergeReviewReading,
@@ -170667,6 +170728,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergeRefusedEarlier": [],
     "mergeRefusedUnpushed": [],
     "mergeReviewAsked": [],
+    "mergeReviewBusy": [],
     "mergeReviewCannotApprove": ["who"],
     "mergeReviewCardOld": [],
     "mergeReviewChangesRunbook": ["who"],
@@ -170678,6 +170740,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergeReviewIsAuthor": ["who"],
     "mergeReviewMenu": [],
     "mergeReviewNoOne": [],
+    "mergeReviewNotListed": ["place"],
     "mergeReviewNothingNew": [],
     "mergeReviewPickFirst": [],
     "mergeReviewReading": [],
@@ -174549,6 +174612,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * card it words; no agent declares it, and a body's script cannot press it.
      */
     care: rigorSchema.optional(),
+    /** The host's Request review menu, drawn as a menu; only the host adds it, to the merge card of the task's own open pull request. */
+    menu: literal("review").optional(),
     /**
      * The soft hold the captain's click passes at the card's version before
      * its merge runs (INF-1137 friction 6, docs/delivery-rigor.md "Its

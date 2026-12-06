@@ -772,6 +772,7 @@ describe("request review menu compatibility", () => {
       {
         id: "request-review",
         label: "Request review",
+        menu: "review",
         effect: { kind: "host", op: "request-review", arg: "42" },
       },
       { id: "merge", label: "Merge", default: true },

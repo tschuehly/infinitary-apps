@@ -32,6 +32,7 @@ import type { MergeReview } from "@shared/mergeReview";
 import { hostedPresentation } from "@shared/presentationDestination";
 import { offersReviewDraft } from "@shared/pullReview";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
+import { isReviewMenu } from "@shared/reviewMenu";
 import type { RiskAssessment } from "@shared/risk";
 import {
   CHECK_WORDS,
@@ -393,10 +394,7 @@ export class CrewmateCards {
         return stop("waits", waiting.text, "first-mate");
       }
     }
-    // The crewmate's ranked reviewers are checked before the card goes up, so the menu never lists someone the host would refuse.
-    const told = request.reviewers
-      ? ((await this.options.reviewMenu?.told(task.id, request.reviewers)) ?? [])
-      : [];
+    const told = (await this.options.reviewMenu?.told(task.id, request.reviewers)) ?? [];
     try {
       const shown = await this.crewmateCardWrite(task, {
         title: walk.ready.title,
@@ -1428,7 +1426,12 @@ export class CrewmateCards {
     // (cards/tasks/agents P0): a question it wants answered with the merge
     // is its offer to make and comes back to it on the click.
     const declared = labeledActions(
-      actions.filter((action) => !mergeEffectOf(action) && !settleEffectOf(action)),
+      actions.filter(
+        (action) =>
+          !mergeEffectOf(action) &&
+          !settleEffectOf(action) &&
+          !isReviewMenu(action as EmittedAction),
+      ),
     );
     const review = declaredMerge.review
       ? this.mergeReviewOf(taskId, declaredMerge.review)
@@ -1469,15 +1472,9 @@ export class CrewmateCards {
     const careful: EmittedAction[] = this.offersCareful(taskId)
       ? [{ id: "review-carefully", label: REVIEW_CAREFULLY_WORDS, care: "reviewed" }]
       : [];
-    const menu =
-      this.host.mergeModeFor(taskId) === "merge-pr"
-        ? this.options.reviewMenu?.action(taskId, declaredMerge)
-        : undefined;
-    // The menu sits right before Merge, so it reads as Merge's neighbor.
-    return {
-      ...input,
-      actions: [...declared, ...(menu ? [menu] : []), merge, ...beside, ...careful],
-    };
+    const mode = this.host.mergeModeFor(taskId);
+    const menu = this.options.reviewMenu?.actions(taskId, declaredMerge, mode) ?? [];
+    return { ...input, actions: [...declared, ...menu, merge, ...beside, ...careful] };
   }
 
   /**

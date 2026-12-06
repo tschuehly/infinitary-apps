@@ -147,6 +147,8 @@ export const cardActionSchema = z.object({
    * card it words; no agent declares it, and a body's script cannot press it.
    */
   care: rigorSchema.optional(),
+  /** The host's Request review menu, drawn as a menu; only the host adds it, to the merge card of the task's own open pull request. */
+  menu: z.literal("review").optional(),
   /**
    * The soft hold the captain's click passes at the card's version before
    * its merge runs (INF-1137 friction 6, docs/delivery-rigor.md "Its
@@ -379,6 +381,7 @@ export function isRoutineMergeCard(card: Pick<Card, "author" | "actions">): bool
         mergeEffectOf(action) ||
         settleEffectOf(action) ||
         action.care ||
+        action.menu ||
         (action.id === MERGE_NOT_NOW_ID && !action.effect),
     )
   );

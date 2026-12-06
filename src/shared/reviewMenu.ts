@@ -76,3 +76,12 @@ export type RequestReviewResult = z.infer<typeof requestReviewResultSchema>;
 
 /** The host op on a merge card's action that draws the menu in place of a button. */
 export const REQUEST_REVIEW_OP = "request-review" as const;
+
+/** The host's own Request review action: its marker and its op together, never one an author declares. */
+export const isReviewMenu = (action: {
+  menu?: string | undefined;
+  effect?: { kind: string; op?: string } | undefined;
+}): boolean =>
+  action.menu === "review" &&
+  action.effect?.kind === "host" &&
+  action.effect.op === REQUEST_REVIEW_OP;

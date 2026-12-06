@@ -46,17 +46,34 @@ export function ReviewMenuButton({
   const [sending, setSending] = useState(false);
   const field = useRef<HTMLInputElement>(null);
 
+  // Each read belongs to the offer it was made for; a slower, older answer never replaces a newer one.
+  const latest = useRef(0);
   const read = useCallback(async () => {
+    const mine = ++latest.current;
     try {
-      setView(await window.infinitary.cards.reviewMenu(cardId));
+      const next = await window.infinitary.cards.reviewMenu(cardId);
+      if (mine === latest.current) setView(next);
     } catch (caught) {
-      setNotice(caught instanceof Error ? caught.message : String(caught));
+      if (mine === latest.current)
+        setNotice(caught instanceof Error ? caught.message : String(caught));
     }
   }, [cardId]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new offer of the card reads the menu again
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new offer of the card starts the menu over
   useEffect(() => {
+    setView(undefined);
+    setTicked([]);
+    setTyped([]);
+    setNotice(undefined);
     void read();
   }, [read, offerId]);
+  // Opening reads who can be asked now, and starts the picks over with what is shown.
+  const opened = () => {
+    setView(undefined);
+    setTicked([]);
+    setTyped([]);
+    setNotice(undefined);
+    void read();
+  };
   useEffect(() => {
     if (typing) field.current?.focus();
   }, [typing]);
@@ -70,7 +87,7 @@ export function ReviewMenuButton({
     );
 
   const buildItems = (): RowMenuItem[] => {
-    if (!view) return [];
+    if (!view) return [{ id: "reading", label: m.mergeReviewReading(), disabled: true }];
     const listed = view.items.map((item) => item.login);
     const extra = typed.filter((login) => !listed.some((entry) => same(entry, login)));
     const rows: RowMenuItem[] = [];
@@ -103,7 +120,11 @@ export function ReviewMenuButton({
       onSelect: () => setTyping(true),
     });
     rows.push({ separator: true });
-    const chosen = ticked.length > 0;
+    const chosen = ticked.some((login) =>
+      [...view.items.filter((item) => !item.asked).map((item) => item.login), ...typed].some(
+        (entry) => same(entry, login),
+      ),
+    );
     rows.push({
       id: "send",
       label: view.draft ? m.mergeReviewSendDraft() : m.mergeReviewSendReady(),
@@ -119,7 +140,12 @@ export function ReviewMenuButton({
     setSending(true);
     setNotice(undefined);
     try {
-      const result = await window.infinitary.cards.requestReview({ cardId, logins: ticked });
+      const shown = [
+        ...(view?.items.filter((item) => !item.asked).map((item) => item.login) ?? []),
+        ...typed,
+      ];
+      const logins = ticked.filter((login) => shown.some((entry) => same(entry, login)));
+      const result = await window.infinitary.cards.requestReview({ cardId, logins });
       setNotice(result.refusal);
       if (result.requested.length) setTicked([]);
       await read();
@@ -185,6 +211,7 @@ export function ReviewMenuButton({
         keys={keys}
         aria-keyshortcuts={keyShortcuts}
         data-key-command={keyCommand}
+        onOpen={opened}
         triggerData={{ "data-card-choice": choice, "data-card-review-trigger": "" }}
       />
     </span>

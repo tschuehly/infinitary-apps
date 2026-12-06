@@ -10,6 +10,7 @@ import {
   type ReviewMenuView,
 } from "@shared/reviewMenu";
 import { type Forge, type ForgeChange, type ForgePull, isSignInForgeFailure } from "../forge";
+import type { ReviewerAccess } from "../forge/forge";
 import type { EmittedAction } from "../session/tools";
 import type { ChangeChecks } from "./changeChecks";
 import type { ChangeContext } from "./changeContext";
@@ -39,20 +40,29 @@ export class ReviewMenu {
    * The Request review menu's action for a merge card of the task's own open
    * pull request, which the window draws as a menu and sends its picks on
    * `inf:cards:request-review`, so it is never a card choice. None when the
-   * change is another's or its number is not recorded.
+   * change is another's, its number is not recorded, or its host cannot ask
+   * and check reviewers yet (GitHub first).
    */
-  action(taskId: string, merge: MergeEffect): EmittedAction | undefined {
+  actions(taskId: string, merge: MergeEffect, mode: string): EmittedAction[] {
     const number = this.context.options.tasks.get(taskId)?.delivery?.prNumber;
-    if (merge.review || number === undefined) return undefined;
-    return {
-      id: "request-review",
-      label: m.mergeReviewMenu(),
-      effect: { kind: "host", op: REQUEST_REVIEW_OP, arg: String(number) },
-    };
+    if (mode !== "merge-pr" || merge.review || number === undefined) return [];
+    const located = this.context.locate(taskId);
+    if ("said" in located) return [];
+    const { forge } = located;
+    if (!forge.pull || !forge.requestReviewers || !forge.reviewerAccess) return [];
+    return [
+      {
+        id: "request-review",
+        label: m.mergeReviewMenu(),
+        menu: "review",
+        effect: { kind: "host", op: REQUEST_REVIEW_OP, arg: String(number) },
+      },
+    ];
   }
 
   /** What `suggest` tells the crewmate; a failed check says so instead of failing the card. */
-  async told(taskId: string, given: readonly ReviewerSuggestion[]): Promise<string[]> {
+  async told(taskId: string, given?: readonly ReviewerSuggestion[]): Promise<string[]> {
+    if (!given) return [];
     try {
       return (await this.suggest(taskId, given)).told;
     } catch (caught) {
@@ -131,14 +141,31 @@ export class ReviewMenu {
   async view(taskId: string, number: number): Promise<ReviewMenuView> {
     const read = await this.read(taskId, number);
     if ("refusal" in read) return { draft: false, from: "host", items: [], refusal: read.refusal };
-    const { change, pull } = read;
+    const { forge, change, pull } = read;
     const asked = askedOf(pull);
     const kept = this.context.options.tasks.get(taskId)?.delivery?.reviewMenu;
     const crew = kept?.number === number ? kept.suggestions : [];
     const isAsked = (login: string) => asked.some((name) => sameLogin(name, login));
-    const items: ReviewMenuItem[] = crew.length
-      ? crew.map((entry) => ({ login: entry.login, why: entry.why, asked: isAsked(entry.login) }))
-      : hostNames(pull).map((login) => ({ login, asked: isAsked(login) }));
+    const items: ReviewMenuItem[] = crew.map((entry) => ({
+      login: entry.login,
+      why: entry.why,
+      asked: isAsked(entry.login),
+    }));
+    // Without the crewmate's list the menu offers the host's own names, checked as able like a suggestion.
+    const fallback = crew.length
+      ? []
+      : hostNames(pull).filter((name) => !(pull.author && sameLogin(name, pull.author)));
+    let able: Record<string, ReviewerAccess> = {};
+    try {
+      if (fallback.length) able = (await forge.reviewerAccess?.(fallback)) ?? {};
+    } catch {
+      able = {};
+    }
+    for (const login of fallback)
+      if (isAsked(login) || able[login] === "able") items.push({ login, asked: isAsked(login) });
+    // People already asked stay in the list, ticked and dim.
+    for (const login of asked)
+      if (!items.some((item) => sameLogin(item.login, login))) items.push({ login, asked: true });
     return {
       draft: change.draft === true || pull.readiness === "draft",
       from: crew.length ? "crew" : "host",
@@ -148,13 +175,17 @@ export class ReviewMenu {
 
   /**
    * The captain's press: mark a draft ready, then ask each person. Every
-   * login is checked again as able and not the author, so a handle typed
-   * under Someone else passes the same rule as a suggestion.
+   * login is checked again as able, not the author and not yet asked, before
+   * anything is written, so a handle typed under Someone else passes the
+   * same rule as a suggestion. `current` says whether the card the press
+   * came from is still the offer; it is read again right before each write.
+   * Only people the host reads back as asked are reported.
    */
   async request(
     taskId: string,
     number: number,
     logins: readonly string[],
+    current: () => boolean = () => true,
   ): Promise<RequestReviewResult> {
     const refuse = (refusal: string): RequestReviewResult => ({ requested: [], refusal });
     const read = await this.read(taskId, number);
@@ -162,6 +193,10 @@ export class ReviewMenu {
     const { forge, change, pull } = read;
     if (!forge.requestReviewers || !forge.reviewerAccess)
       return refuse(m.mergeReviewHostCannot({ place: forge.place ?? "" }));
+    const tasks = this.context.options.tasks;
+    const recorded = tasks.get(taskId)?.delivery?.headSha;
+    if (!current() || (recorded && pull.headSha !== recorded))
+      return refuse(m.mergeReviewCardOld());
     const picks: string[] = [];
     for (const login of logins)
       if (!picks.some((pick) => sameLogin(pick, login))) picks.push(login);
@@ -185,29 +220,29 @@ export class ReviewMenu {
     } catch (caught) {
       return refuse(m.mergeReviewFailed({ message: messageOf(caught) }));
     }
-    const draft = change.draft === true || pull.readiness === "draft";
-    if (able.length === 0 && !draft)
+    // Nothing changes on the host unless someone new can be asked.
+    if (able.length === 0)
       return refuse(problems.length ? problems.join(" ") : m.mergeReviewNothingNew());
+    const draft = change.draft === true || pull.readiness === "draft";
     if (draft && !forge.markReady)
       return refuse(m.mergeReviewHostCannot({ place: forge.place ?? "" }));
-    // The press is the consent; no other hold waits here.
-    const send = () => undefined;
+    // The press is the consent; what can still change is whether the offer stands.
+    const send = () => {
+      if (!current()) throw new Error(m.mergeReviewCardOld());
+    };
+    let listed: string[] = [];
     try {
       if (draft) await forge.markReady?.(change, send);
+      listed = await forge.requestReviewers(change, able, send);
     } catch (caught) {
-      return refuse(m.mergeReviewFailed({ message: messageOf(caught) }));
-    }
-    let requested: string[] = [];
-    try {
-      if (able.length) requested = await forge.requestReviewers(change, able, send);
-    } catch (caught) {
-      // The draft is ready already: read it again so the card shows that.
+      // A draft made ready before the failure stays ready: read it again so the card shows that.
       await this.observe(taskId, forge, number);
       return refuse(m.mergeReviewFailed({ message: messageOf(caught) }));
     }
     const after = await this.observe(taskId, forge, number);
-    const who = requested.length ? requested : able;
-    const tasks = this.context.options.tasks;
+    const outstanding = after?.requested ?? listed;
+    const who = able.filter((login) => outstanding.some((name) => sameLogin(name, login)));
+    if (who.length === 0) return refuse(m.mergeReviewNotListed({ place: forge.place ?? "" }));
     tasks.delivery.recordChangeEvidence(taskId, {
       reviewMenu: {
         number,
@@ -265,7 +300,9 @@ function messageOf(caught: unknown): string {
 
 /** The people the host lists as asked and not yet answered. */
 function askedOf(pull: ForgePull): string[] {
-  return (pull.review?.waitsOn ?? []).filter((who) => !who.team).map((who) => who.name);
+  return (
+    pull.requested ?? (pull.review?.waitsOn ?? []).filter((who) => !who.team).map((who) => who.name)
+  );
 }
 
 /** Who the host would ask when the crewmate named no one: its code owners and asked reviewers. */
