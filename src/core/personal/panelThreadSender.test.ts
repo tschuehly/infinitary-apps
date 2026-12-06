@@ -162,7 +162,9 @@ describe("approved native panel send", () => {
       if (!message) throw new Error("The accepted reply was not recorded");
       expect(message.text).toBe("  Which edition is this?  ");
       expect(message.notes?.[0]?.row).toEqual(input.row);
-      expect(h.cardDrafts.read().find((draft) => draft.cardId === binding.card)?.words).toBe("");
+      const acceptedDraft = h.cardDrafts.read().find((draft) => draft.cardId === binding.card);
+      expect(acceptedDraft?.words).toBe("");
+      expect(acceptedDraft?.notes ?? []).toEqual([]);
       const lane = h.inbox.get(first.delivery.inboxId);
       expect(lane?.recipient).toBe("reader-task");
       expect(lane?.facts).toMatchObject({

@@ -152,11 +152,12 @@ export class CardDrafts {
       )
     )
       return { refused: "closed" };
-    const notes = draft.notes.map((note) => {
+    const notes = draft.notes.flatMap((note) => {
       if (note.panelDelivery?.requestId !== requestId || note.panelDelivery.bindingId !== bindingId)
-        return note;
+        return [note];
+      if (accepted) return [];
       const { panelDelivery: _pending, ...rest } = note;
-      return rest;
+      return [rest];
     });
     return this.write(
       cardId,
