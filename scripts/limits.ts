@@ -55,6 +55,11 @@ const physical = (way: string): LimitEntry => ({ rests: "physical limit", way })
 
 /** Each limit that rests on a fact, consent or a physical limit, by file, with its way out. */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
+  "src/core/orchestrator/wakeTiming.ts": {
+    MAX_MARKS: physical(
+      "the opt-in in-memory diagnostic clears its marks at 2,048; a longer measurement reads them before the buffer clears",
+    ),
+  },
   "src/shared/planParts.ts": {
     PLAN_PART_GOAL_MAX: record(
       "shorten the part's goal to 2,000 characters or fewer, named in emit_card's parts description and its refusal",
