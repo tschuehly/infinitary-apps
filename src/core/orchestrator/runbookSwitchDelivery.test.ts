@@ -6,7 +6,7 @@ import { Runbooks } from "../runbooks/runbooks";
 import { openInMemoryDatabase } from "../storage/db";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { SettingsStore } from "../storage/settingsStore";
-import { currentRunbookRows } from "./firstmateLane";
+import { currentRunbookPending, currentRunbookRows } from "./firstmateLane";
 import { runbookSwitchRef } from "./runbookSwitchWakes";
 import { renderWake } from "./wakes";
 
@@ -82,6 +82,17 @@ it("keeps replacement and rapid transitions while withholding unreadable state",
     db.prepare("UPDATE settings SET value = ? WHERE key = ?").run("{", "runbooks");
     expect(currentRunbookRows(rows, inbox, books)).toEqual([]);
     expect(inbox.pending(FIRSTMATE_RECIPIENT, Date.now())).toHaveLength(4);
+    const held = rows[0]?.facts;
+    if (!held || held.kind !== "runbook-switch") throw new Error("Missing switch wake");
+    for (let n = 0; n < 21; n++)
+      inbox.enqueue(FIRSTMATE_RECIPIENT, { facts: held }, `held-${n}`, "agent");
+    const other = inbox.enqueue(
+      FIRSTMATE_RECIPIENT,
+      "A separate operational wake",
+      "other",
+      "agent",
+    );
+    expect(currentRunbookPending(inbox, Date.now(), books).map((row) => row.id)).toEqual([other]);
   } finally {
     db.close();
   }

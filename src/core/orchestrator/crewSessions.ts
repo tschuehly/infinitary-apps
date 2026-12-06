@@ -21,6 +21,7 @@ import { parseAccountKey } from "../placed/placedAccounts";
 import { sameModel } from "../placed/placedSpecs";
 import { namedPremiumUnasked, programCaptainModel } from "../program/programScript";
 import type { PiModelRef } from "../routing/routingEngine";
+import { crewRunbookText } from "../runbooks/runbooks";
 import { summaryCompaction } from "../session/compaction";
 import {
   type ConversationFacts,
@@ -58,7 +59,6 @@ import {
 } from "./crewSession";
 import type { ResumeAccount } from "./crewSupervisorOptions";
 import { CrewTurn } from "./crewTurn";
-import { runbookTextFor } from "./promptContext";
 import { reopenedOn } from "./reopenedOn";
 import { describeStatus } from "./settleService";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
@@ -219,7 +219,7 @@ export class CrewSessions {
       const served = this.core.options.runbooks.crew(
         this.core.briefs.runbookFacts(task.id, briefed.procedure, binding.backend),
       );
-      Object.assign(briefed, { runbookText: runbookTextFor(this.core, task.id, served) });
+      Object.assign(briefed, { runbookText: crewRunbookText(served) });
       runbookSkills = served.skills;
       // The host's wakes follow what this conversation was told (docs/forge.md,
       // "Comments on a pull request"); a task never told of one keeps no fact.

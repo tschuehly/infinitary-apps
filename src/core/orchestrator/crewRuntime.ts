@@ -311,6 +311,8 @@ export type TaskRuntime = {
    * current set. Kept in memory, so a restart of this app sends them once.
    */
   directions?: HeldDirections;
+  /** The live runbook state this conversation has actually read. */
+  runbookStates?: HeldDirections;
   /** A fold of this conversation its next input still tells (`crewFolds.ts`). */
   fold?: FoldToTell;
   /** The fold line steered into the running turn, which a turn's end never hands back as guidance. */

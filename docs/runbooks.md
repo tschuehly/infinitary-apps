@@ -39,7 +39,7 @@ For an effective switch change, including a replacement, the saved state and a t
 A no-op creates no transition; a failed write creates neither the state change nor its wake.
 Before the first mate receives a wake, the host re-reads both the switch and its latest transition identity; an unavailable state stays unread, and an older edge is marked stale even when the switch has returned to the same value.
 Applicable active crew conversations receive current on or off guidance on their next safe turn, without interrupting a command or starting a parked task; newly opened conversations receive the same state.
-The current applicable state is composed again on later inputs, including resumed conversations, so it supersedes earlier guidance after a switch or context fold.
+The current applicable state is served when it changes or has not been read, and again after a fold or conversation reopen; computers that cannot report folds receive it on each turn.
 A switch supplies guidance, not an approval or a released hold.
 No procedure is refused for exceeding the core budget.
 

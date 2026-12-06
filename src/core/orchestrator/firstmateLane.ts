@@ -55,6 +55,24 @@ export function currentRunbookRows(
   });
 }
 
+/** Select a full page of readable wakes without letting held switch rows anchor the lane. */
+export function currentRunbookPending(
+  inbox: InboxStore,
+  now: number,
+  runbooks?: Runbooks,
+): InboxRow[] {
+  const selected: InboxRow[] = [];
+  let afterId = 0;
+  while (selected.length < 20) {
+    const page = inbox.pending(FIRSTMATE_RECIPIENT, now, { limit: 20, afterId });
+    if (!page.length) break;
+    selected.push(...currentRunbookRows(page, inbox, runbooks));
+    afterId = page[page.length - 1]?.id ?? afterId;
+    if (page.length < 20) break;
+  }
+  return selected.slice(0, 20);
+}
+
 /** Whether a batch of inbox rows carries a message the captain typed, not only a choice. */
 function captainTypedIn(rows: readonly InboxRow[]): boolean {
   return rows.some((row) => row.origin === "captain" && row.facts?.kind === "captain-turn");
@@ -171,7 +189,7 @@ export class FirstmateLane {
   async drainInbox(): Promise<void> {
     if (this.host.disposed() || this.host.running()) return;
     const now = this.host.now();
-    const rows = this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, now, { limit: 20 });
+    const rows = currentRunbookPending(this.host.options.inbox, now, this.host.options.runbooks);
     const oldest = rows[0];
     if (!oldest) return;
     const waited = now - oldest.createdAt;
@@ -213,11 +231,7 @@ export class FirstmateLane {
     // Admission, the instructions served or a cut turn may have queued a
     // wake of their own: the batch is read after it.
     const served = this.host.pictures.serve(
-      currentRunbookRows(
-        this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, this.host.now(), { limit: 20 }),
-        this.host.options.inbox,
-        this.host.options.runbooks,
-      ),
+      currentRunbookPending(this.host.options.inbox, this.host.now(), this.host.options.runbooks),
       admitted,
     );
     const pending = served.rows;

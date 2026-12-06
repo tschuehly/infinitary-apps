@@ -3,7 +3,6 @@ import { FIRST_REQUEST_ID, orderFrameBytes, shortestChannel } from "../connectio
 import { renderDirections } from "../knowledge/directions";
 import { capWithOverflow } from "../overflow";
 import { promptOrderArgs } from "../placed/placedSession";
-import { crewRunbookText, type Runbooks } from "../runbooks/runbooks";
 import { SESSION_COMPACTION, summaryCompaction } from "../session/compaction";
 import type { SessionCompaction } from "../session/session";
 import { INBOX_ATTEMPT_MAX } from "../storage/inboxStore";
@@ -43,6 +42,7 @@ export type PromptParts = {
   laneIds: readonly number[];
   ids: readonly number[];
   directions?: string;
+  runbooks?: string;
   assignment?: string;
 };
 
@@ -70,12 +70,21 @@ export function liveRunbookGuidance(core: CrewCore, taskId: string): string | un
   ].join("\n\n");
 }
 
-export function runbookTextFor(
+export function runbookStatesFor(
   core: CrewCore,
   taskId: string,
-  served: ReturnType<Runbooks["crew"]>,
-): string {
-  return [crewRunbookText(served), liveRunbookGuidance(core, taskId)].filter(Boolean).join("\n\n");
+  task: TaskRuntime | undefined,
+): string | undefined {
+  const block = liveRunbookGuidance(core, taskId);
+  if (!block) return undefined;
+  return servesDirections(
+    task?.runbookStates,
+    task?.session?.sessionId,
+    block,
+    core.facts.foldsHeard(taskId),
+  )
+    ? block
+    : undefined;
 }
 
 /**
@@ -97,8 +106,7 @@ export function composePrompt(
   // told now, so its answerer does not answer it twice ("Shared cards").
   for (const answered of answeredWhileQueued(core, parts.laneIds)) served += `\n\n${answered}`;
   if (parts.directions) served += `\n\n${parts.directions}`;
-  const runbooks = liveRunbookGuidance(core, taskId);
-  if (runbooks) served += `\n\n${runbooks}`;
+  if (parts.runbooks) served += `\n\n${parts.runbooks}`;
   // A request already in this prompt's guidance is served there once.
   // Only other pending requests need the recovery-context snapshot.
   const pending = core.facts.pendingRequestsBeside(taskId, parts.ids);
@@ -124,7 +132,7 @@ export type Remark = { mark: number; scope?: string };
  * there unsent. A running turn that takes steers
  * takes the row as a native steer, its line alone (`CrewWatch.sweepTaskLane`); otherwise the next
  * prompt carries it, with a started task in the backlog's lead, a renewed conversation's reason, a
- * report the last turn kept, a fold still to tell, the directions, the other pending requests, the
+ * report the last turn kept, a fold still to tell, the directions and live runbook states when due, the other pending requests, the
  * review assignment and the home's summary rule. Read without claiming, telling or writing
  * anything. A task with no open conversation is weighed as its reopen serves it: the directions
  * again, and the fold its record still holds untold (`CrewSessions.foldToTellOnOpen`); a review
@@ -192,6 +200,7 @@ export function candidateFrameBytes(
       laneIds: [id],
       ids,
       directions: directionsFor(core, taskId, task),
+      runbooks: runbookStatesFor(core, taskId, task),
       assignment: task?.servedAssignment,
     },
     true,

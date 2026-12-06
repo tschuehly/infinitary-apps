@@ -80,6 +80,18 @@ it("keeps an unread change through a fold and serves current state on reopen", a
     crew.finishPrompt();
     await tick();
     expect(crew.promptCalls.at(-1)).toContain("Field session OFF: stop recording field notes.");
+    crew.emit({ type: "request_started" });
+    crew.finishPrompt();
+    await tick();
+    await h.supervisor.steer.steerCrewmate(taskId, "Check the equipment count.");
+    await tick();
+    expect(crew.promptCalls.at(-1)).not.toContain("Field session OFF: stop recording field notes.");
+    crew.emit({ type: "context_compacted" });
+    crew.finishPrompt();
+    await tick();
+    await h.supervisor.steer.steerCrewmate(taskId, "Report the equipment count.");
+    await tick();
+    expect(crew.promptCalls.at(-1)).toContain("Field session OFF: stop recording field notes.");
     crew.finishPrompt();
     await tick();
     await h.supervisor.disposeAll();

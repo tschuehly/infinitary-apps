@@ -81,6 +81,7 @@ The first runbook that is on and declares `naming` decides; with none on, no nam
 Parse the manifest, check its declared files and folders exist inside the runbook, and read the final guidance and skill back.
 A new personal runbook is on when the app next reads it, because the captain asked for it; it appears under Yours in Settings → Runbooks.
 Only when the captain wants it to start off, as an experiment to try later, add `"startsOff": true` to the manifest; it then stays off until they ask the first mate to turn it on.
+For live switch updates, add `"liveSwitch": { "transition": "transition.md", "on": "on.md", "off": "off.md" }` with three contained guidance files. The transition file tells the first mate how to handle a switch change; the on and off files give crew self-contained current-state guidance at a safe turn. The switch itself grants no permission.
 No install or extra activation is needed for a new personal folder, and its files are not replaced by app updates.
 An invalid folder shows its reason under Yours and supplies no guidance until repaired.
 The first mate receives guidance at its next idle boundary, and new crew conversations receive their selected guidance and skills.

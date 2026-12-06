@@ -610,7 +610,7 @@ export class InboxStore {
   pending(
     recipient: string,
     now = this.now(),
-    options: { maxAttempts?: number; limit?: number } = {},
+    options: { maxAttempts?: number; limit?: number; afterId?: number } = {},
   ): InboxRow[] {
     const rows = this.db
       .prepare(
@@ -618,12 +618,14 @@ export class InboxStore {
          WHERE recipient = ? AND delivered_at IS NULL AND escalated_at IS NULL AND stuck_at IS NULL
            AND (next_attempt_at IS NULL OR next_attempt_at <= ?)
            ${options.maxAttempts !== undefined ? "AND attempts < ?" : ""}
+           AND id > ?
          ORDER BY id LIMIT ?`,
       )
       .all(
         recipient,
         now,
         ...(options.maxAttempts !== undefined ? [options.maxAttempts] : []),
+        options.afterId ?? 0,
         options.limit ?? INBOX_PENDING_LIMIT,
       ) as Row[];
     return rows.map(fromRow);

@@ -43,7 +43,7 @@ import { JOB_BOUND_MS } from "./idleLadder";
 import { type BriefPart, briefText } from "./intentBrief";
 import { checkBackAsk, checkBackAskOnce } from "./jobWakes";
 import { outageFailedWake, stuckWake } from "./outageWakes";
-import { BACKLOG_STEER_LINE, composePrompt, directionsFor } from "./promptContext";
+import * as promptContext from "./promptContext";
 import { closingWords } from "./readerData";
 import { implausibleReport } from "./reportPlausibility";
 import { sortReport } from "./reportSort";
@@ -232,8 +232,8 @@ export class CrewTurns {
     const fold = this.core.sessions.foldToTell(task);
     let laneText = text;
     let laneImages = images;
-    const compose = (directions?: string, assignment?: string) =>
-      composePrompt(this.core, task.id, {
+    const compose = (directions?: string, assignment?: string, runbooks?: string) =>
+      promptContext.composePrompt(this.core, task.id, {
         label: task.key || task.id,
         ...(leading.length > 0 ? { leading: laneTurnText(leading) } : {}),
         ...(kept !== undefined ? { kept } : {}),
@@ -242,20 +242,18 @@ export class CrewTurns {
         laneIds,
         ids,
         directions,
+        runbooks,
         assignment,
       });
     try {
-      // The one place a crewmate is told its project's directions: the
-      // brief holds none, so a first turn carries them once, and a brief
-      // served again to a new conversation carries no stale copy. A later
-      // turn carries them only when its conversation does not hold the
-      // current set (`crewDirections.ts`).
-      const directions = directionsFor(this.core, task.id, task);
+      // Briefs hold no project directions; send them when the conversation has not read the current set.
+      const directions = promptContext.directionsFor(this.core, task.id, task);
+      const runbooks = promptContext.runbookStatesFor(this.core, task.id, task);
       const assignment = await this.core.refreshReview(task, ids);
       // A limit saved while the review refreshed counts too: nothing is handed over yet.
       if (boundLeftOut(this.core, task.id, task.accountId)) throw new UseOnRefusal(task.id);
       task.servedAssignment = assignment;
-      let { served, lane } = compose(directions, assignment);
+      let { served, lane } = compose(directions, assignment, runbooks);
       // The rows it delivers name the turn, so a conversation on another
       // computer starts it once however often it is asked.
       let order = laneOrder(ids);
@@ -275,7 +273,7 @@ export class CrewTurns {
         const lines = laneTurnText(rows);
         laneText = options.lead ? `${options.lead}\n\n${lines}` : lines;
         laneImages = this.core.facts.rowPictures(task.id, rows).images;
-        ({ served, lane } = compose(directions, assignment));
+        ({ served, lane } = compose(directions, assignment, runbooks));
         order = laneOrder(ids);
       }
       // This computer is being updated: the turn never reaches its model,
@@ -288,6 +286,8 @@ export class CrewTurns {
       const conversation = task.session?.sessionId;
       if (directions && conversation)
         task.directions = handedDirections(conversation, directions, served);
+      if (runbooks && conversation)
+        task.runbookStates = handedDirections(conversation, runbooks, served);
       if (fold && task.fold) task.fold = handedFold(task.fold, served);
       task.turnedIn = conversation;
       // Kept guidance is noted delivered once the session took it. A session on another computer
@@ -1557,7 +1557,7 @@ export class CrewTurns {
     }
     const ids = this.deliverRows(task.id, rows);
     const text = laneTurnText(rows);
-    const lead = backlog ? BACKLOG_STEER_LINE : undefined;
+    const lead = backlog ? promptContext.BACKLOG_STEER_LINE : undefined;
     void this.runTurn(task, lead ? `${lead}\n\n${text}` : text, ids, pictures.images, {
       announce,
       rows,
