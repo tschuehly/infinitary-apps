@@ -9,7 +9,7 @@
  * folder.
  */
 
-import { MERGE_ANYWAY_ACTION, withAnythingElse } from "@shared/cards";
+import { MERGE_ANYWAY_ACTION, MERGE_HELD_MARK, withAnythingElse } from "@shared/cards";
 import {
   CHECKS_ABSENT_WORDS,
   CHECKS_NOT_REPORTED_WORDS,
@@ -24,6 +24,7 @@ import {
   softHoldWords,
   standingOverrideWords,
 } from "@shared/holds";
+import * as m from "@shared/i18n/messages.generated";
 import {
   CHECK_WORDS,
   MERGE_ANYWAY_WORDS,
@@ -248,7 +249,7 @@ describe("CrewSupervisor", () => {
         expect(h.authorization()?.waiting).toBeUndefined();
       });
 
-      it("keeps the wait's words on a card whose version the pull request has moved past, though his words pass the checks for the task", async () => {
+      it("holds Merge and keeps the wait's words on a card whose version the pull request has moved past, though his words pass the checks for the task", async () => {
         const h = await approved();
         h.supervisor.overrides.declareOverride(h.taskId, {
           words: "The failing check is the flaky one; merge it anyway.",
@@ -259,7 +260,13 @@ describe("CrewSupervisor", () => {
         h.forge.states = ["failure"];
         await h.declare({});
         expect(h.tasks.get(h.taskId)?.delivery).toMatchObject({ headSha: "fixed0004", ci: "red" });
-        await vi.waitFor(() => expect(mergeLabelOf(h)).toBe(MERGE_WORDS.afterFixing));
+        // INA-51: once the pull request moves past a legacy card's offered head,
+        // Merge is taken off the card; the label reading itself still keeps wait words.
+        await vi.waitFor(() => expect(mergeLabelOf(h)).toBeUndefined());
+        const held = h.cards().find((card) => card.id === h.card.id);
+        expect(held?.body).toContain(MERGE_HELD_MARK);
+        expect(held?.body).toContain(m.mergeHeldPushed());
+        expect(h.supervisor.cardActions.merges.mergeLabel(h.card)).toBe(MERGE_WORDS.afterFixing);
       });
 
       const anywayOf = (h: Awaited<ReturnType<typeof approved>>) =>
@@ -507,7 +514,13 @@ describe("CrewSupervisor", () => {
           ci: "pending",
           checks: { items: [], absenceDeclared: false },
         });
-        await vi.waitFor(() => expect(mergeLabelOf(h)).toBe(MERGE_WORDS.whenChecksPass));
+        // INA-51: h.card was offered at APPROVED and is behind NO_CI, so Merge is held
+        // until revised; the label reading itself still reads Merge when checks pass.
+        await vi.waitFor(() => expect(mergeLabelOf(h)).toBeUndefined());
+        const held = h.cards().find((card) => card.id === h.card.id);
+        expect(held?.body).toContain(MERGE_HELD_MARK);
+        expect(held?.body).toContain(m.mergeHeldPushed());
+        expect(h.supervisor.cardActions.merges.mergeLabel(h.card)).toBe(MERGE_WORDS.whenChecksPass);
       };
 
       it("registers the crew's own-pull absence declaration or refuses it in words, and the no-CI card then goes up (INF-1955)", async () => {
@@ -532,15 +545,23 @@ describe("CrewSupervisor", () => {
           mergeReviews: [{ number: 7, headSha: NO_CI }],
         });
         expect(delivery && currentCheckStatus(delivery)).toBe("green");
-        await vi.waitFor(() => expect(mergeLabelOf(h)).toBe(MERGE_WORDS["merge-pr"]));
+        // The older card at APPROVED stays held behind NO_CI while its strip updates.
+        await vi.waitFor(() =>
+          expect(h.cards().find((card) => card.id === h.card.id)?.body).toContain(
+            CHECKS_ABSENT_WORDS,
+          ),
+        );
+        expect(mergeLabelOf(h)).toBeUndefined();
         const body = h.cards().find((card) => card.id === h.card.id)?.body ?? "";
-        expect(body).toContain(CHECKS_ABSENT_WORDS);
         expect(body).not.toContain(CHECKS_NOT_REPORTED_WORDS);
-        // The offer goes up now, and nothing failed, so no Merge anyway.
+        // The offer at NO_CI goes up now with Merge the pull request and no Merge anyway.
         await repairTurn(h, async () => {
           await expect(h.emit("The no-CI change is ready")).resolves.toContain("card-");
         });
         const card = h.cards().find((entry) => entry.title === "The no-CI change is ready");
+        expect(card?.actions.find((action) => action.id === "merge")?.label).toBe(
+          MERGE_WORDS["merge-pr"],
+        );
         expect(card?.actions.some((action) => action.passes === "checks")).toBe(false);
         expect(h.forge.merges).toEqual([]);
       });
