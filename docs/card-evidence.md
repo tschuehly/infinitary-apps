@@ -47,6 +47,7 @@ The seven kinds:
 ### Lifecycles and offers
 
 `CardEvidence.stamp` gives a card a `lifecycleId` when it is not on the stack, and a new `offerId` when its content fingerprint (sha256 over author, title, meta, model, body, actions, pictures, width, and the live attachment, where its task runs, and a declared asking, design-only or continues fact when it has them) changes.
+When the previous card was held behind its change (`HELD_LINE`), `stamp` also compares the unheld body (without the host's held banner or merge-closes line) and restored merge actions against the incoming card, so an unchanged re-emission at a moved head keeps its `offerId` and continues to trigger ambiguous-offer detection.
 A card id reused after it left starts a new lifecycle that names its predecessor, so a reopen never rewrites an earlier episode.
 The two ids ride the card snapshot to the shell and are persisted on the row (`cards.lifecycle_id`, `cards.offer_id`), so a restart resumes the same lifecycle.
 

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "legacy-merge-card-pushed-head",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Merge cards without a saved story hold Merge after a newer push",
+      "body": "When a newer version was pushed to a pull request while a merge card written without a saved story was still open, the card kept offering Merge and could record approval for the older version. The app now takes Merge off the card, shows the newer-version notice, asks the task's author to update the card, and refuses stale clicks or automatic merges until the updated card goes up.",
+      "noPicture": "The newer-version banner looks the same as on other merge cards; this fix only brings merge cards without a saved story under the same pushed-version hold.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

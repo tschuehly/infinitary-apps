@@ -370,14 +370,24 @@ export class CardService {
     // The redraw or wake writes, so it runs once this read is over, and once
     // per card and reading: what it writes runs this pass again.
     const tell = this.host.mergeFellBehind;
+    const readings = new Map<string, string>();
     for (const [id, behind] of fellBehind) {
       const reading = `${behind.why}:${behind.shown}:${behind.current}:${behind.newest}:${behind.published}`;
       if (this.toldBehind.get(id) === reading) fellBehind.delete(id);
-      else this.toldBehind.set(id, reading);
+      else {
+        this.toldBehind.set(id, reading);
+        readings.set(id, reading);
+      }
     }
     if (tell && fellBehind.size > 0)
       queueMicrotask(() => {
-        for (const [id, behind] of fellBehind) if (this.cards.has(id)) tell(id, behind);
+        for (const [id, behind] of fellBehind)
+          if (
+            this.cards.has(id) &&
+            tell(id, behind) === false &&
+            this.toldBehind.get(id) === readings.get(id)
+          )
+            this.toldBehind.delete(id);
       });
   }
 

@@ -28,6 +28,7 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import type { MergeAuthorization } from "../storage/taskRecords";
 import { seedProject } from "../workspace/seedProject";
 import { CardChoiceUnavailableError } from "./cardActions";
 
@@ -301,5 +302,65 @@ describe("legacy authored merge cards behind a pushed head (INA-51)", () => {
     expect(revised.body).not.toContain(MERGE_HELD_MARK);
     expect(merges(revised)).toHaveLength(1);
     expect(heard(at.crewmate)).not.toContain(`Your merge card ${shown.id}`);
+  });
+
+  it("skips waking while a standing approval covers the newer head, and wakes once if that approval is revoked", async () => {
+    const at = await legacyDirectPr();
+    const shown = await at.emitLegacy("The meter reads on time at commit A.");
+
+    const standing: MergeAuthorization = {
+      version: 1,
+      id: "auth-head-b",
+      generation: 1,
+      issuer: "captain",
+      at: Date.now(),
+      card: {
+        id: "other-card",
+        lifecycleId: "other-lifecycle",
+        offerId: "other-offer",
+        actionId: "merge",
+        interactionId: "gesture-head-b",
+      },
+      target: {
+        repoId: "repo-meter",
+        host: "github.com",
+        owner: "octo",
+        name: "meter",
+        prNumber: 58,
+        branch: "inf/meter",
+        delivery: "direct-pr",
+        method: "squash",
+      },
+      approvedHead: HEAD_B,
+      lineage: [],
+      proceedWithOpen: false,
+      status: "standing",
+    };
+    seedDelivery(at.tasks, at.taskId, {
+      headSha: HEAD_B,
+      prNumber: 58,
+      ci: "pending",
+      mergeAuthorization: standing,
+    });
+    await tick();
+
+    // Merge is still taken off the stale card, but no wake interrupts the kept merge.
+    const held = at.cards().find((entry) => entry.id === shown.id);
+    expect(merges(held)).toEqual([]);
+    expect(held?.body).toContain(MERGE_HELD_MARK);
+    expect(heard(at.crewmate)).not.toContain(`Your merge card ${shown.id}`);
+
+    // Once the standing approval is revoked at the same head, the skipped reading retries once.
+    seedDelivery(at.tasks, at.taskId, {
+      mergeAuthorization: { ...standing, status: "revoked", endedAt: Date.now() },
+    });
+    await tick();
+
+    expect(heard(at.crewmate)).toContain(
+      `Your merge card ${shown.id} shows ${HEAD_A.slice(0, 7)}, and the pull request is at ${HEAD_B.slice(0, 7)} now.`,
+    );
+    seedDelivery(at.tasks, at.taskId, { ci: "green" });
+    await tick();
+    expect(heard(at.crewmate).split("Your merge card").length - 1).toBe(1);
   });
 });

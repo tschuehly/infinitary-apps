@@ -1184,17 +1184,18 @@ export class CrewSupervisor {
    * since its words are its own. A newer story at the same version is only
    * redrawn: the click it keeps needs no one woken.
    */
-  private mergeFellBehind(cardId: string, behind: MergeBehind): void {
+  private mergeFellBehind(cardId: string, behind: MergeBehind): boolean {
     const card = this.cards.get(cardId);
     const record = card?.taskId ? this.options.tasks.get(card.taskId) : undefined;
-    if (!card || !record || TaskService.isClosed(record)) return;
+    if (!card || !record || TaskService.isClosed(record)) return false;
     // The card can become current before this microtask runs (for instance,
     // emit_card reading a pushed head right before updating its own card),
     // or a standing merge approval can already cover the version it moved to
-    // (where show_merge_card would be refused anyway and a wake would block
-    // the merge).
+    // (where a new card would be refused anyway and a wake would block the
+    // kept merge). Returning false lets CardService retry if that approval
+    // is later withdrawn at the same version.
     const now = this.cardActions.merges.mergeBehind(card, record);
-    if (!now || coveringApproval(record, now.current)) return;
+    if (!now || coveringApproval(record, now.current)) return false;
     behind = now;
     const crewmate = !card.id.startsWith(FIRSTMATE_CARD_PREFIX);
     const tell = () => {
@@ -1207,6 +1208,7 @@ export class CrewSupervisor {
     };
     const runtime = crewmate ? this.tasks.get(record.id) : undefined;
     if (!runtime || !this.crewmateCards.redrawBehind(runtime, card, behind, tell)) tell();
+    return true;
   }
 
   /** Called after the atomic record edit; never dispatches or restarts work. */

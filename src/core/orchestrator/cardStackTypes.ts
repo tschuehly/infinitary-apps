@@ -66,9 +66,11 @@ export type CardServiceHost = {
   /**
    * A merge card the strip's pass read behind its change (INF-4031): the
    * host redraws it at the current story or wakes its author. Called after
-   * the pass, never inside the task read it runs in.
+   * the pass, never inside the task read it runs in. Returning false means
+   * the reading was skipped (for example while a standing approval covers
+   * the newer version), so the pass retries if that state changes.
    */
-  mergeFellBehind?(cardId: string, behind: MergeBehind): void;
+  mergeFellBehind?(cardId: string, behind: MergeBehind): boolean | undefined;
   /**
    * Whether a story note stays off the stack until its task's merge has a
    * result (INF-2533): the task merges on its own, is open, and its change
