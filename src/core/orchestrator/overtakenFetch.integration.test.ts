@@ -117,7 +117,13 @@ describe("a fetch another fetch overtook", () => {
     const { repo } = await repos.setup({ kind: "init", name: "elsewhere" });
     repos.configure(repo.id, { origin: "https://github.com/octo/elsewhere.git" });
     git(repo.path, "remote", "add", "origin", bare);
-    git(repo.path, "fetch", "--quiet", "origin", `${git(bare, "rev-parse", "main~1")}:refs/remotes/origin/main`);
+    git(
+      repo.path,
+      "fetch",
+      "--quiet",
+      "origin",
+      `${git(bare, "rev-parse", "main~1")}:refs/remotes/origin/main`,
+    );
     const packed = whilePacking(root, anotherFetch(root, repo.path));
 
     const opened = await service.publication.open("ab12cd34", {

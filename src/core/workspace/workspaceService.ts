@@ -158,7 +158,6 @@ export type WorkspaceServiceOptions = {
   knownHosts?: () => readonly KnownForgeHost[];
 };
 
-
 /** A cold online install of a large monorepo fits comfortably; a hang does not. */
 const INSTALL_TIMEOUT_MS = 10 * 60 * 1000;
 
