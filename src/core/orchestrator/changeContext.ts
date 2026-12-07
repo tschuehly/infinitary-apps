@@ -58,9 +58,11 @@ export type ChangeDeliveryOptions = {
   /**
    * Reads a version's change reading in a folder, bringing the default
    * branch up to date first when it may be stale (`taskChangeReader`);
-   * absent in tests, which read as last fetched.
+   * absent in tests, which read as last fetched. Its fetch queue takes this
+   * owner's own fetches too (`fetchInTurn`).
    */
-  workspace?: Pick<WorkspaceService, "reviewChangeReading">;
+  workspace?: Pick<WorkspaceService, "reviewChangeReading"> &
+    Partial<Pick<WorkspaceService, "oneFetchAtATime">>;
   presentations?: ChangePresentations;
   /**
    * The line and open batch of projects whose approved changes combine in
@@ -511,6 +513,17 @@ export class ChangeContext {
     return at?.branch === task.branch && at.dirty === false ? at.head : undefined;
   }
 
+  /**
+   * A `fetch` writing `tracking` in `dir`, in its turn among the app's fetches of that folder
+   * and again when a fetch outside that queue overtook it (`fetchAgainIfOvertaken`).
+   */
+  async fetchInTurn(dir: string, tracking: string, fetch: () => Promise<unknown>): Promise<void> {
+    const run = () => fetchAgainIfOvertaken(dir, tracking, fetch);
+    const workspace = this.options.workspace;
+    if (workspace?.oneFetchAtATime) await workspace.oneFetchAtATime(dir, run);
+    else await run();
+  }
+
   /** Read the name and tip together, and only reuse a cached ref at that exact tip. */
   private async defaultRangeBase(
     dir: string,
@@ -589,9 +602,13 @@ export class ChangeContext {
     await assertOrigin();
     if (cached !== tip) {
       const refspec = `+refs/heads/${name}:${tracked}`;
-      await fetchAgainIfOvertaken(dir, tracked, () =>
-        readOrigin(["fetch", "--quiet", "--no-tags", remote, refspec]),
-      );
+      await this.fetchInTurn(dir, tracked, async () => {
+        // The fetch ahead in the queue may have brought this tip.
+        if ((await trackedTip(tracked)) === tip) return;
+        // The wait in the queue is time for the project's address to change.
+        await assertOrigin();
+        await readOrigin(["fetch", "--quiet", "--no-tags", remote, refspec]);
+      });
       await assertOrigin();
       if ((await trackedTip(tracked)) !== tip)
         throw new Error(

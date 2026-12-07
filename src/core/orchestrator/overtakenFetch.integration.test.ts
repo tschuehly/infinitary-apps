@@ -10,17 +10,19 @@ import {
   setup,
 } from "../../../tests/helpers/prCiHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { appPathsFor } from "../paths";
 import { TaskService } from "../tasks/taskService";
 import { RepoRegistry } from "../workspace/repoRegistry";
 import { seedProject } from "../workspace/seedProject";
+import { WorkspaceService } from "../workspace/workspaceService";
 import { ChangeContext, type ChangeDeliveryOptions } from "./changeContext";
 
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
-// Integration budget (docs/test-cohorts.md): real git, the slowest case under a second.
-vi.setConfig({ testTimeout: 5_000 });
+// Integration budget (docs/test-cohorts.md): five times the slowest case's fastest run, 1.6 s.
+vi.setConfig({ testTimeout: 10_000 });
 
 const git = (cwd: string, ...args: string[]) =>
   execFileSync("git", ["-C", cwd, ...args], { stdio: "pipe" })
@@ -81,13 +83,19 @@ const anotherFetch = (root: string, clone: string) =>
 describe("a fetch another fetch overtook", () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  function rangeCheck(bare: string, clone: string) {
+  const appWorkspace = () => new WorkspaceService(appPathsFor(scratchDir("infinitary-queue-")), {});
+
+  function rangeCheck(bare: string, clone: string, workspace = appWorkspace()) {
     const db = freshDatabase();
     const tasks = new TaskService({ db, strict: true });
     const repos = new RepoRegistry(db, scratchDir("infinitary-overtaken-fleet-"));
     seedProject(db, { id: "repo-meter", name: "meter", path: clone, origin: bare });
     insertTask(tasks, { id: "task01", repoId: "repo-meter", branch: "fm/task-range" });
-    const context = new ChangeContext({ tasks, repos } as unknown as ChangeDeliveryOptions);
+    const context = new ChangeContext({
+      tasks,
+      repos,
+      workspace,
+    } as unknown as ChangeDeliveryOptions);
     const forge = new FakeForge();
     forge.defaultBranch = async () => "main";
     return context.checkRange(tasks.get("task01"), "fm/task-range", forge);
@@ -102,13 +110,29 @@ describe("a fetch another fetch overtook", () => {
     expect(packed()).toBe(1);
   });
 
-  it("still opens a change in another project", async () => {
+  it("downloads once for two merges checked at the same time", async () => {
+    const { root, bare, clone, start } = behind();
+    const packed = whilePacking(root, ":");
+    const workspace = appWorkspace();
+
+    const checks = await Promise.all([
+      rangeCheck(bare, clone, workspace),
+      rangeCheck(bare, clone, workspace),
+    ]);
+    expect(checks.map((check) => check.rangeBase)).toEqual([start, start]);
+    expect(packed()).toBe(1);
+  });
+
+  it("still opens a change in another project, fetching in the app's turn", async () => {
     const { root, bare } = behind();
     const there = new FakeForge();
     there.change = null;
     there.defaultBranch = async () => "main";
     const own = new FakeForge();
+    const workspace = appWorkspace();
+    const turns = vi.spyOn(workspace, "oneFetchAtATime");
     const { tasks, repos, service } = setup({
+      workspace,
       forge: own,
       realRange: true,
       forgeFor: (repo) => (repo?.origin?.includes("elsewhere") ? there : own),
@@ -134,6 +158,7 @@ describe("a fetch another fetch overtook", () => {
     });
     expect(opened).toContain("Opened");
     expect(packed()).toBeGreaterThan(0);
+    expect(turns).toHaveBeenCalledWith(repo.path, expect.any(Function));
   });
 
   it("refuses a fetch that fails by itself, without trying it again", async () => {

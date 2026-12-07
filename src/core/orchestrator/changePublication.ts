@@ -29,9 +29,8 @@ import {
 import { currentChange, storyNeverSent } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { earlyPublication } from "../tasks/liveValidation";
-import { git, gitFailure, renamedFrom } from "../workspace/git";
+import { git, gitFailure, REMOTE_TIMEOUT_MS, renamedFrom } from "../workspace/git";
 import { requireNamed, requireNamedRange } from "../workspace/naming";
-import { fetchAgainIfOvertaken } from "../workspace/overtakenFetch";
 import { checkedOutRefFor } from "../workspace/workspaceService";
 import type { ChangeChecks } from "./changeChecks";
 import {
@@ -1067,7 +1066,7 @@ export class ChangePublication {
     const head = `refs/infinitary/opened/${taskId}`;
     const tracking = `refs/remotes/origin/${name}`;
     try {
-      await fetchAgainIfOvertaken(dir, tracking, () =>
+      await this.context.fetchInTurn(dir, tracking, () =>
         git(
           dir,
           [
@@ -1078,7 +1077,8 @@ export class ChangePublication {
             `+refs/heads/${name}:${tracking}`,
             `+refs/heads/${branch}:${head}`,
           ],
-          { env: { GIT_TERMINAL_PROMPT: "0" } },
+          // Bounded because every later fetch of this folder waits behind it.
+          { env: { GIT_TERMINAL_PROMPT: "0" }, timeoutMs: REMOTE_TIMEOUT_MS },
         ),
       );
     } catch (caught) {
