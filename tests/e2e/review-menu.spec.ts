@@ -371,11 +371,6 @@ test("github, in flight: a pull request that moves while the press checks people
     await expect(card.locator("[data-card-review-notice]")).toContainText(m.mergeReviewCardOld(), {
       timeout: 30_000,
     });
-    console.log(
-      "DBGN",
-      await card.locator("[data-card-review-notice]").innerText(),
-      JSON.stringify(github.requests().slice(-8)),
-    );
     // The press goes on once the host answers who may approve; wait until it has no more to ask.
     await expect
       .poll(() => github.permissionAnswers(), { timeout: 20_000 })
@@ -392,7 +387,6 @@ test("github, in flight: a pull request that moves while the press checks people
         { intervals: [1500], timeout: 20_000 },
       )
       .toBe(true);
-    console.log("DBGF", JSON.stringify(github.requests().slice(-9)));
     expect(github.readied()).toEqual([]);
     expect(github.reviewRequests()).toEqual([]);
   } finally {
