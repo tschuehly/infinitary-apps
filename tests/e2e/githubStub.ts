@@ -206,6 +206,7 @@ export async function startGitHubStub(
   const collaborators = new Map<string, string>();
   const askedReviewers = new Map<number, string[]>();
   let permissionDelayMs = 0;
+  let permissionAnswered = 0;
   let askingDelayMs = 0;
   const reviewRequests: { number: number; reviewers: string[] }[] = [];
   let mergeButtons = { squash: true, merge: true, rebase: true };
@@ -435,17 +436,16 @@ export async function startGitHubStub(
             const askedRest = (askedReviewers.get(asked.variables?.number ?? -1) ?? []).filter(
               (login) => !(reviewed?.requested ?? []).some((who) => who.login === login),
             );
-            const review: StubReview | undefined =
-              reviewed || askedRest.length
-                ? {
-                    decision: reviewed?.decision ?? "REVIEW_REQUIRED",
-                    ...reviewed,
-                    requested: [
-                      ...(reviewed?.requested ?? []),
-                      ...askedRest.map((login) => ({ login })),
-                    ],
-                  }
-                : undefined;
+            // Only a pull request whose review gate stands lists them; a cleared gate stays cleared.
+            const review: StubReview | undefined = reviewed
+              ? {
+                  ...reviewed,
+                  requested: [
+                    ...(reviewed.requested ?? []),
+                    ...askedRest.map((login) => ({ login })),
+                  ],
+                }
+              : undefined;
             send(200, {
               data: {
                 repository: {
@@ -788,6 +788,7 @@ export async function startGitHubStub(
         if (method === "GET" && collaborator) {
           const permission = collaborators.get(decodeURIComponent(collaborator[1] ?? ""));
           setTimeout(() => {
+            permissionAnswered += 1;
             if (permission) send(200, { permission });
             else send(404, { message: "Not Found" });
           }, permissionDelayMs);
@@ -1565,6 +1566,7 @@ export async function startGitHubStub(
       openedFiles = files;
     },
     readied: () => [...readied],
+    permissionAnswers: () => permissionAnswered,
     delayPermissionReads: (ms) => {
       permissionDelayMs = ms;
     },

@@ -11,7 +11,7 @@ import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { heroShot, regionShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
-import { taskLine } from "./rails";
+import { reportLine, taskLine } from "./rails";
 import {
   GITHUB_CHANGE_PROMPT_MARKER,
   githubChange,
@@ -20,6 +20,7 @@ import {
 import {
   REVIEWER_CARD_MARKER,
   REVIEWER_CARD_TITLE,
+  REVIEWER_NOTES_SEEN,
   REVIEWERS,
   reviewerCard,
 } from "./scenarios/reviewerCard";
@@ -252,6 +253,10 @@ test("github, ready: a normal pull request only asks, with no ready step; a move
       .toEqual([{ number: 100, reviewers: ["dave"] }]);
     expect(github.readied()).toEqual([]);
     await expect(card).toBeVisible();
+    // The strip now names both people the approval waits on.
+    await expect(
+      bodyIn(card.locator("[data-card-facts]")).locator('[data-fact="approval"]'),
+    ).toContainText(["alice", "dave"].map((login) => `@${login}`).join(", "), { timeout: 20_000 });
   } finally {
     await launched.close();
     await github.close();
@@ -280,6 +285,10 @@ test("github: the open menu in both themes, for the release note", async () => {
 test("github, crew reviewers: the menu lists only people who can approve, each with why; one press asks once; the strip names who waits", async () => {
   const { launched, page, card, github } = await start(true, true);
   try {
+    // show_merge_card told the crewmate who the menu left out, and why.
+    await expect(reportLine(page, "METE-1").filter({ hasText: REVIEWER_NOTES_SEEN })).toBeVisible({
+      timeout: 30_000,
+    });
     await openMenu(card, page);
     // The crewmate ranked four people; the author and who cannot approve never reach the menu.
     await expect(item(page, "@bob")).toBeVisible();
@@ -303,13 +312,18 @@ test("github, crew reviewers: the menu lists only people who can approve, each w
     await expect(menuOf(page).getByText("not a handle")).toHaveCount(0);
     await pressKey(item(page, "@bob"), "Enter");
     await expect(item(page, "@bob")).toHaveAttribute("aria-checked", "true");
-    // One press asks once even while the host is slow to answer and the menu is pressed again.
+    // The host answers slowly. Its request has arrived but not been answered when the menu is
+    // reopened: the send row is disabled while the first send is in flight, so no second press can
+    // be made from the keyboard (a disabled row takes no focus).
     github.delayAsking(2500);
-    const sendItem = menuOf(page).getByRole("menuitem", { name: m.mergeReviewSendDraft() });
-    await pressKey(sendItem, "Enter");
+    await pressKey(menuOf(page).getByRole("menuitem", { name: m.mergeReviewSendDraft() }), "Enter");
     await expect.poll(() => github.reviewRequests().length, { timeout: 20_000 }).toBe(1);
-    // Reopened, both people asked are ticked and dim, and nothing new is left to send.
     await openMenu(card, page);
+    const again = menuOf(page)
+      .getByRole("menuitem", { name: m.mergeReviewSendDraft() })
+      .or(menuOf(page).getByRole("menuitem", { name: m.mergeReviewSendReady() }));
+    await expect(again).toBeDisabled();
+    // Once answered, both people asked are ticked and dim, and nothing new is left to send.
     await expect(item(page, "@bob")).toBeDisabled({ timeout: 20_000 });
     await expect(
       menuOf(page).getByRole("menuitem", { name: m.mergeReviewSendReady() }),
@@ -339,8 +353,13 @@ test("github, in flight: a pull request that moves while the press checks people
     await openMenu(card, page);
     await pressKey(item(page, "@bob"), "Enter");
     github.delayPermissionReads(3000);
+    const permissionReads = () =>
+      github.requests().filter((line) => /\/collaborators\/[^/]+\/permission$/.test(line)).length;
+    const before = permissionReads();
+    const answeredBefore = github.permissionAnswers();
     await pressKey(menuOf(page).getByRole("menuitem", { name: m.mergeReviewSendDraft() }), "Enter");
     // The press is now waiting on the host's answer about who may approve: the branch moves on.
+    await expect.poll(permissionReads, { timeout: 15_000 }).toBeGreaterThan(before);
     const branch = github.pulls()[0]?.branch ?? "";
     const was = project.git("rev-parse", `refs/heads/${branch}`);
     const tree = project.git("rev-parse", `${was}^{tree}`);
@@ -349,7 +368,27 @@ test("github, in flight: a pull request that moves while the press checks people
       `refs/heads/${branch}`,
       project.git("commit-tree", tree, "-p", was, "-m", "chore: moved on"),
     );
-    await expect(card.locator("[data-card-review-notice]")).toBeVisible({ timeout: 30_000 });
+    await expect(card.locator("[data-card-review-notice]")).toContainText(m.mergeReviewCardOld(), {
+      timeout: 30_000,
+    });
+    console.log("DBGN", await card.locator("[data-card-review-notice]").innerText(), JSON.stringify(github.requests().slice(-8)));
+    // The press goes on once the host answers who may approve; wait until it has no more to ask.
+    await expect
+      .poll(() => github.permissionAnswers(), { timeout: 20_000 })
+      .toBeGreaterThan(answeredBefore);
+    let seen = -1;
+    await expect
+      .poll(
+        () => {
+          const now = github.requests().length;
+          const unchanged = now === seen;
+          seen = now;
+          return unchanged;
+        },
+        { intervals: [1500], timeout: 20_000 },
+      )
+      .toBe(true);
+    console.log("DBGF", JSON.stringify(github.requests().slice(-9)));
     expect(github.readied()).toEqual([]);
     expect(github.reviewRequests()).toEqual([]);
   } finally {

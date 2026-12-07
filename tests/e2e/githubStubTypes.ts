@@ -290,6 +290,8 @@ export type GitHubStub = {
   setOpenedFiles: (files: string[] | undefined) => void;
   /** Each pull request marked ready for review (`markPullRequestReadyForReview`), by number, in order. */
   readied: () => number[];
+  /** How many collaborator-permission answers the stub has sent so far. */
+  permissionAnswers: () => number;
   /** Hold each collaborator-permission answer for `ms`, so a test can act while a press checks people. */
   delayPermissionReads: (ms: number) => void;
   /** Hold each review-request answer for `ms`: the request is recorded at once, answered later. */

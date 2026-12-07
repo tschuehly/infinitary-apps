@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
 import { TaskStore } from "../../src/core/storage/taskRecords";
+import { formatList } from "../../src/shared/i18n/format";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
@@ -187,7 +188,11 @@ test("github: the crew's draft goes for review on the click, a named reviewer is
     await expandDock(page, "activity");
     await expect(
       noteLines(page, task.key).filter({
-        hasText: m.mergeSentForReview({ change: "#100", place: "GitHub", who: "@alice" }),
+        hasText: m.mergeSentForReview({
+          change: "#100",
+          place: "GitHub",
+          who: formatList(["@alice", "@bob"]),
+        }),
       }),
     ).toHaveCount(1, { timeout: 20_000 });
     await page.screenshot({ path: test.info().outputPath("evidence", "github-draft-sent.png") });
@@ -337,6 +342,8 @@ test("gitlab: the crew's draft goes for review on the click, names who may appro
     await expect(button).toBeVisible({ timeout: 30_000 });
     const strip = factsStrip(cardBody(page, MOCK_GITHUB_CHANGE.title));
     await expect(strip.cell("change")).toContainText(`!1 · ${m.settleChangeDraft()}`);
+    // The Request review menu is GitHub's first: a GitLab merge request's card carries none.
+    await expect(card.locator("[data-card-review-trigger]")).toHaveCount(0);
     // GitLab requests no one on ready: Alice is who may approve, never "asked".
     await expect(strip.approval).toContainText(m.settleApprovalDraftEligible({ who: "@alice" }));
     await regionShot(card, test.info().outputPath("evidence", "gitlab-draft-card.png"));

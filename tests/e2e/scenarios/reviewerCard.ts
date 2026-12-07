@@ -15,6 +15,13 @@ export const REVIEWERS = [
   { login: "dave", why: "Owns the meter tests" },
 ];
 
+/** The crewmate's report when show_merge_card told it who was left out of the menu, and why. */
+export const REVIEWER_NOTES_SEEN = "The merge card named who it left out.";
+const DROPPED_NOTES = [
+  "@octo-crew opened this pull request",
+  "@carol cannot approve pull requests",
+];
+
 export function reviewerCard(): Scenario {
   const local = false;
   return () =>
@@ -44,7 +51,16 @@ export function reviewerCard(): Scenario {
       // thing missing; called again, it repeats nothing.
       if (/Showed the merge card from story revision \d/.test(body))
         return {
-          calls: [{ name: "report", args: { text: "The meter change is committed and ready." } }],
+          calls: [
+            {
+              name: "report",
+              args: {
+                text: DROPPED_NOTES.every((note) => body.includes(note))
+                  ? REVIEWER_NOTES_SEEN
+                  : "The merge card did not say who it left out.",
+              },
+            },
+          ],
         };
       const shows = toolCallCount(body, "show_merge_card");
       if (shows === 0)
