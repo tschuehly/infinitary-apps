@@ -31,6 +31,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { earlyPublication } from "../tasks/liveValidation";
 import { git, gitFailure, renamedFrom } from "../workspace/git";
 import { requireNamed, requireNamedRange } from "../workspace/naming";
+import { fetchAgainIfOvertaken } from "../workspace/overtakenFetch";
 import { checkedOutRefFor } from "../workspace/workspaceService";
 import type { ChangeChecks } from "./changeChecks";
 import {
@@ -1064,18 +1065,21 @@ export class ChangePublication {
     }
     const name = await this.context.workBranch(repo, forge);
     const head = `refs/infinitary/opened/${taskId}`;
+    const tracking = `refs/remotes/origin/${name}`;
     try {
-      await git(
-        dir,
-        [
-          "fetch",
-          "--quiet",
-          "--no-tags",
-          "origin",
-          `+refs/heads/${name}:refs/remotes/origin/${name}`,
-          `+refs/heads/${branch}:${head}`,
-        ],
-        { env: { GIT_TERMINAL_PROMPT: "0" } },
+      await fetchAgainIfOvertaken(dir, tracking, () =>
+        git(
+          dir,
+          [
+            "fetch",
+            "--quiet",
+            "--no-tags",
+            "origin",
+            `+refs/heads/${name}:${tracking}`,
+            `+refs/heads/${branch}:${head}`,
+          ],
+          { env: { GIT_TERMINAL_PROMPT: "0" } },
+        ),
       );
     } catch (caught) {
       throw new ForgeError(
@@ -1084,7 +1088,7 @@ export class ChangePublication {
         true,
       );
     }
-    const base = await git(dir, ["merge-base", head, `refs/remotes/origin/${name}`]);
+    const base = await git(dir, ["merge-base", head, tracking]);
     await requireNamedRange(dir, base, head, this.options.namingRule?.() ?? null);
   }
 

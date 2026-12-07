@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "overtaken-default-branch-refresh",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A merge no longer fails because two things updated the project at once",
+      "body": "When something else updated your project's copy at the same moment, a merge you had approved, or a pull request a crewmate was opening in another project, could be refused. The app now tries that update again.",
+      "noPicture": "This stops a refusal; no view changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

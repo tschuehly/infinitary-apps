@@ -43,6 +43,7 @@ import {
 } from "./git";
 import { landBesideFolder } from "./localLand";
 import { composedName, requireNamedRange } from "./naming";
+import { fetchAgainIfOvertaken } from "./overtakenFetch";
 import {
   defaultTaskBranch,
   markedTaskBranch,
@@ -157,8 +158,6 @@ export type WorkspaceServiceOptions = {
   knownHosts?: () => readonly KnownForgeHost[];
 };
 
-/** A fetch overtaken by another fetch of the same ref runs again, this many times in all. */
-const FETCH_ATTEMPTS = 3;
 
 /** A cold online install of a large monorepo fits comfortably; a hang does not. */
 const INSTALL_TIMEOUT_MS = 10 * 60 * 1000;
@@ -1091,14 +1090,10 @@ export class WorkspaceService {
   }
 
   /**
-   * Fetches `origin`'s `branch` into `refs/remotes/origin/<branch>`. Git
-   * reads that ref before it downloads and refuses to move it when another
-   * fetch moved it meanwhile, so a dispatch a merge starts would fail that
-   * merge's refresh. The app's own fetches of one repository therefore run
-   * one at a time, and a fetch that lost to one outside the app - a
-   * crewmate's own `git fetch` in its worktree, which shares these refs -
-   * runs again, up to `FETCH_ATTEMPTS` in all. A failure that left the ref
-   * where it was is the fetch's own and throws at once.
+   * Fetches `origin`'s `branch` into `refs/remotes/origin/<branch>`. A
+   * dispatch a merge starts would fail that merge's refresh, so these fetches
+   * of one repository run one at a time, and one that lost to a fetch outside
+   * this queue runs again (`fetchAgainIfOvertaken`).
    */
   private async fetchDefaultBranch(
     repo: string,
@@ -1129,23 +1124,16 @@ export class WorkspaceService {
     remoteName: string,
   ): Promise<void> {
     const tracking = `refs/remotes/${remoteName}/${branch}`;
-    for (let attempt = 1; ; attempt++) {
-      const before = await resolveCommit(repo, tracking);
-      try {
-        await git(
-          repo,
-          ["fetch", "--quiet", "--no-tags", remoteName, `+refs/heads/${branch}:${tracking}`],
-          {
-            timeoutMs: this.options.fetchTimeoutMs ?? REMOTE_TIMEOUT_MS,
-            env: { GIT_TERMINAL_PROMPT: "0" },
-          },
-        );
-        return;
-      } catch (caught) {
-        const moved = (await resolveCommit(repo, tracking)) !== before;
-        if (!moved || attempt >= FETCH_ATTEMPTS) throw caught;
-      }
-    }
+    await fetchAgainIfOvertaken(repo, tracking, () =>
+      git(
+        repo,
+        ["fetch", "--quiet", "--no-tags", remoteName, `+refs/heads/${branch}:${tracking}`],
+        {
+          timeoutMs: this.options.fetchTimeoutMs ?? REMOTE_TIMEOUT_MS,
+          env: { GIT_TERMINAL_PROMPT: "0" },
+        },
+      ),
+    );
   }
 
   /**

@@ -27,6 +27,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import { checkoutOf, git } from "../workspace/git";
 import { requireNamedRange } from "../workspace/naming";
+import { fetchAgainIfOvertaken } from "../workspace/overtakenFetch";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
 import type { ChangePresentations } from "./changePresentations";
@@ -587,7 +588,10 @@ export class ChangeContext {
     const cached = await trackedTip(tracked);
     await assertOrigin();
     if (cached !== tip) {
-      await readOrigin(["fetch", "--quiet", "--no-tags", remote, `+refs/heads/${name}:${tracked}`]);
+      const refspec = `+refs/heads/${name}:${tracked}`;
+      await fetchAgainIfOvertaken(dir, tracked, () =>
+        readOrigin(["fetch", "--quiet", "--no-tags", remote, refspec]),
+      );
       await assertOrigin();
       if ((await trackedTip(tracked)) !== tip)
         throw new Error(
