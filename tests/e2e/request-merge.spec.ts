@@ -1065,6 +1065,9 @@ test("a crewmate reads a fork and the captain's keyboard merge merges its review
     const card = shownCard(page, CONTRIBUTOR_REVIEW_TITLE);
     await expect(card).toBeVisible({ timeout: 45_000 });
     expect(github.merges()).toEqual([]);
+    // An adopted outside pull request is not the task's own: its card offers no Request review menu.
+    await expect(page.getByRole("button", { name: MERGE, exact: true })).toBeVisible();
+    await expect(card.locator("[data-card-review-trigger]")).toHaveCount(0);
     await regionShot(card, test.info().outputPath("contributor-review.png"));
     await demo.record("Merge the reviewed fork", "window", async () => {
       await demo.step(async () => {

@@ -303,6 +303,55 @@ describe("show_merge_card's card steps (INF-3717 piece 2)", () => {
     expect(sent.requested).toEqual(["bob"]);
   });
 
+  // INA-89: a second press while the first is on the host would ask twice, so the task takes one at a time.
+  it("serializes Request review presses of one task: a press made while another is on the host is refused as busy", async () => {
+    let release: (value: { requested: string[] }) => void = () => {};
+    const request = vi.fn(
+      () =>
+        new Promise<{ requested: string[] }>((resolve) => {
+          release = resolve;
+        }),
+    );
+    const at = await ready("green", false, {
+      reviewMenu: {
+        actions: () => [
+          {
+            id: "request-review",
+            label: "Request review",
+            menu: "review",
+            effect: { kind: "host", op: "request-review", arg: "7" },
+          },
+        ],
+        told: async () => [],
+        view: async () => ({ draft: false, from: "crew", items: [], head: HEAD }),
+        request,
+      },
+    });
+    await at.call({ id: "merge-meter" });
+    await endTurn(at.crewmate, at.taskId);
+    const card = at.cards().find((entry) => entry.title === "The meter reads true") as Card;
+    const press = {
+      cardId: card.id,
+      logins: ["bob"],
+      head: HEAD,
+      draft: false,
+      offerId: card.offerId,
+    };
+    const first = at.supervisor.cardActions.requestReview(press);
+    await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+    const second = await at.supervisor.cardActions.requestReview(press);
+    expect(second.requested).toEqual([]);
+    expect(second.refusal).toContain("already on its way");
+    expect(request).toHaveBeenCalledTimes(1);
+    release({ requested: ["bob"] });
+    expect((await first).requested).toEqual(["bob"]);
+    // Once the first has answered the task takes another press.
+    const third = at.supervisor.cardActions.requestReview(press);
+    await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+    release({ requested: ["bob"] });
+    await third;
+  });
+
   it("stops at the checks while they run, recording no refused card", async () => {
     const at = await ready("pending");
     const answer = await at.call({ id: "merge-meter" });

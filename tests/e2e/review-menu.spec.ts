@@ -315,7 +315,7 @@ test("github, crew reviewers: the menu lists only people who can approve, each w
     // The host answers slowly. Its request has arrived but not been answered when the menu is
     // reopened: the send row is disabled while the first send is in flight, so no second press can
     // be made from the keyboard (a disabled row takes no focus).
-    github.delayAsking(2500);
+    github.delayAsking(6000);
     await pressKey(menuOf(page).getByRole("menuitem", { name: m.mergeReviewSendDraft() }), "Enter");
     await expect.poll(() => github.reviewRequests().length, { timeout: 20_000 }).toBe(1);
     await openMenu(card, page);
@@ -323,6 +323,8 @@ test("github, crew reviewers: the menu lists only people who can approve, each w
       .getByRole("menuitem", { name: m.mergeReviewSendDraft() })
       .or(menuOf(page).getByRole("menuitem", { name: m.mergeReviewSendReady() }));
     await expect(again).toBeDisabled();
+    // The host has recorded the request but not answered it: nobody is asked yet.
+    expect(github.askedOn(100)).toEqual([]);
     // Once answered, both people asked are ticked and dim, and nothing new is left to send.
     await expect(item(page, "@bob")).toBeDisabled({ timeout: 20_000 });
     await expect(
