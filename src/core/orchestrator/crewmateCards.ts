@@ -91,7 +91,7 @@ import { type MergeCardWalk, mergeCardAnswer } from "./mergeCardSteps";
 import { planCardBody } from "./planPartsStrip";
 import { checkPlanDeclaration, keepPlanSteps, type PlanEventCheck } from "./planStarts";
 import { allowsStrip, skipRulesStrip, writeAskStrip } from "./requestStrips";
-import type { MergeBehind } from "./settleCardFacts";
+import { holdsMerge, type MergeBehind } from "./settleCardFacts";
 import type { SettleOwners } from "./settleOwners";
 import { contributionStatusLine, pendingMergeLine } from "./settleWords";
 import { seenBefore, sinceSeenNotice, sinceSeenSection } from "./sinceSeen";
@@ -150,6 +150,8 @@ export type CrewmateCardsHost = PlanEventCheck & {
   worksInPlace(taskId: string): boolean;
   /** A merge effect in the task's own words: its pull request's, or a local merge. */
   mergeModeFor(taskId: string): "merge-pr" | "land";
+  /** Why an open merge card no longer shows its task's current change (`MergeCardActions.mergeBehind`). */
+  mergeBehind?(card: Card): MergeBehind | null | undefined;
   /** Where a task's crewmate runs: the computer that runs work its record names, or this Mac. */
   machineOf(taskId: string): string;
   /** The version a validation question, or a merge offered after a passed review, answers. */
@@ -421,20 +423,26 @@ export class CrewmateCards {
   }
 
   /**
-   * A task's show_merge_card call from its story's preparation to its card
-   * write (INF-4031): the app redraws none of that task's cards meanwhile,
-   * so the two writes never race and the call's own revision, its reply and
-   * what changed since the captain looked are the ones that go up.
+   * A task's show_merge_card or merge-card emit_card call from its checks or
+   * story preparation to its card write (INF-4031, INA-51): the app redraws
+   * none of that task's cards and emits no behind-head wake meanwhile, so the
+   * call's own write is the one that goes up.
    */
-  async whileShowing<T>(taskId: string, call: () => Promise<T>): Promise<T> {
+  whileShowing<T>(taskId: string, call: () => T): T | Promise<Awaited<T>> {
     this.showing.set(taskId, (this.showing.get(taskId) ?? 0) + 1);
-    try {
-      await this.redrawing.get(taskId);
-      return await call();
-    } finally {
+    const release = () => {
       const left = (this.showing.get(taskId) ?? 1) - 1;
       if (left > 0) this.showing.set(taskId, left);
       else this.showing.delete(taskId);
+    };
+    try {
+      const result = this.afterRedraw(taskId, call);
+      if (result instanceof Promise) return result.finally(release) as Promise<Awaited<T>>;
+      release();
+      return result;
+    } catch (caught) {
+      release();
+      throw caught;
     }
   }
 
@@ -1184,6 +1192,7 @@ export class CrewmateCards {
   private mergeFromCard(taskId: string, cardId: string, merge: MergeEffect): boolean {
     const shown = this.host.cards.get(cardId);
     if (!shown) return false;
+    if (!merge.review && holdsMerge(this.host.mergeBehind?.(shown))) return false;
     // A merge the app sends now gives the card back its buttons when it is
     // refused, so the merge is never left with no one (INF-2746).
     const mergeNow = (mode: "land" | "merge-pr") => {

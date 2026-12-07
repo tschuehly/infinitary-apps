@@ -59,7 +59,7 @@ import { InPlaceWork } from "./inPlaceWork";
 import { TaskIntake } from "./intake";
 import { IntegrationAsks } from "./integrationAsks";
 import { oldestBoundJob } from "./jobWakes";
-import { mergeHold, standingAuthorization } from "./mergeAuthorization";
+import { coveringApproval, mergeHold, standingAuthorization } from "./mergeAuthorization";
 import { type PlanStartHost, remindUnfiledPlans, startApprovedPlan } from "./planStarts";
 import { premiumWaitServed } from "./premiumHold";
 import { publicationRepo } from "./publicationRepo";
@@ -673,6 +673,7 @@ export class CrewSupervisor {
       isPersonalTask: (taskId) => this.facts.isPersonalTask(taskId),
       worksInPlace: (taskId) => this.facts.worksInPlace(taskId),
       mergeModeFor: (taskId) => this.cardActions.merges.mergeModeFor(taskId),
+      mergeBehind: (card) => this.cardActions.merges.mergeBehind(card),
       machineOf: (taskId) => this.facts.machineOf(taskId),
       validationHead: (record) => this.reportIntake.validationHead(record),
       keepOffer: (taskId, offers, offer) => this.keepOffer(taskId, offers, offer),
@@ -1187,6 +1188,14 @@ export class CrewSupervisor {
     const card = this.cards.get(cardId);
     const record = card?.taskId ? this.options.tasks.get(card.taskId) : undefined;
     if (!card || !record || TaskService.isClosed(record)) return;
+    // The card can become current before this microtask runs (for instance,
+    // emit_card reading a pushed head right before updating its own card),
+    // or a standing merge approval can already cover the version it moved to
+    // (where show_merge_card would be refused anyway and a wake would block
+    // the merge).
+    const now = this.cardActions.merges.mergeBehind(card, record);
+    if (!now || coveringApproval(record, now.current)) return;
+    behind = now;
     const crewmate = !card.id.startsWith(FIRSTMATE_CARD_PREFIX);
     const tell = () => {
       if (behind.why === "story") return;

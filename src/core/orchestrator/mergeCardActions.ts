@@ -45,10 +45,11 @@ export class MergeCardActions {
    * (INF-4031), the one fact its click and its drawing both read. A card
    * shown for another change than the current one is behind it (INF-2490),
    * unless its click is kept to the pull request it showed (INF-2746).
-   * Approval follows the code, never the story's words (INF-3623): a card
-   * with a story is behind after another commit - the newest story's
-   * version, or the pull request's own newer one; a newer story at the
-   * version it showed only asks for a redraw.
+   * Approval follows the code, never the story's words (INF-3623): a merge
+   * card is behind after another commit is pushed past its offer, and a card
+   * with a story is also behind when its offer lacks a story revision or
+   * differs from the newest story's version; a newer story at the version it
+   * showed only asks for a redraw.
    */
   mergeBehind(
     card: Card,
@@ -140,7 +141,7 @@ export class MergeCardActions {
           published: `${ledger?.published?.revision ?? "-"}:${ledger?.publication?.state ?? "-"}`,
         }
       : {};
-    if (story && (!offered?.presentationRevision || pushed || offered.headSha !== newest?.head)) {
+    if (pushed || (story && (!offered?.presentationRevision || offered.headSha !== newest?.head))) {
       const now = pushed ? read : newest?.head;
       return { why: "pushed", ...shown, ...(now ? { current: now } : {}), ...revision };
     }

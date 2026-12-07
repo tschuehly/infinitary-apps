@@ -21,7 +21,11 @@ import {
   cardQuestionsBytes,
   cardQuestionsSchema,
   cardSubmissionSchema,
+  mergeEffectOf,
+  splitMergeClosesLine,
+  splitSettleFacts,
 } from "@shared/cards";
+import { HELD_LINE, heldMerges } from "@shared/mergeHeld";
 import { cutText } from "@shared/textCut";
 import { z } from "zod";
 import { updateSightingId } from "../storage/cardStore";
@@ -95,7 +99,33 @@ export class CardEvidence {
   stamp(next: Card): Stamped {
     const previous = this.cards.get(next.id);
     if (previous?.lifecycleId && previous.offerId) {
-      const same = offerFingerprint(previous) === offerFingerprint(next);
+      const held = HELD_LINE.test(previous.body) ? heldMerges(previous.body) : undefined;
+      const isHeldMerge = (action: Card["actions"][number]) => {
+        const merge = mergeEffectOf(action);
+        return merge !== undefined && !merge.review && !action.passes;
+      };
+      // Holding a stale merge card adds the host's held banner and takes Merge
+      // off without minting a new offerId; compare the unheld body and actions
+      // so an unchanged re-emission at a moved head keeps its offerId and is
+      // detected as ambiguous.
+      const same =
+        offerFingerprint(previous) === offerFingerprint(next) ||
+        (held !== undefined &&
+          offerFingerprint({
+            ...previous,
+            body: withoutMergeCloses(previous.body.replace(HELD_LINE, "")),
+            actions: [...previous.actions, ...held],
+          }) ===
+            offerFingerprint({
+              ...next,
+              body: withoutMergeCloses(next.body),
+              actions: [
+                ...next.actions.filter(
+                  (action) => !isHeldMerge(action) && action.passes !== "checks",
+                ),
+                ...next.actions.filter(isHeldMerge),
+              ],
+            }));
       return {
         card: {
           ...next,
@@ -502,6 +532,13 @@ export class CardEvidence {
     if (!seen) return undefined;
     return cardChanges(seen.payload, shown, store.offer(shown.id, offerId)?.at ?? shown.createdAt);
   }
+}
+
+function withoutMergeCloses(body: string): string {
+  const split = splitSettleFacts(body);
+  if (!split) return body;
+  const { strip } = splitMergeClosesLine(split.facts);
+  return split.body.slice(0, split.at) + (strip ?? "") + split.body.slice(split.at);
 }
 
 /**

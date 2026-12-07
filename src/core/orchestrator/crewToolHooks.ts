@@ -1,5 +1,6 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { mergeEffectOf } from "@shared/cards";
 import type { CheckChangeInput } from "@shared/checkRepair";
 import { type SpeedSelection, speedNote } from "@shared/crewSpeed";
 import { COMPUTER, HOME } from "@shared/deviceNames";
@@ -215,12 +216,17 @@ export class CrewToolHooks {
         ? { typefaceProbe: this.core.options.typefaceProbe }
         : {}),
       contributionNotes: true,
-      onCard: (card) =>
-        card.presentationRevision === undefined
-          ? this.core.crewmateCards.crewmateCardWrite(task, card)
-          : this.core.crewmateCards.afterRedraw(task.id, () =>
-              this.core.crewmateCards.crewmateCardWrite(task, card),
-            ),
+      onCard: (card) => {
+        const write = () => this.core.crewmateCards.crewmateCardWrite(task, card);
+        const mergesOwnChange = card.actions?.some((action) => {
+          const merge = mergeEffectOf(action as Parameters<typeof mergeEffectOf>[0]);
+          return merge !== undefined && !merge.review;
+        });
+        if (mergesOwnChange) return this.core.crewmateCards.whileShowing(task.id, write);
+        return card.presentationRevision === undefined
+          ? write()
+          : this.core.crewmateCards.afterRedraw(task.id, write);
+      },
       onCardRefused: (refusal) => this.core.crewmateCards.recordCardRefusal(task, refusal),
       onCloseCard: (input) =>
         this.core.closeCard(input.cardId, { kind: "crewmate", taskId: task.id }, input.reason),

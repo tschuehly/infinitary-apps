@@ -12,8 +12,9 @@
 
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Card, MERGE_CLOSES_WORDS, splitSettleFacts } from "@shared/cards";
+import { type Card, MERGE_CLOSES_WORDS, MERGE_HELD_MARK, splitSettleFacts } from "@shared/cards";
 import { REPAIR_ASSESSMENT_SOURCE } from "@shared/checkRepair";
+import * as m from "@shared/i18n/messages.generated";
 import type { MergeReview } from "@shared/mergeReview";
 import { CHECK_WORDS, MERGE_WORDS } from "@shared/vocabulary";
 import { describe, expect, it, vi } from "vitest";
@@ -1736,7 +1737,14 @@ describe("CrewSupervisor", () => {
       await tick();
       expect(h.tasks.get(h.taskId)?.delivery?.headSha).toBe(REPAIRED);
       expect(checksCell(shown())).toContain(CHECK_WORDS.pending);
-      expect(mergeWords(shown())).toBe(MERGE_WORDS.whenChecksPass);
+      // INA-51: once the pull request moves past a legacy card's offered head,
+      // the card holds Merge until revised rather than offering a stale merge.
+      expect(mergeWords(shown())).toBeUndefined();
+      expect(shown()?.body).toContain(MERGE_HELD_MARK);
+      expect(shown()?.body).toContain(m.mergeHeldPushed());
+      expect(() => h.supervisor.cardActions.act(h.card.id, "merge")).toThrow(
+        CardChoiceUnavailableError,
+      );
     });
   });
 });

@@ -238,8 +238,10 @@ describe("a merge card while its task branch holds unpushed commits (INF-7438)",
     await vi.waitFor(() => expect(h.tasks.get(taskId)?.delivery?.unpushed).toBeUndefined());
     await tick();
     const pushedCard = h.cards().find((entry) => entry.id === shown.id) as Card;
-    expect(h.supervisor.cardActions.merges.mergeBehind(pushedCard)?.why).not.toBe("unpushed");
+    expect(h.supervisor.cardActions.merges.mergeBehind(pushedCard)?.why).toBe("pushed");
+    expect(merges(pushedCard)).toEqual([]);
     expect(text(pushedCard.body)).not.toContain(m.mergeHeldUnpushed());
+    expect(text(pushedCard.body)).toContain(m.mergeHeldPushed());
     project.dispose();
   });
 
