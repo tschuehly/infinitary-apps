@@ -1061,6 +1061,8 @@
 "commandCardsShowFilesWords" = "タスク, 記録, タブ, ファイル, 画像, 録画, ダウンロード";
 "commandCardsShowInfo" = "情報を表示";
 "commandCardsShowInfoWords" = "タスク, 記録, タブ, 開く";
+"commandCardsShowParts" = "パートを表示";
+"commandCardsShowPartsWords" = "タスク, 記録, タブ, パート, 概要, 終了";
 "commandCardsSound" = "カードのサウンドを再生または一時停止";
 "commandCardsSoundWords" = "カード, サウンド, 音声, 聞く, 再生, 一時停止, ナレーション";
 "commandCardsThread" = "カードのスレッドを表示/非表示";
@@ -6355,6 +6357,19 @@
 "taskOverrideDirectionRevised" = "あなたの方針 d:%1$@ が改訂されたため、このタスクで%2$@の保留を越えられなくなりました。";
 "taskOverrideDirectionTask" = "あなたの方針 d:%1$@ により、このタスクは残りの期間、%2$@の保留を越えて進めます。改訂または廃止されるまで有効です：「%3$@」";
 "taskOverrideDirectionVersion" = "あなたの方針 d:%1$@ により、このバージョンは%2$@の保留を越えて進めます。改訂または廃止されるまで有効です：「%3$@」";
+"taskPartsClosed" = "終了";
+"taskPartsItsParts" = "下位パート";
+"taskPartsMore" = "その他";
+"taskPartsNeedsYou" = "あなたの対応待ち";
+"taskPartsNext" = "次へ";
+"taskPartsNoOpenCard" = "このパートにあなたの対応待ちはありません。";
+"taskPartsNoParts" = "このタスクにはパートがありません。";
+"taskPartsNothingOpen" = "未完了のものはありません。";
+"taskPartsOpenRecord" = "%1$@ を開く";
+"taskPartsOverview" = "概要";
+"taskPartsPastCards" = "過去のカード";
+"taskPartsWhereItStands" = "現状";
+"taskPartsWorking" = "作業中";
 "taskPinPin" = "固定";
 "taskPinUnpin" = "固定を解除";
 "taskPostureChangesRequested" = "%1$@ が変更を要求";
@@ -6391,6 +6406,7 @@
 "taskTabCrewmate" = "乗組員";
 "taskTabFiles" = "ファイル";
 "taskTabInfo" = "情報";
+"taskTabParts" = "パート";
 "taskTagsAddedByDecision" = "判断モデルがこのタスクに %1$@ を付けました。";
 "taskTagsAddedByFirstMate" = "一等航海士がこのタスクに %1$@ を付けました。";
 "taskTagsAddedByYou" = "あなたがこのタスクに %1$@ を付けました。";

@@ -1061,6 +1061,8 @@
 "commandCardsShowFilesWords" = "задача, журнал, вкладка, файлы, изображения, записи, загрузки";
 "commandCardsShowInfo" = "Показать вкладку «Сведения»";
 "commandCardsShowInfoWords" = "задача, журнал, вкладка, открыть";
+"commandCardsShowParts" = "Показать «Части»";
+"commandCardsShowPartsWords" = "задача, журнал, вкладка, части, обзор, закрытые";
 "commandCardsSound" = "Воспроизвести или приостановить звук карточки";
 "commandCardsSoundWords" = "карточка, звук, аудио, слушать, играть, пауза, озвучка";
 "commandCardsThread" = "Показать или скрыть переписку карточки";
@@ -6355,6 +6357,19 @@
 "taskOverrideDirectionRevised" = "У вашего указания d:%1$@ новая редакция, поэтому оно перестаёт снимать задержки в этой задаче: %2$@.";
 "taskOverrideDirectionTask" = "Ваше указание d:%1$@ снимает задержки (%2$@) до конца этой задачи, пока его не изменят или не отзовут: «%3$@»";
 "taskOverrideDirectionVersion" = "Ваше указание d:%1$@ снимает задержки (%2$@) для этой версии, пока его не изменят или не отзовут: «%3$@»";
+"taskPartsClosed" = "Закрытые";
+"taskPartsItsParts" = "Её части";
+"taskPartsMore" = "Ещё";
+"taskPartsNeedsYou" = "Ждёт вас";
+"taskPartsNext" = "Далее";
+"taskPartsNoOpenCard" = "В этой части ничего не ждёт вас.";
+"taskPartsNoParts" = "У этой задачи нет частей.";
+"taskPartsNothingOpen" = "Ничего не открыто.";
+"taskPartsOpenRecord" = "Открыть %1$@";
+"taskPartsOverview" = "Обзор";
+"taskPartsPastCards" = "Прежние карточки";
+"taskPartsWhereItStands" = "Как обстоят дела";
+"taskPartsWorking" = "Работает";
 "taskPinPin" = "Закрепить";
 "taskPinUnpin" = "Открепить";
 "taskPostureChangesRequested" = "Изменения запросил %1$@";
@@ -6391,6 +6406,7 @@
 "taskTabCrewmate" = "Член экипажа";
 "taskTabFiles" = "Файлы";
 "taskTabInfo" = "Сведения";
+"taskTabParts" = "Части";
 "taskTagsAddedByDecision" = "Модель решений пометила эту задачу метками: %1$@.";
 "taskTagsAddedByFirstMate" = "Ваш старпом пометил эту задачу метками: %1$@.";
 "taskTagsAddedByYou" = "Вы пометили эту задачу метками: %1$@.";

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "parent-parts-tab",
+      "kind": "feature",
+      "area": "tasks",
+      "title": "A task with parts gets a Parts tab that keeps its work in one place",
+      "body": "A task that has parts now shows a Parts tab right after Info. A list on the left holds an Overview, one tab for each open part with the ones waiting on you first, and Closed. Overview gathers every open card of any part, with a Next button that steps to the next one, and says where each closed part stands. A part's tab shows its open cards whole, with their buttons and thread, then its past cards. Opening a task with open parts from the Tasks list lands on Parts, and Show Parts reaches it from the keyboard.",
+      "picture": {
+        "dark": "parent-parts-tab-dark.webp",
+        "light": "parent-parts-tab-light.webp",
+        "alt": "A task's Parts tab: a list of its parts on the left, and Overview on the right with every card that waits on you."
+      },
+      "docsSite": ["tasks-and-crewmates"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

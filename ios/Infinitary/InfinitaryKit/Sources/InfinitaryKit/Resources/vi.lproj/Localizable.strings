@@ -1061,6 +1061,8 @@
 "commandCardsShowFilesWords" = "tác vụ, hồ sơ, tab, tệp, ảnh, bản ghi, tải xuống";
 "commandCardsShowInfo" = "Hiện Thông tin";
 "commandCardsShowInfoWords" = "tác vụ, hồ sơ, tab, thẻ mục, mở";
+"commandCardsShowParts" = "Hiện Các phần";
+"commandCardsShowPartsWords" = "tác vụ, hồ sơ, tab, các phần, tổng quan, đã đóng";
 "commandCardsSound" = "Phát hoặc tạm dừng âm thanh của thẻ";
 "commandCardsSoundWords" = "thẻ, âm thanh, nghe, phát, tạm dừng, thuyết minh";
 "commandCardsThread" = "Hiện hoặc ẩn chuỗi trao đổi của thẻ";
@@ -6355,6 +6357,19 @@
 "taskOverrideDirectionRevised" = "Chỉ dẫn d:%1$@ của bạn có phiên bản mới, nên nó ngừng vượt qua %2$@ trên tác vụ này.";
 "taskOverrideDirectionTask" = "Chỉ dẫn d:%1$@ của bạn vượt qua %2$@ trong phần còn lại của tác vụ này, cho đến khi được sửa đổi hoặc ngừng dùng: “%3$@”";
 "taskOverrideDirectionVersion" = "Chỉ dẫn d:%1$@ của bạn vượt qua %2$@ cho phiên bản này, cho đến khi được sửa đổi hoặc ngừng dùng: “%3$@”";
+"taskPartsClosed" = "Đã đóng";
+"taskPartsItsParts" = "Các phần con";
+"taskPartsMore" = "Thêm";
+"taskPartsNeedsYou" = "Cần bạn";
+"taskPartsNext" = "Tiếp";
+"taskPartsNoOpenCard" = "Không có gì chờ bạn trong phần này.";
+"taskPartsNoParts" = "Tác vụ này không có phần nào.";
+"taskPartsNothingOpen" = "Không có gì đang mở.";
+"taskPartsOpenRecord" = "Mở %1$@";
+"taskPartsOverview" = "Tổng quan";
+"taskPartsPastCards" = "Thẻ trước đây";
+"taskPartsWhereItStands" = "Tình hình hiện tại";
+"taskPartsWorking" = "Đang làm";
 "taskPinPin" = "Ghim";
 "taskPinUnpin" = "Bỏ ghim";
 "taskPostureChangesRequested" = "%1$@ đã yêu cầu chỉnh sửa";
@@ -6391,6 +6406,7 @@
 "taskTabCrewmate" = "Thủy thủ";
 "taskTabFiles" = "Tệp";
 "taskTabInfo" = "Thông tin";
+"taskTabParts" = "Các phần";
 "taskTagsAddedByDecision" = "Mô hình quyết định đã gắn nhãn %1$@ cho tác vụ này.";
 "taskTagsAddedByFirstMate" = "Thuyền phó của bạn đã gắn nhãn %1$@ cho tác vụ này.";
 "taskTagsAddedByYou" = "Bạn đã gắn nhãn %1$@ cho tác vụ này.";

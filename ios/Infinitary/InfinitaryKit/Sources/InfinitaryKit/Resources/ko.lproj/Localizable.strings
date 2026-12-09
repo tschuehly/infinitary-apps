@@ -1061,6 +1061,8 @@
 "commandCardsShowFilesWords" = "작업, 기록, 탭, 파일, 사진, 녹화, 다운로드";
 "commandCardsShowInfo" = "정보 보기";
 "commandCardsShowInfoWords" = "작업, 기록, 탭, 열기";
+"commandCardsShowParts" = "부분 보기";
+"commandCardsShowPartsWords" = "작업, 기록, 탭, 부분, 개요, 닫힘";
 "commandCardsSound" = "카드의 소리 재생 또는 일시정지";
 "commandCardsSoundWords" = "카드, 소리, 오디오, 듣기, 재생, 일시정지, 내레이션";
 "commandCardsThread" = "카드 스레드 보기 또는 숨기기";
@@ -6357,6 +6359,19 @@
 "taskOverrideDirectionRevised" = "지침 d:%1$@에 새 수정본이 생겨, 이 작업에서 다음 보류가 다시 적용돼요: %2$@.";
 "taskOverrideDirectionTask" = "지침 d:%1$@ 덕분에 이 작업은 남은 기간 동안 다음 보류를 넘어가요: %2$@. 지침이 수정되거나 폐기될 때까지 유효해요: “%3$@”";
 "taskOverrideDirectionVersion" = "지침 d:%1$@ 덕분에 이 버전은 다음 보류를 넘어가요: %2$@. 지침이 수정되거나 폐기될 때까지 유효해요: “%3$@”";
+"taskPartsClosed" = "닫힘";
+"taskPartsItsParts" = "하위 부분";
+"taskPartsMore" = "더 보기";
+"taskPartsNeedsYou" = "확인이 필요함";
+"taskPartsNext" = "다음";
+"taskPartsNoOpenCard" = "이 부분에서 기다리는 항목이 없습니다.";
+"taskPartsNoParts" = "이 작업에는 부분이 없습니다.";
+"taskPartsNothingOpen" = "열려 있는 항목이 없습니다.";
+"taskPartsOpenRecord" = "%1$@ 열기";
+"taskPartsOverview" = "개요";
+"taskPartsPastCards" = "지난 카드";
+"taskPartsWhereItStands" = "현재 상황";
+"taskPartsWorking" = "작업 중";
 "taskPinPin" = "고정";
 "taskPinUnpin" = "고정 해제";
 "taskPostureChangesRequested" = "%1$@님이 변경 요청";
@@ -6393,6 +6408,7 @@
 "taskTabCrewmate" = "선원";
 "taskTabFiles" = "파일";
 "taskTabInfo" = "정보";
+"taskTabParts" = "부분";
 "taskTagsAddedByDecision" = "판단 모델이 이 작업에 %1$@ 태그를 붙였어요.";
 "taskTagsAddedByFirstMate" = "일등항해사가 이 작업에 %1$@ 태그를 붙였어요.";
 "taskTagsAddedByYou" = "이 작업에 %1$@ 태그를 붙였어요.";

@@ -1405,6 +1405,8 @@
     <string name="commandCardsShowFilesWords">задача, журнал, вкладка, файлы, изображения, записи, загрузки</string>
     <string name="commandCardsShowInfo">Показать вкладку «Сведения»</string>
     <string name="commandCardsShowInfoWords">задача, журнал, вкладка, открыть</string>
+    <string name="commandCardsShowParts">Показать «Части»</string>
+    <string name="commandCardsShowPartsWords">задача, журнал, вкладка, части, обзор, закрытые</string>
     <string name="commandCardsSound">Воспроизвести или приостановить звук карточки</string>
     <string name="commandCardsSoundWords">карточка, звук, аудио, слушать, играть, пауза, озвучка</string>
     <string name="commandCardsThread">Показать или скрыть переписку карточки</string>
@@ -7713,6 +7715,19 @@
     <string name="taskOverrideDirectionRevised">У вашего указания d:%1$s новая редакция, поэтому оно перестаёт снимать задержки в этой задаче: %2$s.</string>
     <string name="taskOverrideDirectionTask">Ваше указание d:%1$s снимает задержки (%2$s) до конца этой задачи, пока его не изменят или не отзовут: «%3$s»</string>
     <string name="taskOverrideDirectionVersion">Ваше указание d:%1$s снимает задержки (%2$s) для этой версии, пока его не изменят или не отзовут: «%3$s»</string>
+    <string name="taskPartsClosed">Закрытые</string>
+    <string name="taskPartsItsParts">Её части</string>
+    <string name="taskPartsMore">Ещё</string>
+    <string name="taskPartsNeedsYou">Ждёт вас</string>
+    <string name="taskPartsNext">Далее</string>
+    <string name="taskPartsNoOpenCard">В этой части ничего не ждёт вас.</string>
+    <string name="taskPartsNoParts">У этой задачи нет частей.</string>
+    <string name="taskPartsNothingOpen">Ничего не открыто.</string>
+    <string name="taskPartsOpenRecord">Открыть %1$s</string>
+    <string name="taskPartsOverview">Обзор</string>
+    <string name="taskPartsPastCards">Прежние карточки</string>
+    <string name="taskPartsWhereItStands">Как обстоят дела</string>
+    <string name="taskPartsWorking">Работает</string>
     <string name="taskPinPin">Закрепить</string>
     <string name="taskPinUnpin">Открепить</string>
     <string name="taskPostureChangesRequested">Изменения запросил %1$s</string>
@@ -7749,6 +7764,7 @@
     <string name="taskTabCrewmate">Член экипажа</string>
     <string name="taskTabFiles">Файлы</string>
     <string name="taskTabInfo">Сведения</string>
+    <string name="taskTabParts">Части</string>
     <string name="taskTagsAddedByDecision">Модель решений пометила эту задачу метками: %1$s.</string>
     <string name="taskTagsAddedByFirstMate">Ваш старпом пометил эту задачу метками: %1$s.</string>
     <string name="taskTagsAddedByYou">Вы пометили эту задачу метками: %1$s.</string>

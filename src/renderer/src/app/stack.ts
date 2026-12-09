@@ -77,10 +77,10 @@ export type CenterView = (typeof CENTER_VIEWS)[number];
  * it is a view of its own (`ConversationEntry`).
  */
 /**
- * The views of a task's record entry: Info, Cards, Files and Activity share
- * its one frame (INF-2261; the Files tab, docs/task-card-tabs.md).
+ * The views of a task's record entry: Info, Parts, Cards, Files and Activity
+ * share its one frame (INF-2261; the Files and Parts tabs, docs/task-card-tabs.md).
  */
-export type RecordView = "info" | "cards" | "files" | "activity";
+export type RecordView = "info" | "parts" | "cards" | "files" | "activity";
 export type OpenRecord =
   | { taskId: string; from?: EntryFrom; view?: RecordView }
   | { pastCardId: string; from?: EntryFrom }

@@ -9,7 +9,7 @@ source:
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
-    "997a51cc0eb237c2"
+    "f43b6166da717e7d"
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
@@ -130,6 +130,7 @@ Abre una tarea para ver su tarjeta.
 Debajo de su título hay una fila de pestañas:
 
 - **Info**: lo que pediste, en qué punto está, sus etiquetas y cómo se entrega.
+- **Partes**: en una tarea dividida en partes, todo su trabajo en un solo lugar. **Resumen** muestra lo que te necesita, lo que está en marcha y cómo van las partes cerradas. Cada parte abierta tiene su propia pestaña, que muestra sus tarjetas completas con sus botones y su hilo. Las partes cerradas están en **Cerradas**.
 - **Tarjetas**: las tarjetas que la tarea te ha mostrado, con cuántas son.
 - **Archivos**: cada archivo, imagen, grabación y clip de sonido de las tarjetas de la tarea, cada uno una vez, con cuántos son. Guarda o abre los archivos, guárdalos todos a la vez y abre las imágenes y grabaciones en el visor de imágenes. Un archivo que es un PDF, una grabación, una imagen o un sonido tiene **Ver**, que lo abre en el visor propio de la app.
 - **Actividad**: cada línea que la tarea ha escrito, en orden.

@@ -1291,6 +1291,8 @@
     <string name="commandCardsShowFilesWords">task, record, tab, files, pictures, recordings, downloads</string>
     <string name="commandCardsShowInfo">Show Info</string>
     <string name="commandCardsShowInfoWords">task, record, tab, open</string>
+    <string name="commandCardsShowParts">Show Parts</string>
+    <string name="commandCardsShowPartsWords">task, record, tab, parts, overview, closed</string>
     <string name="commandCardsSound">Play or pause the card\'s sound</string>
     <string name="commandCardsSoundWords">card, sound, audio, listen, play, pause, narration</string>
     <string name="commandCardsThread">Show or hide the card\'s thread</string>
@@ -7261,6 +7263,19 @@
     <string name="taskOverrideDirectionRevised">Your direction d:%1$s has a new revision, so it stops passing %2$s on this task.</string>
     <string name="taskOverrideDirectionTask">Your direction d:%1$s passes %2$s for the rest of this task, until it is revised or retired: “%3$s”</string>
     <string name="taskOverrideDirectionVersion">Your direction d:%1$s passes %2$s for this version, until it is revised or retired: “%3$s”</string>
+    <string name="taskPartsClosed">Closed</string>
+    <string name="taskPartsItsParts">Its parts</string>
+    <string name="taskPartsMore">More</string>
+    <string name="taskPartsNeedsYou">Needs you</string>
+    <string name="taskPartsNext">Next</string>
+    <string name="taskPartsNoOpenCard">Nothing waits on you in this part.</string>
+    <string name="taskPartsNoParts">This task has no parts.</string>
+    <string name="taskPartsNothingOpen">Nothing is open.</string>
+    <string name="taskPartsOpenRecord">Open %1$s</string>
+    <string name="taskPartsOverview">Overview</string>
+    <string name="taskPartsPastCards">Past cards</string>
+    <string name="taskPartsWhereItStands">Where it stands</string>
+    <string name="taskPartsWorking">Working</string>
     <string name="taskPinPin">Pin</string>
     <string name="taskPinUnpin">Unpin</string>
     <string name="taskPostureChangesRequested">Changes requested by %1$s</string>
@@ -7297,6 +7312,7 @@
     <string name="taskTabCrewmate">Crewmate</string>
     <string name="taskTabFiles">Files</string>
     <string name="taskTabInfo">Info</string>
+    <string name="taskTabParts">Parts</string>
     <string name="taskTagsAddedByDecision">The decision model tagged this task %1$s.</string>
     <string name="taskTagsAddedByFirstMate">Your first mate tagged this task %1$s.</string>
     <string name="taskTagsAddedByYou">You tagged this task %1$s.</string>

@@ -1234,6 +1234,8 @@
     <string name="commandCardsShowFilesWords">任務, 紀錄, 分頁, 檔案, 圖片, 錄影, 下載</string>
     <string name="commandCardsShowInfo">顯示資訊</string>
     <string name="commandCardsShowInfoWords">任務, 紀錄, 分頁, 開啟</string>
+    <string name="commandCardsShowParts">顯示部分</string>
+    <string name="commandCardsShowPartsWords">任務, 紀錄, 分頁, 部分, 概覽, 已關閉</string>
     <string name="commandCardsSound">播放或暫停卡片的聲音</string>
     <string name="commandCardsSoundWords">卡片, 聲音, 音訊, 收聽, 播放, 暫停, 旁白</string>
     <string name="commandCardsThread">顯示或隱藏卡片的討論串</string>
@@ -7035,6 +7037,19 @@
     <string name="taskOverrideDirectionRevised">你的指引 d:%1$s 有了新的修訂，它在這項任務上不再越過%2$s的暫緩。</string>
     <string name="taskOverrideDirectionTask">你的指引 d:%1$s 讓這項任務在餘下的時間裡越過%2$s的暫緩，直到它被修訂或停用：「%3$s」</string>
     <string name="taskOverrideDirectionVersion">你的指引 d:%1$s 讓這個版本越過%2$s的暫緩，直到它被修訂或停用：「%3$s」</string>
+    <string name="taskPartsClosed">已關閉</string>
+    <string name="taskPartsItsParts">它的部分</string>
+    <string name="taskPartsMore">更多</string>
+    <string name="taskPartsNeedsYou">需要你處理</string>
+    <string name="taskPartsNext">下一個</string>
+    <string name="taskPartsNoOpenCard">這個部分沒有需要你處理的內容。</string>
+    <string name="taskPartsNoParts">此任務沒有部分。</string>
+    <string name="taskPartsNothingOpen">沒有進行中的內容。</string>
+    <string name="taskPartsOpenRecord">開啟 %1$s</string>
+    <string name="taskPartsOverview">概覽</string>
+    <string name="taskPartsPastCards">過往卡片</string>
+    <string name="taskPartsWhereItStands">進展</string>
+    <string name="taskPartsWorking">工作中</string>
     <string name="taskPinPin">釘選</string>
     <string name="taskPinUnpin">取消釘選</string>
     <string name="taskPostureChangesRequested">%1$s 要求修改</string>
@@ -7071,6 +7086,7 @@
     <string name="taskTabCrewmate">船員</string>
     <string name="taskTabFiles">檔案</string>
     <string name="taskTabInfo">資訊</string>
+    <string name="taskTabParts">部分</string>
     <string name="taskTagsAddedByDecision">決策模型替這項任務加上了 %1$s。</string>
     <string name="taskTagsAddedByFirstMate">你的大副替這項任務加上了 %1$s。</string>
     <string name="taskTagsAddedByYou">你替這項任務加上了 %1$s。</string>

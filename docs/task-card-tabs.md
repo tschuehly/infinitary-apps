@@ -1,15 +1,17 @@
 # The task card's tabs
 
-A task's card has tabs: Info first, then Cards once the task showed a card, Files once a card held a file, picture, recording or sound clip, Activity once it has a line, Crewmate once a crewmate has run the task, then one Browser tab for each page the task's browser holds.
+A task's card has tabs: Info first, then Parts once the task has parts, then Cards once the task showed a card, Files once a card held a file, picture, recording or sound clip, Activity once it has a line, Crewmate once a crewmate has run the task, then one Browser tab for each page the task's browser holds.
 The captain chose that order on INF-2261 ("Info, Cards, Activity, Crewmate, then Browser") and placed Files on INF-9315: "Info, Cards, Files, Activity, Crewmate, Browser".
+The Parts tab (MASP-2's plan, "a Parts tab right after Info") makes the recorded order Info, Parts, Cards, Files, Activity, Crewmate, Browser.
 The captain chose the direction on the prototype card FI3-1419: one card per task, a strip under its title, the stage's existing surfaces re-homed rather than a new one, and a Crewmate tab that reads like a CLI agent's session and whose typing steers the crewmate.
 
 ## What is on the strip
 
 `TaskTabStrip` (`src/renderer/src/cards/TaskTabStrip.tsx`) draws a tablist under the task's title on the record, the Crewmate tab and the browser view.
-Its tabs come from the task's browser fact and its tab facts: how many cards it showed, how many items its Files tab lists, whether its record holds an Activity line, and whether a crewmate has run it (`taskTabsOf`, `taskTabFactsOf`, `hasCrewmateTab`, `src/renderer/src/cards/taskTabs.ts`):
+Its tabs come from the task's browser fact and its tab facts: whether it has parts, how many cards it showed, how many items its Files tab lists, whether its record holds an Activity line, and whether a crewmate has run it (`taskTabsOf`, `taskTabFactsOf`, `hasCrewmateTab`, `src/renderer/src/cards/taskTabs.ts`):
 
 - `Info` is the record's overview, shaped like the crew summary a task's circle shows on hover (`docs/task-record.md`, "The Info tab"), with the Pull requests line on a task with more than one (INF-2490).
+- `Parts` is the parent's work in one place (below, "The Parts tab"), on every task with parts, open or closed (`children.total`).
 - `Cards` is the cards the task showed, with how many beside its name in mono (`data-task-tab-count`).
 - `Files` is every file, picture, demo recording and sound clip the task's cards hold (below, "The Files tab"), with how many beside its name in mono.
 - `Activity` is the task's Activity, with no count.
@@ -23,7 +25,7 @@ A task with nothing but Info - no card, no Activity line, no crewmate and no bro
 ## One entry per task
 
 The record, the Crewmate tab and the browser view are three shell-held stack entries that replace each other, so a task has one entry on the stack.
-Info, Cards, Files and Activity are four views of the one record entry (`OpenRecord.view`, `src/renderer/src/app/stack.ts`): switching among them keeps the record's one sandboxed body and only tells it which view to show.
+Info, Parts, Cards, Files and Activity are five views of the one record entry (`OpenRecord.view`, `src/renderer/src/app/stack.ts`): switching among them keeps the record's one sandboxed body and only tells it which view to show.
 `openRecord`, `openCrewmateView` and `openBrowserView` each take the task's other tabs out of the stack (`src/renderer/src/app/stackActions.ts`).
 The tabs, the record's `Open`, the view's `Task record` link, a card's door to the browser and a task row on the Tasks panel all go through them.
 Info keeps its populated document while another tab of that same task is selected, so returning does not recreate its sandbox or repeat its initial reads and readiness frames.
@@ -46,6 +48,36 @@ The entry carries the card it came from (`EntryFrom` on the record, the Crewmate
 A tab opened from a Tasks row, a board tile or a key in a body names no card.
 A browser view opened from a request card's open-browser action docks that card beside the page while it is still up, with its thread and its one field (`docs/task-browser.md`, "The request beside the page").
 A browser view opened from a card's own door docks that card the same way, its choices behind Back to the card, and a card the task's crewmate puts up while the view shows arrives in that column (`docs/task-browser.md`, "A card beside the page").
+
+## The Parts tab
+
+The Parts tab (`TaskPartsView`, `src/renderer/src/cards/TaskPartsView.tsx`) groups a parent's work so none of it is lost between cards that arrive apart (MASP-2's plan, part effort-home; the captain: "parent cards, or durable cards as tabs").
+Nothing new is stored: it derives from the existing parent link.
+The parent's detail read carries its parts as Tasks rows, a part's own detail read carries its past cards and its parts, and the open cards are the ones the shell already holds, matched by their task (`src/shared/taskParts.ts`).
+It adds the tab to the recorded order and shows a part's card on its parent; the card is the stack's own, so the stack and the tab never disagree about it.
+
+A left list of tabs, one Tab stop with the arrows, Home and End moving focus and Enter or Space picking, holds:
+
+- `Overview`.
+- One tab for each open part, each with its status mark and key, parts waiting on the captain first (a part in the Waiting on you group, or holding an open card), the rest in the order they were filed.
+- Past eight open parts (`PARTS_TABS_SHOWN`), the rest under a `More` row with their count; it opens in place, and a picked part inside it keeps it open.
+- One `Closed` tab with its count, once a part has closed.
+
+Overview shows, each only when it has something to say:
+
+- `Needs you`: every open card of any part, or of a part's own part, in the stack's order, with a `Next` button that steps to the next one, wrapping, and opens the part's tab at that card with focus on it.
+  A row does the same.
+- `Working`: the open parts that run now.
+- `Where it stands`: one line per closed part, from its outcome (`outcomeSummary`), or its title when it reported none.
+- The goal.
+
+A part's tab shows that part's open cards whole (`PartCard`): the stack's card with its body, buttons and one reply field, answered through the store's own `actOnCard`, and its thread under it once anyone has written there.
+Then its past cards as links, each opening the card as a past card (`cards.showPast`), and, when the part has parts of its own, those one level deep with a link to each one's own record; their open cards show whole under them.
+`Closed` lists the closed parts, each opening that part's own record.
+A card put aside (`minimized`) or not yet on the stage is not an open card here, as it is not on the stack.
+A task with no parts reached through Show Parts from a card says so.
+Opening a parent from a Tasks row lands on Parts when it has an open part and no waiting card of its own (`openTask`); a link or key to the task still opens Info.
+The record's sandboxed body stays mounted but drawn at no height while Parts shows, as on Files.
 
 ## The Files tab
 
@@ -172,13 +204,14 @@ The one slash command is `/feedback`, which goes to the first mate, never to the
 
 The strip is one Tab stop: the selected tab holds it, the arrows, Home and End move focus between tabs, and Enter or Space shows the focused one.
 A tab a key chose takes focus again on the strip the swap draws, with its ring (`askTabFocus`).
-Eight window commands in the catalog drive it, with command search and no default key (`docs/keyboard.md`): `cards.show-info` (Show Info), `cards.show-cards` (Show Cards), `cards.show-files` (Show Files), `cards.show-activity` (Show Activity), `cards.show-crewmate` (Show Crewmate), `cards.show-browser` (Show Browser), `cards.next-tab` (Next tab) and `cards.previous-tab` (Previous tab).
+Nine window commands in the catalog drive it, with command search and no default key (`docs/keyboard.md`): `cards.show-info` (Show Info), `cards.show-parts` (Show Parts), `cards.show-cards` (Show Cards), `cards.show-files` (Show Files), `cards.show-activity` (Show Activity), `cards.show-crewmate` (Show Crewmate), `cards.show-browser` (Show Browser), `cards.next-tab` (Next tab) and `cards.previous-tab` (Previous tab).
 Each view lends its strip while it is mounted (`lendTaskTabs`), keyed by the tab it draws, and the commands act on the shown entry's own strip (`shownTaskTabs`).
 While the shown view's own read has not answered it has no strip yet, so they take the task's tabs from another view's strip, including one that left a moment ago, and work out the place and the way to a tab from the shown view; an outgoing view's strip never speaks for the shown one.
 They refuse in words when the shown card has no strip, no such tab, or no other tab to go to (`tabRefusal`, `src/renderer/src/app/commandRefusals.ts`).
 On a card about a task, each Show command opens that task's tab in front of the card ("From a card"); Show Crewmate refuses while no crewmate has run the task, and a card about no task refuses them all.
 A card does not know what the task's other cards hold, so Show Files from a card opens the record's Files view, which says when no card holds anything yet; on the task's own strip it refuses with "This card has no such tab" until a card held something.
 While the record shows a view the strip has no tab for, no tab reads as selected, the first tab holds the strip's Tab stop, and every tab, Info included, shows its view.
+Inside the Parts tab the list is one Tab stop and its panel's Next, rows, links, and each card's own fields and buttons are Tab stops, as on the stack.
 Inside the Files tab each card link, file row button, thumbnail and Listen button is a Tab stop, and Enter or Space acts on it.
 Inside the Crewmate tab the transcript is one Tab stop that scrolls by keys, each fold, Show the card and Stop are Tab stops, and the prompt takes Enter to send and ⌃C to interrupt.
 

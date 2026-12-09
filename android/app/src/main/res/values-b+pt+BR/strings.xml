@@ -1348,6 +1348,8 @@
     <string name="commandCardsShowFilesWords">tarefa, registro, aba, arquivos, imagens, gravações, downloads</string>
     <string name="commandCardsShowInfo">Mostrar Informações</string>
     <string name="commandCardsShowInfoWords">tarefa, registro, aba, abrir</string>
+    <string name="commandCardsShowParts">Mostrar Partes</string>
+    <string name="commandCardsShowPartsWords">tarefa, registro, aba, partes, visão geral, fechadas</string>
     <string name="commandCardsSound">Tocar ou pausar o som do cartão</string>
     <string name="commandCardsSoundWords">cartão, som, áudio, ouvir, tocar, pausar, narração</string>
     <string name="commandCardsThread">Mostrar ou ocultar a conversa do cartão</string>
@@ -7487,6 +7489,19 @@
     <string name="taskOverrideDirectionRevised">Sua diretriz d:%1$s tem uma nova versão, então deixa de liberar %2$s nesta tarefa.</string>
     <string name="taskOverrideDirectionTask">Sua diretriz d:%1$s libera %2$s pelo resto desta tarefa, até ganhar uma nova versão ou ser desativada: “%3$s”</string>
     <string name="taskOverrideDirectionVersion">Sua diretriz d:%1$s libera %2$s para a mudança como está agora, até ganhar uma nova versão ou ser desativada: “%3$s”</string>
+    <string name="taskPartsClosed">Fechadas</string>
+    <string name="taskPartsItsParts">Suas partes</string>
+    <string name="taskPartsMore">Mais</string>
+    <string name="taskPartsNeedsYou">Precisa de você</string>
+    <string name="taskPartsNext">Próxima</string>
+    <string name="taskPartsNoOpenCard">Nada espera por você nesta parte.</string>
+    <string name="taskPartsNoParts">Esta tarefa não tem partes.</string>
+    <string name="taskPartsNothingOpen">Nada está aberto.</string>
+    <string name="taskPartsOpenRecord">Abrir %1$s</string>
+    <string name="taskPartsOverview">Visão geral</string>
+    <string name="taskPartsPastCards">Cartões anteriores</string>
+    <string name="taskPartsWhereItStands">Situação</string>
+    <string name="taskPartsWorking">Trabalhando</string>
     <string name="taskPinPin">Fixar</string>
     <string name="taskPinUnpin">Desafixar</string>
     <string name="taskPostureChangesRequested">Mudanças pedidas por %1$s</string>
@@ -7523,6 +7538,7 @@
     <string name="taskTabCrewmate">Tripulante</string>
     <string name="taskTabFiles">Arquivos</string>
     <string name="taskTabInfo">Info</string>
+    <string name="taskTabParts">Partes</string>
     <string name="taskTagsAddedByDecision">O modelo de decisões marcou esta tarefa com %1$s.</string>
     <string name="taskTagsAddedByFirstMate">Seu imediato marcou esta tarefa com %1$s.</string>
     <string name="taskTagsAddedByYou">Você marcou esta tarefa com %1$s.</string>

@@ -101,6 +101,7 @@ Open a task to see its card.
 Under its title is a row of tabs:
 
 - **Info**: what you asked, where it stands, its tags, and how it is delivered.
+- **Parts**: on a task split into parts, all its work in one place. **Overview** shows what needs you, what is working and where the closed parts stand. Each open part has its own tab, showing its cards whole with their buttons and thread. Closed parts sit under **Closed**.
 - **Cards**: the cards the task has shown you, with how many.
 - **Files**: every file, picture, recording and sound clip on the task's cards, each once, with how many. Save or open the files, save them all at once, and open the pictures and recordings in the picture viewer. A file that is a PDF, a recording, a picture or a sound has **View**, which opens it in the app's own viewer.
 - **Activity**: every line the task has written, in order.

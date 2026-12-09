@@ -1061,6 +1061,8 @@
 "commandCardsShowFilesWords" = "Aufgabe, Protokoll, Tab, Dateien, Bilder, Aufnahmen, Downloads";
 "commandCardsShowInfo" = "Info anzeigen";
 "commandCardsShowInfoWords" = "Aufgabe, Protokoll, Tab, öffnen";
+"commandCardsShowParts" = "Teile anzeigen";
+"commandCardsShowPartsWords" = "Aufgabe, Protokoll, Tab, Teile, Überblick, geschlossen";
 "commandCardsSound" = "Ton der Karte abspielen oder anhalten";
 "commandCardsSoundWords" = "Karte, Ton, Audio, anhören, abspielen, anhalten, Sprecher";
 "commandCardsThread" = "Verlauf der Karte ein- oder ausblenden";
@@ -6355,6 +6357,19 @@
 "taskOverrideDirectionRevised" = "Deine Vorgabe d:%1$@ hat eine neue Revision, daher halten diese Punkte die Aufgabe wieder zurück: %2$@.";
 "taskOverrideDirectionTask" = "Wegen deiner Vorgabe d:%1$@ halten diese Punkte die Aufgabe für den Rest ihrer Laufzeit nicht mehr zurück: %2$@. Das gilt, bis die Vorgabe eine neue Revision bekommt oder zurückgezogen wird: „%3$@“";
 "taskOverrideDirectionVersion" = "Wegen deiner Vorgabe d:%1$@ halten diese Punkte diese Version nicht mehr zurück: %2$@. Das gilt, bis die Vorgabe eine neue Revision bekommt oder zurückgezogen wird: „%3$@“";
+"taskPartsClosed" = "Geschlossen";
+"taskPartsItsParts" = "Seine Teile";
+"taskPartsMore" = "Mehr";
+"taskPartsNeedsYou" = "Braucht dich";
+"taskPartsNext" = "Weiter";
+"taskPartsNoOpenCard" = "In diesem Teil wartet nichts auf dich.";
+"taskPartsNoParts" = "Diese Aufgabe hat keine Teile.";
+"taskPartsNothingOpen" = "Nichts ist offen.";
+"taskPartsOpenRecord" = "%1$@ öffnen";
+"taskPartsOverview" = "Überblick";
+"taskPartsPastCards" = "Frühere Karten";
+"taskPartsWhereItStands" = "Stand";
+"taskPartsWorking" = "Arbeitet";
 "taskPinPin" = "Anheften";
 "taskPinUnpin" = "Nicht mehr anheften";
 "taskPostureChangesRequested" = "Änderungen angefordert von %1$@";
@@ -6391,6 +6406,7 @@
 "taskTabCrewmate" = "Crewmitglied";
 "taskTabFiles" = "Dateien";
 "taskTabInfo" = "Info";
+"taskTabParts" = "Teile";
 "taskTagsAddedByDecision" = "Das Entscheidungsmodell hat diese Aufgabe mit %1$@ getaggt.";
 "taskTagsAddedByFirstMate" = "Dein erster Offizier hat diese Aufgabe mit %1$@ getaggt.";
 "taskTagsAddedByYou" = "Du hast diese Aufgabe mit %1$@ getaggt.";

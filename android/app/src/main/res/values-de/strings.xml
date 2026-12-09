@@ -1291,6 +1291,8 @@
     <string name="commandCardsShowFilesWords">Aufgabe, Protokoll, Tab, Dateien, Bilder, Aufnahmen, Downloads</string>
     <string name="commandCardsShowInfo">Info anzeigen</string>
     <string name="commandCardsShowInfoWords">Aufgabe, Protokoll, Tab, öffnen</string>
+    <string name="commandCardsShowParts">Teile anzeigen</string>
+    <string name="commandCardsShowPartsWords">Aufgabe, Protokoll, Tab, Teile, Überblick, geschlossen</string>
     <string name="commandCardsSound">Ton der Karte abspielen oder anhalten</string>
     <string name="commandCardsSoundWords">Karte, Ton, Audio, anhören, abspielen, anhalten, Sprecher</string>
     <string name="commandCardsThread">Verlauf der Karte ein- oder ausblenden</string>
@@ -7261,6 +7263,19 @@
     <string name="taskOverrideDirectionRevised">Deine Vorgabe d:%1$s hat eine neue Revision, daher halten diese Punkte die Aufgabe wieder zurück: %2$s.</string>
     <string name="taskOverrideDirectionTask">Wegen deiner Vorgabe d:%1$s halten diese Punkte die Aufgabe für den Rest ihrer Laufzeit nicht mehr zurück: %2$s. Das gilt, bis die Vorgabe eine neue Revision bekommt oder zurückgezogen wird: „%3$s“</string>
     <string name="taskOverrideDirectionVersion">Wegen deiner Vorgabe d:%1$s halten diese Punkte diese Version nicht mehr zurück: %2$s. Das gilt, bis die Vorgabe eine neue Revision bekommt oder zurückgezogen wird: „%3$s“</string>
+    <string name="taskPartsClosed">Geschlossen</string>
+    <string name="taskPartsItsParts">Seine Teile</string>
+    <string name="taskPartsMore">Mehr</string>
+    <string name="taskPartsNeedsYou">Braucht dich</string>
+    <string name="taskPartsNext">Weiter</string>
+    <string name="taskPartsNoOpenCard">In diesem Teil wartet nichts auf dich.</string>
+    <string name="taskPartsNoParts">Diese Aufgabe hat keine Teile.</string>
+    <string name="taskPartsNothingOpen">Nichts ist offen.</string>
+    <string name="taskPartsOpenRecord">%1$s öffnen</string>
+    <string name="taskPartsOverview">Überblick</string>
+    <string name="taskPartsPastCards">Frühere Karten</string>
+    <string name="taskPartsWhereItStands">Stand</string>
+    <string name="taskPartsWorking">Arbeitet</string>
     <string name="taskPinPin">Anheften</string>
     <string name="taskPinUnpin">Nicht mehr anheften</string>
     <string name="taskPostureChangesRequested">Änderungen angefordert von %1$s</string>
@@ -7297,6 +7312,7 @@
     <string name="taskTabCrewmate">Crewmitglied</string>
     <string name="taskTabFiles">Dateien</string>
     <string name="taskTabInfo">Info</string>
+    <string name="taskTabParts">Teile</string>
     <string name="taskTagsAddedByDecision">Das Entscheidungsmodell hat diese Aufgabe mit %1$s getaggt.</string>
     <string name="taskTagsAddedByFirstMate">Dein erster Offizier hat diese Aufgabe mit %1$s getaggt.</string>
     <string name="taskTagsAddedByYou">Du hast diese Aufgabe mit %1$s getaggt.</string>

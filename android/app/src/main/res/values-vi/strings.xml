@@ -1234,6 +1234,8 @@
     <string name="commandCardsShowFilesWords">tác vụ, hồ sơ, tab, tệp, ảnh, bản ghi, tải xuống</string>
     <string name="commandCardsShowInfo">Hiện Thông tin</string>
     <string name="commandCardsShowInfoWords">tác vụ, hồ sơ, tab, thẻ mục, mở</string>
+    <string name="commandCardsShowParts">Hiện Các phần</string>
+    <string name="commandCardsShowPartsWords">tác vụ, hồ sơ, tab, các phần, tổng quan, đã đóng</string>
     <string name="commandCardsSound">Phát hoặc tạm dừng âm thanh của thẻ</string>
     <string name="commandCardsSoundWords">thẻ, âm thanh, nghe, phát, tạm dừng, thuyết minh</string>
     <string name="commandCardsThread">Hiện hoặc ẩn chuỗi trao đổi của thẻ</string>
@@ -7035,6 +7037,19 @@
     <string name="taskOverrideDirectionRevised">Chỉ dẫn d:%1$s của bạn có phiên bản mới, nên nó ngừng vượt qua %2$s trên tác vụ này.</string>
     <string name="taskOverrideDirectionTask">Chỉ dẫn d:%1$s của bạn vượt qua %2$s trong phần còn lại của tác vụ này, cho đến khi được sửa đổi hoặc ngừng dùng: “%3$s”</string>
     <string name="taskOverrideDirectionVersion">Chỉ dẫn d:%1$s của bạn vượt qua %2$s cho phiên bản này, cho đến khi được sửa đổi hoặc ngừng dùng: “%3$s”</string>
+    <string name="taskPartsClosed">Đã đóng</string>
+    <string name="taskPartsItsParts">Các phần con</string>
+    <string name="taskPartsMore">Thêm</string>
+    <string name="taskPartsNeedsYou">Cần bạn</string>
+    <string name="taskPartsNext">Tiếp</string>
+    <string name="taskPartsNoOpenCard">Không có gì chờ bạn trong phần này.</string>
+    <string name="taskPartsNoParts">Tác vụ này không có phần nào.</string>
+    <string name="taskPartsNothingOpen">Không có gì đang mở.</string>
+    <string name="taskPartsOpenRecord">Mở %1$s</string>
+    <string name="taskPartsOverview">Tổng quan</string>
+    <string name="taskPartsPastCards">Thẻ trước đây</string>
+    <string name="taskPartsWhereItStands">Tình hình hiện tại</string>
+    <string name="taskPartsWorking">Đang làm</string>
     <string name="taskPinPin">Ghim</string>
     <string name="taskPinUnpin">Bỏ ghim</string>
     <string name="taskPostureChangesRequested">%1$s đã yêu cầu chỉnh sửa</string>
@@ -7071,6 +7086,7 @@
     <string name="taskTabCrewmate">Thủy thủ</string>
     <string name="taskTabFiles">Tệp</string>
     <string name="taskTabInfo">Thông tin</string>
+    <string name="taskTabParts">Các phần</string>
     <string name="taskTagsAddedByDecision">Mô hình quyết định đã gắn nhãn %1$s cho tác vụ này.</string>
     <string name="taskTagsAddedByFirstMate">Thuyền phó của bạn đã gắn nhãn %1$s cho tác vụ này.</string>
     <string name="taskTagsAddedByYou">Bạn đã gắn nhãn %1$s cho tác vụ này.</string>

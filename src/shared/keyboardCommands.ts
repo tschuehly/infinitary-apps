@@ -889,6 +889,19 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandCardsShowInfoWords());
     },
   },
+  "cards.show-parts": {
+    get label() {
+      return m.commandCardsShowParts();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandCardsShowPartsWords());
+    },
+  },
   "cards.show-cards": {
     get label() {
       return m.commandCardsShowCards();

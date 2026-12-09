@@ -24,14 +24,14 @@ export const TAB_STRIP_HEIGHT = 32;
 
 /**
  * The tab strip under a task card's title (docs/task-card-tabs.md; INF-2261):
- * Info, Cards with how many once the task showed one, Files with how many
+ * Info, Parts once the task has parts, Cards with how many once the task showed one, Files with how many
  * once a card held a file, picture, recording or sound clip, Activity once
  * it has a line, Crewmate once a crewmate has run the task, then a Browser
  * tab for each page the task's browser holds. One tablist and one Tab stop; the
  * arrows move focus between tabs and Enter or Space picks the focused one. A
  * task with nothing but Info draws nothing.
  *
- * Info, Cards, Files and Activity are the record's four views; Crewmate shows the
+ * Info, Parts, Cards, Files and Activity are the record's five views; Crewmate shows the
  * crewmate's session and Browser the browser view, which replace each other
  * on the stage as one entry per task. Another page than the browser's current one is the
  * controller's to pick, as navigation is: it does nothing while the captain
@@ -57,10 +57,10 @@ export function TaskTabStrip({
   pagesOff?: string | null;
 }) {
   const role = useStageRole();
-  const { crewmate, cards, files, activity } = facts;
+  const { crewmate, parts, cards, files, activity } = facts;
   const tabs = useMemo(
-    () => taskTabsOf(browser, { crewmate, cards, files, activity }),
-    [browser, crewmate, cards, files, activity],
+    () => taskTabsOf(browser, { crewmate, parts, cards, files, activity }),
+    [browser, crewmate, parts, cards, files, activity],
   );
   const selected = shownTabIndex(tabs, shown, browser);
   const current = browser?.state === "open" ? (browser.page ?? 1) : 1;
@@ -187,6 +187,7 @@ export function TaskTabStrip({
 /** The command that shows each tab, whose key its label names (docs/keyboard.md, "Key hints"). */
 const TAB_SHOW_COMMANDS: Record<TaskTab["kind"], TabCommand> = {
   info: "cards.show-info",
+  parts: "cards.show-parts",
   cards: "cards.show-cards",
   files: "cards.show-files",
   activity: "cards.show-activity",

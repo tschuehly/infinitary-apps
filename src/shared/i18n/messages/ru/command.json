@@ -76,6 +76,8 @@
   "commandCardsShowFilesWords": "задача, журнал, вкладка, файлы, изображения, записи, загрузки",
   "commandCardsShowInfo": "Показать вкладку «Сведения»",
   "commandCardsShowInfoWords": "задача, журнал, вкладка, открыть",
+  "commandCardsShowParts": "Показать «Части»",
+  "commandCardsShowPartsWords": "задача, журнал, вкладка, части, обзор, закрытые",
   "commandCardsSound": "Воспроизвести или приостановить звук карточки",
   "commandCardsSoundWords": "карточка, звук, аудио, слушать, играть, пауза, озвучка",
   "commandCardsThread": "Показать или скрыть переписку карточки",

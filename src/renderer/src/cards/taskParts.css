@@ -1,0 +1,226 @@
+/* A parent record's Parts tab (TaskPartsView; docs/task-card-tabs.md, "The
+   Parts tab"): a left list of tabs and the shown tab's panel beside it. */
+.fm-task-parts {
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+  align-items: start;
+}
+.fm-task-parts-none,
+.fm-task-parts .none {
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--text-sm);
+}
+.fm-task-parts .list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  position: sticky;
+  top: 0;
+}
+.fm-task-parts .list [role="tab"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 5px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--fg-2);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+.fm-task-parts .list [role="tab"]:hover {
+  background: var(--bg-2);
+}
+.fm-task-parts .list [role="tab"][aria-selected="true"] {
+  background: var(--accent-dim);
+  color: var(--fg-1);
+}
+.fm-task-parts .list [role="tab"]:focus-visible,
+.fm-task-parts .row:focus-visible,
+.fm-task-parts .link:focus-visible,
+.fm-task-parts .home:focus-visible,
+.fm-task-parts .next:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+.fm-task-parts .name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fm-task-parts [data-parts-waiting] {
+  color: var(--fg-1);
+}
+.fm-task-parts .key,
+.fm-task-parts .count {
+  flex: none;
+  margin-inline-start: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+}
+.fm-task-parts .panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.fm-task-parts .overview,
+.fm-task-parts .part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.fm-task-parts section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.fm-task-parts section > header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.fm-task-parts .label {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.fm-task-parts ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fm-task-parts .row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  padding: 4px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--fg-1);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+.fm-task-parts .row:hover:not(.static) {
+  background: var(--bg-2);
+}
+.fm-task-parts .row.static {
+  cursor: default;
+}
+.fm-task-parts .row .title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fm-task-parts .row .word {
+  flex: none;
+  color: var(--fg-3);
+}
+.fm-task-parts .next,
+.fm-task-parts .home,
+.fm-task-parts .link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.fm-task-parts .next {
+  margin-inline-start: auto;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-s);
+}
+.fm-task-parts .home {
+  flex: none;
+  margin-inline-start: auto;
+}
+.fm-task-parts .link {
+  max-width: 100%;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fm-task-parts .home:hover,
+.fm-task-parts .link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.fm-task-parts .part > header,
+.fm-task-parts .subrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.fm-task-parts .part > header .title {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  color: var(--fg-1);
+}
+.fm-task-parts .subrow .row {
+  flex: 1;
+}
+.fm-task-parts [data-parts-subpart] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.fm-task-parts .line {
+  display: flex;
+  gap: var(--space-2);
+  padding: 2px var(--space-2);
+  font-size: var(--text-sm);
+}
+.fm-task-parts .line .key {
+  margin-inline-start: 0;
+  min-width: 64px;
+}
+.fm-task-parts .said,
+.fm-task-parts .goal {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+}
+.fm-task-parts .goal {
+  color: var(--fg-1);
+  white-space: pre-wrap;
+}
+.fm-task-parts .closed .said {
+  padding: 0 var(--space-2) var(--space-2);
+}

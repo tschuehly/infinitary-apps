@@ -9,7 +9,7 @@ source:
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
-    "997a51cc0eb237c2"
+    "f43b6166da717e7d"
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
@@ -130,6 +130,7 @@ Mở một tác vụ để xem thẻ của nó.
 Dưới tiêu đề là một hàng thẻ mục:
 
 - **Thông tin**: những gì bạn đã yêu cầu, tác vụ đang ở đâu, các nhãn của nó, và cách nó được bàn giao.
+- **Các phần**: với tác vụ chia thành nhiều phần, toàn bộ công việc nằm ở một chỗ. **Tổng quan** cho thấy điều cần bạn, điều đang làm và tình hình các phần đã đóng. Mỗi phần đang mở có một tab riêng, hiện nguyên các thẻ của nó cùng nút bấm và chuỗi trao đổi. Các phần đã đóng nằm trong **Đã đóng**.
 - **Thẻ**: các thẻ mà tác vụ đã cho bạn xem, kèm số lượng.
 - **Tệp**: mọi tệp, ảnh, bản ghi và đoạn âm thanh trên các thẻ của tác vụ, mỗi thứ một lần, kèm số lượng. Lưu hoặc mở các tệp, lưu tất cả cùng lúc, và mở ảnh cùng bản ghi trong trình xem ảnh. Một tệp là PDF, bản ghi, ảnh hoặc âm thanh có **Xem**, mở tệp trong trình xem riêng của ứng dụng.
 - **Hoạt động**: mọi dòng mà tác vụ đã viết, theo thứ tự.

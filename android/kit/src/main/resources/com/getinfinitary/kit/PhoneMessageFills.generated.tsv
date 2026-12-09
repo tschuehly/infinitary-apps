@@ -1117,6 +1117,8 @@ commandCardsShowFiles
 commandCardsShowFilesWords		
 commandCardsShowInfo		
 commandCardsShowInfoWords		
+commandCardsShowParts		
+commandCardsShowPartsWords		
 commandCardsSound		
 commandCardsSoundWords		
 commandCardsThread		
@@ -6580,6 +6582,19 @@ taskOverrideDirectionGone	direction,holds
 taskOverrideDirectionRevised	direction,holds	
 taskOverrideDirectionTask	direction,holds,words	
 taskOverrideDirectionVersion	direction,holds,words	
+taskPartsClosed		
+taskPartsItsParts		
+taskPartsMore		
+taskPartsNeedsYou		
+taskPartsNext		
+taskPartsNoOpenCard		
+taskPartsNoParts		
+taskPartsNothingOpen		
+taskPartsOpenRecord	key	
+taskPartsOverview		
+taskPartsPastCards		
+taskPartsWhereItStands		
+taskPartsWorking		
 taskPinPin		
 taskPinUnpin		
 taskPostureChangesRequested	who	
@@ -6616,6 +6631,7 @@ taskTabCards
 taskTabCrewmate		
 taskTabFiles		
 taskTabInfo		
+taskTabParts		
 taskTagsAddedByDecision	tags	
 taskTagsAddedByFirstMate	tags	
 taskTagsAddedByYou	tags	

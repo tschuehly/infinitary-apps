@@ -9,7 +9,7 @@ source:
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
-    "997a51cc0eb237c2"
+    "f43b6166da717e7d"
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
@@ -130,6 +130,7 @@ Abra uma tarefa para ver o cartão dela.
 Embaixo do título fica uma fileira de abas:
 
 - **Info**: o que você pediu, onde ela está, as etiquetas dela e como ela é entregue.
+- **Partes**: numa tarefa dividida em partes, todo o trabalho num só lugar. **Visão geral** mostra o que precisa de você, o que está em andamento e como estão as partes fechadas. Cada parte aberta tem a própria aba, que mostra seus cartões inteiros, com os botões e a conversa. As partes fechadas ficam em **Fechadas**.
 - **Cartões**: os cartões que a tarefa mostrou a você, com a quantidade.
 - **Arquivos**: cada arquivo, imagem, gravação e clipe de som dos cartões da tarefa, cada um uma vez, com a quantidade. Salve ou abra os arquivos, salve todos de uma vez e abra as imagens e gravações no visualizador de imagens. Um arquivo que é um PDF, uma gravação, uma imagem ou um som tem **Ver**, que o abre no visualizador do próprio app.
 - **Atividade**: cada linha que a tarefa escreveu, em ordem.

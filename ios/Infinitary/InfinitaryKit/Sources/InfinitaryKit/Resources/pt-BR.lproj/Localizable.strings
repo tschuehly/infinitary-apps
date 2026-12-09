@@ -1061,6 +1061,8 @@
 "commandCardsShowFilesWords" = "tarefa, registro, aba, arquivos, imagens, gravações, downloads";
 "commandCardsShowInfo" = "Mostrar Informações";
 "commandCardsShowInfoWords" = "tarefa, registro, aba, abrir";
+"commandCardsShowParts" = "Mostrar Partes";
+"commandCardsShowPartsWords" = "tarefa, registro, aba, partes, visão geral, fechadas";
 "commandCardsSound" = "Tocar ou pausar o som do cartão";
 "commandCardsSoundWords" = "cartão, som, áudio, ouvir, tocar, pausar, narração";
 "commandCardsThread" = "Mostrar ou ocultar a conversa do cartão";
@@ -6355,6 +6357,19 @@
 "taskOverrideDirectionRevised" = "Sua diretriz d:%1$@ tem uma nova versão, então deixa de liberar %2$@ nesta tarefa.";
 "taskOverrideDirectionTask" = "Sua diretriz d:%1$@ libera %2$@ pelo resto desta tarefa, até ganhar uma nova versão ou ser desativada: “%3$@”";
 "taskOverrideDirectionVersion" = "Sua diretriz d:%1$@ libera %2$@ para a mudança como está agora, até ganhar uma nova versão ou ser desativada: “%3$@”";
+"taskPartsClosed" = "Fechadas";
+"taskPartsItsParts" = "Suas partes";
+"taskPartsMore" = "Mais";
+"taskPartsNeedsYou" = "Precisa de você";
+"taskPartsNext" = "Próxima";
+"taskPartsNoOpenCard" = "Nada espera por você nesta parte.";
+"taskPartsNoParts" = "Esta tarefa não tem partes.";
+"taskPartsNothingOpen" = "Nada está aberto.";
+"taskPartsOpenRecord" = "Abrir %1$@";
+"taskPartsOverview" = "Visão geral";
+"taskPartsPastCards" = "Cartões anteriores";
+"taskPartsWhereItStands" = "Situação";
+"taskPartsWorking" = "Trabalhando";
 "taskPinPin" = "Fixar";
 "taskPinUnpin" = "Desafixar";
 "taskPostureChangesRequested" = "Mudanças pedidas por %1$@";
@@ -6391,6 +6406,7 @@
 "taskTabCrewmate" = "Tripulante";
 "taskTabFiles" = "Arquivos";
 "taskTabInfo" = "Info";
+"taskTabParts" = "Partes";
 "taskTagsAddedByDecision" = "O modelo de decisões marcou esta tarefa com %1$@.";
 "taskTagsAddedByFirstMate" = "Seu imediato marcou esta tarefa com %1$@.";
 "taskTagsAddedByYou" = "Você marcou esta tarefa com %1$@.";

@@ -1348,6 +1348,8 @@
     <string name="commandCardsShowFilesWords">tâche, fiche, onglet, fichiers, images, enregistrements, téléchargements</string>
     <string name="commandCardsShowInfo">Afficher Infos</string>
     <string name="commandCardsShowInfoWords">tâche, fiche, onglet, ouvrir</string>
+    <string name="commandCardsShowParts">Afficher Parties</string>
+    <string name="commandCardsShowPartsWords">tâche, fiche, onglet, parties, aperçu, fermées</string>
     <string name="commandCardsSound">Lire ou mettre en pause le son de la carte</string>
     <string name="commandCardsSoundWords">carte, son, audio, écouter, lire, pause, narration</string>
     <string name="commandCardsThread">Afficher ou masquer le fil de la carte</string>
@@ -7487,6 +7489,19 @@
     <string name="taskOverrideDirectionRevised">Votre consigne d:%1$s a une nouvelle révision : elle ne lève plus %2$s sur cette tâche.</string>
     <string name="taskOverrideDirectionTask">Votre consigne d:%1$s lève %2$s pour le reste de cette tâche, jusqu’à ce qu’elle soit révisée ou retirée : « %3$s »</string>
     <string name="taskOverrideDirectionVersion">Votre consigne d:%1$s lève %2$s pour cette version, jusqu’à ce qu’elle soit révisée ou retirée : « %3$s »</string>
+    <string name="taskPartsClosed">Fermées</string>
+    <string name="taskPartsItsParts">Ses parties</string>
+    <string name="taskPartsMore">Plus</string>
+    <string name="taskPartsNeedsYou">Attend votre réponse</string>
+    <string name="taskPartsNext">Suivant</string>
+    <string name="taskPartsNoOpenCard">Rien n\'attend votre réponse dans cette partie.</string>
+    <string name="taskPartsNoParts">Cette tâche n\'a pas de parties.</string>
+    <string name="taskPartsNothingOpen">Rien n\'est ouvert.</string>
+    <string name="taskPartsOpenRecord">Ouvrir %1$s</string>
+    <string name="taskPartsOverview">Aperçu</string>
+    <string name="taskPartsPastCards">Cartes passées</string>
+    <string name="taskPartsWhereItStands">Où en est-on</string>
+    <string name="taskPartsWorking">Au travail</string>
     <string name="taskPinPin">Épingler</string>
     <string name="taskPinUnpin">Désépingler</string>
     <string name="taskPostureChangesRequested">Modifications demandées par %1$s</string>
@@ -7523,6 +7538,7 @@
     <string name="taskTabCrewmate">Équipier</string>
     <string name="taskTabFiles">Fichiers</string>
     <string name="taskTabInfo">Infos</string>
+    <string name="taskTabParts">Parties</string>
     <string name="taskTagsAddedByDecision">Le modèle de décision a étiqueté cette tâche %1$s.</string>
     <string name="taskTagsAddedByFirstMate">Votre second a étiqueté cette tâche %1$s.</string>
     <string name="taskTagsAddedByYou">Vous avez étiqueté cette tâche %1$s.</string>

@@ -46,6 +46,7 @@ import { recordPillToneOf } from "./recordFooter";
 import { useStageRole } from "./SurfaceReveal";
 import { TaskFilesView } from "./TaskFilesView";
 import { KeyedText, RecordTaskKey } from "./TaskKey";
+import { TaskPartsView } from "./TaskPartsView";
 import { TaskTabStrip } from "./TaskTabStrip";
 import { taskKeyGesture, useTaskLinks } from "./taskLinks";
 import { taskTabFactsOf } from "./taskTabs";
@@ -177,7 +178,7 @@ export function RecordCard({
   view = "info",
 }: {
   taskId: string;
-  /** Which of the record's own tabs is shown: Info, Cards, Files or Activity (INF-2261). */
+  /** Which of the record's own tabs is shown: Info, Parts, Cards, Files or Activity (INF-2261). */
   view?: RecordView;
   theme: FrameTheme;
   onDrawn: () => void;
@@ -229,11 +230,12 @@ export function RecordCard({
   // the captain sees, so the record is ready once they are drawn.
   const recordBody = useRef<HTMLDivElement>(null);
   const factsDrawn = view === "info" && detail !== null;
+  const windowView = view === "files" || view === "parts";
   const bodyBelow = useBodyOutOfSight(recordBody, factsDrawn && !frameDrawn, taskId);
-  // Files is the window's own list, drawn from the facts alone; the frame stays mounted, unseen.
-  const filesDrawn = view === "files" && detail !== null;
+  // Files and Parts are the window's own views, drawn from the facts alone; the frame stays mounted, unseen.
+  const ownDrawn = windowView && detail !== null;
   const loaded =
-    (detail !== null && (frameDrawn || filesDrawn || (factsDrawn && bodyBelow))) || unreadable;
+    (detail !== null && (frameDrawn || ownDrawn || (factsDrawn && bodyBelow))) || unreadable;
   useEffect(() => {
     if (loaded) onDrawn();
   }, [loaded, onDrawn]);
@@ -362,7 +364,12 @@ export function RecordCard({
   // Read once per record: the frame takes its open rows at birth and reports
   // changes back; the shown tab follows the record's stack entry.
   const openAtBirth = useMemo(() => recordOpenSections.get(taskId) ?? [], [taskId]);
-  const frameState = useMemo(() => ({ openSections: openAtBirth, view }), [openAtBirth, view]);
+  // The frame knows no Parts view: its body shows none of its parts there, as on Files.
+  const frameView = view === "parts" ? "files" : view;
+  const frameState = useMemo(
+    () => ({ openSections: openAtBirth, view: frameView }),
+    [openAtBirth, frameView],
+  );
   const [wordsOpen, setWordsOpen] = useState(() => openAtBirth.includes(WORDS_SECTION));
   useEffect(() => {
     setWordsOpen((recordOpenSections.get(taskId) ?? []).includes(WORDS_SECTION));
@@ -517,6 +524,9 @@ export function RecordCard({
             </div>
           </div>
         )}
+        {view === "parts" && shown && (
+          <TaskPartsView detail={shown} theme={theme} onPicture={onPicture} />
+        )}
         {view === "files" && shown && (
           <TaskFilesView
             detail={shown}
@@ -531,14 +541,14 @@ export function RecordCard({
         <div
           ref={recordBody}
           data-record-body=""
-          // Unseen on Files, the frame takes no focus, Tab stop or word cursor.
-          inert={view === "files"}
-          aria-hidden={view === "files" || undefined}
+          // Unseen on Files and Parts, the frame takes no focus, Tab stop or word cursor.
+          inert={windowView}
+          aria-hidden={windowView || undefined}
           style={{
             margin: `0 -${RECORD_ROW_BLEED_PX}px`,
-            // On Files the frame keeps its place in the record, unseen, so Info,
+            // On Files and Parts the frame keeps its place in the record, unseen, so Info,
             // Cards and Activity come back without drawing it again.
-            ...(view === "files" ? { height: 0, overflow: "hidden" } : {}),
+            ...(windowView ? { height: 0, overflow: "hidden" } : {}),
           }}
         >
           <FrameMount

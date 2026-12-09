@@ -1234,6 +1234,8 @@
     <string name="commandCardsShowFilesWords">작업, 기록, 탭, 파일, 사진, 녹화, 다운로드</string>
     <string name="commandCardsShowInfo">정보 보기</string>
     <string name="commandCardsShowInfoWords">작업, 기록, 탭, 열기</string>
+    <string name="commandCardsShowParts">부분 보기</string>
+    <string name="commandCardsShowPartsWords">작업, 기록, 탭, 부분, 개요, 닫힘</string>
     <string name="commandCardsSound">카드의 소리 재생 또는 일시정지</string>
     <string name="commandCardsSoundWords">카드, 소리, 오디오, 듣기, 재생, 일시정지, 내레이션</string>
     <string name="commandCardsThread">카드 스레드 보기 또는 숨기기</string>
@@ -7035,6 +7037,19 @@
     <string name="taskOverrideDirectionRevised">지침 d:%1$s에 새 수정본이 생겨, 이 작업에서 다음 보류가 다시 적용돼요: %2$s.</string>
     <string name="taskOverrideDirectionTask">지침 d:%1$s 덕분에 이 작업은 남은 기간 동안 다음 보류를 넘어가요: %2$s. 지침이 수정되거나 폐기될 때까지 유효해요: “%3$s”</string>
     <string name="taskOverrideDirectionVersion">지침 d:%1$s 덕분에 이 버전은 다음 보류를 넘어가요: %2$s. 지침이 수정되거나 폐기될 때까지 유효해요: “%3$s”</string>
+    <string name="taskPartsClosed">닫힘</string>
+    <string name="taskPartsItsParts">하위 부분</string>
+    <string name="taskPartsMore">더 보기</string>
+    <string name="taskPartsNeedsYou">확인이 필요함</string>
+    <string name="taskPartsNext">다음</string>
+    <string name="taskPartsNoOpenCard">이 부분에서 기다리는 항목이 없습니다.</string>
+    <string name="taskPartsNoParts">이 작업에는 부분이 없습니다.</string>
+    <string name="taskPartsNothingOpen">열려 있는 항목이 없습니다.</string>
+    <string name="taskPartsOpenRecord">%1$s 열기</string>
+    <string name="taskPartsOverview">개요</string>
+    <string name="taskPartsPastCards">지난 카드</string>
+    <string name="taskPartsWhereItStands">현재 상황</string>
+    <string name="taskPartsWorking">작업 중</string>
     <string name="taskPinPin">고정</string>
     <string name="taskPinUnpin">고정 해제</string>
     <string name="taskPostureChangesRequested">%1$s님이 변경 요청</string>
@@ -7071,6 +7086,7 @@
     <string name="taskTabCrewmate">선원</string>
     <string name="taskTabFiles">파일</string>
     <string name="taskTabInfo">정보</string>
+    <string name="taskTabParts">부분</string>
     <string name="taskTagsAddedByDecision">판단 모델이 이 작업에 %1$s 태그를 붙였어요.</string>
     <string name="taskTagsAddedByFirstMate">일등항해사가 이 작업에 %1$s 태그를 붙였어요.</string>
     <string name="taskTagsAddedByYou">이 작업에 %1$s 태그를 붙였어요.</string>

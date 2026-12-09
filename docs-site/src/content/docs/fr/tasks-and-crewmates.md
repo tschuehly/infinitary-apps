@@ -9,7 +9,7 @@ source:
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
-    "997a51cc0eb237c2"
+    "f43b6166da717e7d"
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
@@ -130,6 +130,7 @@ Ouvrez une tâche pour voir sa carte.
 Sous son titre se trouve une rangée d’onglets :
 
 - **Infos** : ce que vous avez demandé, où elle en est, ses étiquettes et comment elle est livrée.
+- **Parties** : pour une tâche divisée en parties, tout son travail au même endroit. **Aperçu** montre ce qui vous attend, ce qui avance et où en sont les parties fermées. Chaque partie ouverte a son propre onglet, qui montre ses cartes en entier avec leurs boutons et leur fil. Les parties fermées sont sous **Fermées**.
 - **Cartes** : les cartes que la tâche vous a montrées, avec leur nombre.
 - **Fichiers** : chaque fichier, image, enregistrement et extrait sonore des cartes de la tâche, chacun une seule fois, avec leur nombre. Enregistrez ou ouvrez les fichiers, enregistrez-les tous d’un coup, et ouvrez les images et les enregistrements dans la visionneuse d’images. Un fichier qui est un PDF, un enregistrement, une image ou un son a **Voir**, qui l’ouvre dans la visionneuse de l’app.
 - **Activité** : chaque ligne qu’a écrite la tâche, dans l’ordre.

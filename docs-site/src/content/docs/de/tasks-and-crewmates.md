@@ -9,7 +9,7 @@ source:
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
-    "997a51cc0eb237c2"
+    "f43b6166da717e7d"
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
@@ -130,6 +130,7 @@ Ihre **Aktivität** zeigt, wer sie wieder gestartet hat und worauf hin.
 Unter ihrem Titel steht eine Reihe von Tabs:
 
 - **Info**: worum du gebeten hast, wo sie steht, ihre Tags und wie sie geliefert wird.
+- **Teile**: bei einer in Teile aufgeteilten Aufgabe die ganze Arbeit an einem Ort. **Überblick** zeigt, was dich braucht, was arbeitet und wie die geschlossenen Teile dastehen. Jeder offene Teil hat einen eigenen Tab, der seine Karten vollständig zeigt, mit ihren Schaltflächen und ihrem Verlauf. Geschlossene Teile stehen unter **Geschlossen**.
 - **Karten**: die Karten, die dir die Aufgabe gezeigt hat, mit ihrer Anzahl.
 - **Dateien**: jede Datei, jedes Bild, jede Aufnahme und jeder Soundclip auf den Karten der Aufgabe, jedes einmal, mit ihrer Anzahl. Speichere oder öffne die Dateien, speichere alle auf einmal und öffne Bilder und Aufnahmen im Bildbetrachter. Eine Datei, die ein PDF, eine Aufnahme, ein Bild oder ein Ton ist, hat **Ansehen**, das sie im eigenen Betrachter der App öffnet.
 - **Aktivität**: jede Zeile, die die Aufgabe geschrieben hat, der Reihe nach.

@@ -1234,6 +1234,8 @@
     <string name="commandCardsShowFilesWords">タスク, 記録, タブ, ファイル, 画像, 録画, ダウンロード</string>
     <string name="commandCardsShowInfo">情報を表示</string>
     <string name="commandCardsShowInfoWords">タスク, 記録, タブ, 開く</string>
+    <string name="commandCardsShowParts">パートを表示</string>
+    <string name="commandCardsShowPartsWords">タスク, 記録, タブ, パート, 概要, 終了</string>
     <string name="commandCardsSound">カードのサウンドを再生または一時停止</string>
     <string name="commandCardsSoundWords">カード, サウンド, 音声, 聞く, 再生, 一時停止, ナレーション</string>
     <string name="commandCardsThread">カードのスレッドを表示/非表示</string>
@@ -7035,6 +7037,19 @@
     <string name="taskOverrideDirectionRevised">あなたの方針 d:%1$s が改訂されたため、このタスクで%2$sの保留を越えられなくなりました。</string>
     <string name="taskOverrideDirectionTask">あなたの方針 d:%1$s により、このタスクは残りの期間、%2$sの保留を越えて進めます。改訂または廃止されるまで有効です：「%3$s」</string>
     <string name="taskOverrideDirectionVersion">あなたの方針 d:%1$s により、このバージョンは%2$sの保留を越えて進めます。改訂または廃止されるまで有効です：「%3$s」</string>
+    <string name="taskPartsClosed">終了</string>
+    <string name="taskPartsItsParts">下位パート</string>
+    <string name="taskPartsMore">その他</string>
+    <string name="taskPartsNeedsYou">あなたの対応待ち</string>
+    <string name="taskPartsNext">次へ</string>
+    <string name="taskPartsNoOpenCard">このパートにあなたの対応待ちはありません。</string>
+    <string name="taskPartsNoParts">このタスクにはパートがありません。</string>
+    <string name="taskPartsNothingOpen">未完了のものはありません。</string>
+    <string name="taskPartsOpenRecord">%1$s を開く</string>
+    <string name="taskPartsOverview">概要</string>
+    <string name="taskPartsPastCards">過去のカード</string>
+    <string name="taskPartsWhereItStands">現状</string>
+    <string name="taskPartsWorking">作業中</string>
     <string name="taskPinPin">固定</string>
     <string name="taskPinUnpin">固定を解除</string>
     <string name="taskPostureChangesRequested">%1$s が変更を要求</string>
@@ -7071,6 +7086,7 @@
     <string name="taskTabCrewmate">乗組員</string>
     <string name="taskTabFiles">ファイル</string>
     <string name="taskTabInfo">情報</string>
+    <string name="taskTabParts">パート</string>
     <string name="taskTagsAddedByDecision">判断モデルがこのタスクに %1$s を付けました。</string>
     <string name="taskTagsAddedByFirstMate">一等航海士がこのタスクに %1$s を付けました。</string>
     <string name="taskTagsAddedByYou">あなたがこのタスクに %1$s を付けました。</string>

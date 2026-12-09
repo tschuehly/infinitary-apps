@@ -86,15 +86,25 @@ export async function openTask(value: OpenTaskValue, since = pressesSoFar()): Pr
       waitingCardId = presentTask(detail, useShellStore.getState().cards).waitingCardId;
     }
   }
+  const front = useShellStore.getState();
   openTaskOn(
     {
       taskId: value.taskId,
-      cardId: waitingCardId ?? newestTaskCard(detail, useShellStore.getState().cards)?.id,
+      cardId: waitingCardId ?? newestTaskCard(detail, front.cards)?.id,
     },
-    useShellStore.getState(),
+    {
+      focusCard: front.focusCard,
+      // A parent with open parts lands on its Parts tab, where their cards are (docs/task-card-tabs.md).
+      openRecord: (taskId) =>
+        front.openRecord(taskId, undefined, opensOnParts(detail) ? "parts" : undefined),
+    },
     since,
   );
 }
+
+/** Whether a task's record opens on Parts from a row: it has a part still open. */
+export const opensOnParts = (task: Pick<TaskView, "children">): boolean =>
+  task.children.total - task.children.closed > 0;
 
 function newestTaskCard(
   task: Pick<TaskView, "id" | "waitingCardId">,

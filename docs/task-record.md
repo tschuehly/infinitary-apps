@@ -694,6 +694,9 @@ The window draws its overview from the shared task facts (`TaskFactRows`, `TaskF
 The words fold, the parts fold and More are remembered per task while its record stays in the stack, as every record section is (`recordOpenSections`): paging away and back keeps them, and closing the record ends its visit, so reopening starts with the words fold and More closed and the parts fold open.
 Cards and Activity are the record's own tabs (`docs/task-card-tabs.md`): the record's sandboxed body draws them and More, and the window tells it which view to show (`view` in its state, `[data-record-view]` on each part).
 Files is a record view too, drawn by the window itself (`TaskFilesView`) under the record's top; while it shows, the sandboxed body is told `files`, hides every part and stays mounted at no height.
+Parts is the same kind of view (`TaskPartsView`), placed right after Info in the recorded tab order, Info, Parts, Cards, Files, Activity, Crewmate, Browser, on every task with parts.
+The Info tab's Parts fold above stays as it is; the Parts tab groups the parent's work, with a part's open cards shown whole on the parent (`docs/task-card-tabs.md`, "The Parts tab"), and while it shows the sandboxed body is told `files` too.
+A Tasks row for a parent with an open part and no waiting card of its own opens the record on Parts.
 
 ## Live resource use
 

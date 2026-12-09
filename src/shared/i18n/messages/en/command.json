@@ -76,6 +76,8 @@
   "commandCardsShowFilesWords": "task, record, tab, files, pictures, recordings, downloads",
   "commandCardsShowInfo": "Show Info",
   "commandCardsShowInfoWords": "task, record, tab, open",
+  "commandCardsShowParts": "Show Parts",
+  "commandCardsShowPartsWords": "task, record, tab, parts, overview, closed",
   "commandCardsSound": "Play or pause the card's sound",
   "commandCardsSoundWords": "card, sound, audio, listen, play, pause, narration",
   "commandCardsThread": "Show or hide the card's thread",

@@ -40671,6 +40671,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `task, record, tab, open`;
   }
+  function commandCardsShowParts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الأجزاء`;
+      case "de":
+        return `Teile anzeigen`;
+      case "es":
+        return `Mostrar partes`;
+      case "fr":
+        return `Afficher Parties`;
+      case "ja":
+        return `パートを表示`;
+      case "ko":
+        return `부분 보기`;
+      case "pt-BR":
+        return `Mostrar Partes`;
+      case "ru":
+        return `Показать «Части»`;
+      case "vi":
+        return `Hiện Các phần`;
+      case "zh-Hans":
+        return `显示组成部分`;
+      case "zh-Hant":
+        return `顯示部分`;
+      case "en-XA":
+        return `[Šĥöŵ Þáŕţš ~~~~]`;
+      case "ar-XB":
+        return `‮Show Parts‬`;
+    }
+    return `Show Parts`;
+  }
+  function commandCardsShowPartsWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهمة, سجل, علامة تبويب, أجزاء, نظرة عامة, مغلقة`;
+      case "de":
+        return `Aufgabe, Protokoll, Tab, Teile, Überblick, geschlossen`;
+      case "es":
+        return `tarea, registro, pestaña, partes, resumen, cerradas`;
+      case "fr":
+        return `tâche, fiche, onglet, parties, aperçu, fermées`;
+      case "ja":
+        return `タスク, 記録, タブ, パート, 概要, 終了`;
+      case "ko":
+        return `작업, 기록, 탭, 부분, 개요, 닫힘`;
+      case "pt-BR":
+        return `tarefa, registro, aba, partes, visão geral, fechadas`;
+      case "ru":
+        return `задача, журнал, вкладка, части, обзор, закрытые`;
+      case "vi":
+        return `tác vụ, hồ sơ, tab, các phần, tổng quan, đã đóng`;
+      case "zh-Hans":
+        return `任务, 记录, 标签页, 组成部分, 概览, 已关闭`;
+      case "zh-Hant":
+        return `任務, 紀錄, 分頁, 部分, 概覽, 已關閉`;
+      case "en-XA":
+        return `[ţášķ, ŕéçöŕð, ţáƀ, þáŕţš, öṽéŕṽîéŵ, çļöšéð ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮task, record, tab, parts, overview, closed‬`;
+    }
+    return `task, record, tab, parts, overview, closed`;
+  }
   function commandCardsSound() {
     switch (currentLanguage()) {
       case "ar":
@@ -185330,6 +185392,410 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your direction d:${direction} passes ${holds} for this version, until it is revised or retired: “${words2}”`;
   }
+  function taskPartsClosed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مغلقة`;
+      case "de":
+        return `Geschlossen`;
+      case "es":
+        return `Cerradas`;
+      case "fr":
+        return `Fermées`;
+      case "ja":
+        return `終了`;
+      case "ko":
+        return `닫힘`;
+      case "pt-BR":
+        return `Fechadas`;
+      case "ru":
+        return `Закрытые`;
+      case "vi":
+        return `Đã đóng`;
+      case "zh-Hans":
+        return `已关闭`;
+      case "zh-Hant":
+        return `已關閉`;
+      case "en-XA":
+        return `[Çļöšéð ~~]`;
+      case "ar-XB":
+        return `‮Closed‬`;
+    }
+    return `Closed`;
+  }
+  function taskPartsItsParts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أجزاؤه`;
+      case "de":
+        return `Seine Teile`;
+      case "es":
+        return `Sus partes`;
+      case "fr":
+        return `Ses parties`;
+      case "ja":
+        return `下位パート`;
+      case "ko":
+        return `하위 부분`;
+      case "pt-BR":
+        return `Suas partes`;
+      case "ru":
+        return `Её части`;
+      case "vi":
+        return `Các phần con`;
+      case "zh-Hans":
+        return `它的组成部分`;
+      case "zh-Hant":
+        return `它的部分`;
+      case "en-XA":
+        return `[Îţš þáŕţš ~~~]`;
+      case "ar-XB":
+        return `‮Its parts‬`;
+    }
+    return `Its parts`;
+  }
+  function taskPartsMore() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المزيد`;
+      case "de":
+        return `Mehr`;
+      case "es":
+        return `Más`;
+      case "fr":
+        return `Plus`;
+      case "ja":
+        return `その他`;
+      case "ko":
+        return `더 보기`;
+      case "pt-BR":
+        return `Mais`;
+      case "ru":
+        return `Ещё`;
+      case "vi":
+        return `Thêm`;
+      case "zh-Hans":
+        return `更多`;
+      case "zh-Hant":
+        return `更多`;
+      case "en-XA":
+        return `[Ṁöŕé ~~]`;
+      case "ar-XB":
+        return `‮More‬`;
+    }
+    return `More`;
+  }
+  function taskPartsNeedsYou() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتاج إليك`;
+      case "de":
+        return `Braucht dich`;
+      case "es":
+        return `Te necesitan`;
+      case "fr":
+        return `Attend votre réponse`;
+      case "ja":
+        return `あなたの対応待ち`;
+      case "ko":
+        return `확인이 필요함`;
+      case "pt-BR":
+        return `Precisa de você`;
+      case "ru":
+        return `Ждёт вас`;
+      case "vi":
+        return `Cần bạn`;
+      case "zh-Hans":
+        return `需要你处理`;
+      case "zh-Hant":
+        return `需要你處理`;
+      case "en-XA":
+        return `[Ñééðš ýöû ~~~]`;
+      case "ar-XB":
+        return `‮Needs you‬`;
+    }
+    return `Needs you`;
+  }
+  function taskPartsNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التالي`;
+      case "de":
+        return `Weiter`;
+      case "es":
+        return `Siguiente`;
+      case "fr":
+        return `Suivant`;
+      case "ja":
+        return `次へ`;
+      case "ko":
+        return `다음`;
+      case "pt-BR":
+        return `Próxima`;
+      case "ru":
+        return `Далее`;
+      case "vi":
+        return `Tiếp`;
+      case "zh-Hans":
+        return `下一个`;
+      case "zh-Hant":
+        return `下一個`;
+      case "en-XA":
+        return `[Ñéẋţ ~~]`;
+      case "ar-XB":
+        return `‮Next‬`;
+    }
+    return `Next`;
+  }
+  function taskPartsNoOpenCard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا شيء ينتظرك في هذا الجزء.`;
+      case "de":
+        return `In diesem Teil wartet nichts auf dich.`;
+      case "es":
+        return `Nada espera tu respuesta en esta parte.`;
+      case "fr":
+        return `Rien n'attend votre réponse dans cette partie.`;
+      case "ja":
+        return `このパートにあなたの対応待ちはありません。`;
+      case "ko":
+        return `이 부분에서 기다리는 항목이 없습니다.`;
+      case "pt-BR":
+        return `Nada espera por você nesta parte.`;
+      case "ru":
+        return `В этой части ничего не ждёт вас.`;
+      case "vi":
+        return `Không có gì chờ bạn trong phần này.`;
+      case "zh-Hans":
+        return `这一部分没有需要你处理的内容。`;
+      case "zh-Hant":
+        return `這個部分沒有需要你處理的內容。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŵáîţš öñ ýöû îñ ţĥîš þáŕţ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing waits on you in this part.‬`;
+    }
+    return `Nothing waits on you in this part.`;
+  }
+  function taskPartsNoParts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس لهذه المهمة أجزاء.`;
+      case "de":
+        return `Diese Aufgabe hat keine Teile.`;
+      case "es":
+        return `Esta tarea no tiene partes.`;
+      case "fr":
+        return `Cette tâche n'a pas de parties.`;
+      case "ja":
+        return `このタスクにはパートがありません。`;
+      case "ko":
+        return `이 작업에는 부분이 없습니다.`;
+      case "pt-BR":
+        return `Esta tarefa não tem partes.`;
+      case "ru":
+        return `У этой задачи нет частей.`;
+      case "vi":
+        return `Tác vụ này không có phần nào.`;
+      case "zh-Hans":
+        return `此任务没有组成部分。`;
+      case "zh-Hant":
+        return `此任務沒有部分。`;
+      case "en-XA":
+        return `[Ţĥîš ţášķ ĥáš ñö þáŕţš. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This task has no parts.‬`;
+    }
+    return `This task has no parts.`;
+  }
+  function taskPartsNothingOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا شيء مفتوح.`;
+      case "de":
+        return `Nichts ist offen.`;
+      case "es":
+        return `No hay nada abierto.`;
+      case "fr":
+        return `Rien n'est ouvert.`;
+      case "ja":
+        return `未完了のものはありません。`;
+      case "ko":
+        return `열려 있는 항목이 없습니다.`;
+      case "pt-BR":
+        return `Nada está aberto.`;
+      case "ru":
+        return `Ничего не открыто.`;
+      case "vi":
+        return `Không có gì đang mở.`;
+      case "zh-Hans":
+        return `没有未完成的内容。`;
+      case "zh-Hant":
+        return `沒有進行中的內容。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ îš öþéñ. ~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing is open.‬`;
+    }
+    return `Nothing is open.`;
+  }
+  function taskPartsOpenRecord(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح ${key}`;
+      case "de":
+        return `${key} öffnen`;
+      case "es":
+        return `Abrir ${key}`;
+      case "fr":
+        return `Ouvrir ${key}`;
+      case "ja":
+        return `${key} を開く`;
+      case "ko":
+        return `${key} 열기`;
+      case "pt-BR":
+        return `Abrir ${key}`;
+      case "ru":
+        return `Открыть ${key}`;
+      case "vi":
+        return `Mở ${key}`;
+      case "zh-Hans":
+        return `打开 ${key}`;
+      case "zh-Hant":
+        return `開啟 ${key}`;
+      case "en-XA":
+        return `[Öþéñ ${key} ~~]`;
+      case "ar-XB":
+        return `‮Open ‬${key}`;
+    }
+    return `Open ${key}`;
+  }
+  function taskPartsOverview() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نظرة عامة`;
+      case "de":
+        return `Überblick`;
+      case "es":
+        return `Resumen`;
+      case "fr":
+        return `Aperçu`;
+      case "ja":
+        return `概要`;
+      case "ko":
+        return `개요`;
+      case "pt-BR":
+        return `Visão geral`;
+      case "ru":
+        return `Обзор`;
+      case "vi":
+        return `Tổng quan`;
+      case "zh-Hans":
+        return `概览`;
+      case "zh-Hant":
+        return `概覽`;
+      case "en-XA":
+        return `[Öṽéŕṽîéŵ ~~~]`;
+      case "ar-XB":
+        return `‮Overview‬`;
+    }
+    return `Overview`;
+  }
+  function taskPartsPastCards() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بطاقات سابقة`;
+      case "de":
+        return `Frühere Karten`;
+      case "es":
+        return `Tarjetas anteriores`;
+      case "fr":
+        return `Cartes passées`;
+      case "ja":
+        return `過去のカード`;
+      case "ko":
+        return `지난 카드`;
+      case "pt-BR":
+        return `Cartões anteriores`;
+      case "ru":
+        return `Прежние карточки`;
+      case "vi":
+        return `Thẻ trước đây`;
+      case "zh-Hans":
+        return `过往卡片`;
+      case "zh-Hant":
+        return `過往卡片`;
+      case "en-XA":
+        return `[Þášţ çáŕðš ~~~~]`;
+      case "ar-XB":
+        return `‮Past cards‬`;
+    }
+    return `Past cards`;
+  }
+  function taskPartsWhereItStands() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أين وصل العمل`;
+      case "de":
+        return `Stand`;
+      case "es":
+        return `Cómo va`;
+      case "fr":
+        return `Où en est-on`;
+      case "ja":
+        return `現状`;
+      case "ko":
+        return `현재 상황`;
+      case "pt-BR":
+        return `Situação`;
+      case "ru":
+        return `Как обстоят дела`;
+      case "vi":
+        return `Tình hình hiện tại`;
+      case "zh-Hans":
+        return `进展`;
+      case "zh-Hant":
+        return `進展`;
+      case "en-XA":
+        return `[Ŵĥéŕé îţ šţáñðš ~~~~~]`;
+      case "ar-XB":
+        return `‮Where it stands‬`;
+    }
+    return `Where it stands`;
+  }
+  function taskPartsWorking() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل`;
+      case "de":
+        return `Arbeitet`;
+      case "es":
+        return `Trabajando`;
+      case "fr":
+        return `Au travail`;
+      case "ja":
+        return `作業中`;
+      case "ko":
+        return `작업 중`;
+      case "pt-BR":
+        return `Trabalhando`;
+      case "ru":
+        return `Работает`;
+      case "vi":
+        return `Đang làm`;
+      case "zh-Hans":
+        return `工作中`;
+      case "zh-Hant":
+        return `工作中`;
+      case "en-XA":
+        return `[Ŵöŕķîñĝ ~~~]`;
+      case "ar-XB":
+        return `‮Working‬`;
+    }
+    return `Working`;
+  }
   function taskPinPin() {
     switch (currentLanguage()) {
       case "ar":
@@ -186461,6 +186927,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Info‬`;
     }
     return `Info`;
+  }
+  function taskTabParts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأجزاء`;
+      case "de":
+        return `Teile`;
+      case "es":
+        return `Partes`;
+      case "fr":
+        return `Parties`;
+      case "ja":
+        return `パート`;
+      case "ko":
+        return `부분`;
+      case "pt-BR":
+        return `Partes`;
+      case "ru":
+        return `Части`;
+      case "vi":
+        return `Các phần`;
+      case "zh-Hans":
+        return `组成部分`;
+      case "zh-Hant":
+        return `部分`;
+      case "en-XA":
+        return `[Þáŕţš ~~]`;
+      case "ar-XB":
+        return `‮Parts‬`;
+    }
+    return `Parts`;
   }
   function taskTagsAddedByDecision(input2) {
     const tags = input2.tags;
@@ -198311,6 +198808,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandCardsShowFilesWords,
     commandCardsShowInfo,
     commandCardsShowInfoWords,
+    commandCardsShowParts,
+    commandCardsShowPartsWords,
     commandCardsSound,
     commandCardsSoundWords,
     commandCardsThread,
@@ -202633,6 +203132,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskOverrideDirectionRevised,
     taskOverrideDirectionTask,
     taskOverrideDirectionVersion,
+    taskPartsClosed,
+    taskPartsItsParts,
+    taskPartsMore,
+    taskPartsNeedsYou,
+    taskPartsNext,
+    taskPartsNoOpenCard,
+    taskPartsNoParts,
+    taskPartsNothingOpen,
+    taskPartsOpenRecord,
+    taskPartsOverview,
+    taskPartsPastCards,
+    taskPartsWhereItStands,
+    taskPartsWorking,
     taskPinPin,
     taskPinUnpin,
     taskPostureChangesRequested,
@@ -202669,6 +203181,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskTabCrewmate,
     taskTabFiles,
     taskTabInfo,
+    taskTabParts,
     taskTagsAddedByDecision,
     taskTagsAddedByFirstMate,
     taskTagsAddedByYou,
@@ -203964,6 +204477,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandCardsShowFilesWords": [],
     "commandCardsShowInfo": [],
     "commandCardsShowInfoWords": [],
+    "commandCardsShowParts": [],
+    "commandCardsShowPartsWords": [],
     "commandCardsSound": [],
     "commandCardsSoundWords": [],
     "commandCardsThread": [],
@@ -208286,6 +208801,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskOverrideDirectionRevised": ["direction", "holds"],
     "taskOverrideDirectionTask": ["direction", "holds", "words"],
     "taskOverrideDirectionVersion": ["direction", "holds", "words"],
+    "taskPartsClosed": [],
+    "taskPartsItsParts": [],
+    "taskPartsMore": [],
+    "taskPartsNeedsYou": [],
+    "taskPartsNext": [],
+    "taskPartsNoOpenCard": [],
+    "taskPartsNoParts": [],
+    "taskPartsNothingOpen": [],
+    "taskPartsOpenRecord": ["key"],
+    "taskPartsOverview": [],
+    "taskPartsPastCards": [],
+    "taskPartsWhereItStands": [],
+    "taskPartsWorking": [],
     "taskPinPin": [],
     "taskPinUnpin": [],
     "taskPostureChangesRequested": ["who"],
@@ -208322,6 +208850,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskTabCrewmate": [],
     "taskTabFiles": [],
     "taskTabInfo": [],
+    "taskTabParts": [],
     "taskTagsAddedByDecision": ["tags"],
     "taskTagsAddedByFirstMate": ["tags"],
     "taskTagsAddedByYou": ["tags"],
@@ -209421,6 +209950,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       keys: [],
       get searchWords() {
         return searchWords(commandCardsShowInfoWords());
+      }
+    },
+    "cards.show-parts": {
+      get label() {
+        return commandCardsShowParts();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowPartsWords());
       }
     },
     "cards.show-cards": {

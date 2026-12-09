@@ -1123,6 +1123,8 @@ public enum PhoneMessages {
     public static func `commandCardsShowFilesWords`() -> String { PhoneWords.format("commandCardsShowFilesWords", []) }
     public static func `commandCardsShowInfo`() -> String { PhoneWords.format("commandCardsShowInfo", []) }
     public static func `commandCardsShowInfoWords`() -> String { PhoneWords.format("commandCardsShowInfoWords", []) }
+    public static func `commandCardsShowParts`() -> String { PhoneWords.format("commandCardsShowParts", []) }
+    public static func `commandCardsShowPartsWords`() -> String { PhoneWords.format("commandCardsShowPartsWords", []) }
     public static func `commandCardsSound`() -> String { PhoneWords.format("commandCardsSound", []) }
     public static func `commandCardsSoundWords`() -> String { PhoneWords.format("commandCardsSoundWords", []) }
     public static func `commandCardsThread`() -> String { PhoneWords.format("commandCardsThread", []) }
@@ -6586,6 +6588,19 @@ public enum PhoneMessages {
     public static func `taskOverrideDirectionRevised`(`direction`: String, `holds`: String) -> String { PhoneWords.format("taskOverrideDirectionRevised", [`direction`, `holds`]) }
     public static func `taskOverrideDirectionTask`(`direction`: String, `holds`: String, `words`: String) -> String { PhoneWords.format("taskOverrideDirectionTask", [`direction`, `holds`, `words`]) }
     public static func `taskOverrideDirectionVersion`(`direction`: String, `holds`: String, `words`: String) -> String { PhoneWords.format("taskOverrideDirectionVersion", [`direction`, `holds`, `words`]) }
+    public static func `taskPartsClosed`() -> String { PhoneWords.format("taskPartsClosed", []) }
+    public static func `taskPartsItsParts`() -> String { PhoneWords.format("taskPartsItsParts", []) }
+    public static func `taskPartsMore`() -> String { PhoneWords.format("taskPartsMore", []) }
+    public static func `taskPartsNeedsYou`() -> String { PhoneWords.format("taskPartsNeedsYou", []) }
+    public static func `taskPartsNext`() -> String { PhoneWords.format("taskPartsNext", []) }
+    public static func `taskPartsNoOpenCard`() -> String { PhoneWords.format("taskPartsNoOpenCard", []) }
+    public static func `taskPartsNoParts`() -> String { PhoneWords.format("taskPartsNoParts", []) }
+    public static func `taskPartsNothingOpen`() -> String { PhoneWords.format("taskPartsNothingOpen", []) }
+    public static func `taskPartsOpenRecord`(`key`: String) -> String { PhoneWords.format("taskPartsOpenRecord", [`key`]) }
+    public static func `taskPartsOverview`() -> String { PhoneWords.format("taskPartsOverview", []) }
+    public static func `taskPartsPastCards`() -> String { PhoneWords.format("taskPartsPastCards", []) }
+    public static func `taskPartsWhereItStands`() -> String { PhoneWords.format("taskPartsWhereItStands", []) }
+    public static func `taskPartsWorking`() -> String { PhoneWords.format("taskPartsWorking", []) }
     public static func `taskPinPin`() -> String { PhoneWords.format("taskPinPin", []) }
     public static func `taskPinUnpin`() -> String { PhoneWords.format("taskPinUnpin", []) }
     public static func `taskPostureChangesRequested`(`who`: String) -> String { PhoneWords.format("taskPostureChangesRequested", [`who`]) }
@@ -6622,6 +6637,7 @@ public enum PhoneMessages {
     public static func `taskTabCrewmate`() -> String { PhoneWords.format("taskTabCrewmate", []) }
     public static func `taskTabFiles`() -> String { PhoneWords.format("taskTabFiles", []) }
     public static func `taskTabInfo`() -> String { PhoneWords.format("taskTabInfo", []) }
+    public static func `taskTabParts`() -> String { PhoneWords.format("taskTabParts", []) }
     public static func `taskTagsAddedByDecision`(`tags`: String) -> String { PhoneWords.format("taskTagsAddedByDecision", [`tags`]) }
     public static func `taskTagsAddedByFirstMate`(`tags`: String) -> String { PhoneWords.format("taskTagsAddedByFirstMate", [`tags`]) }
     public static func `taskTagsAddedByYou`(`tags`: String) -> String { PhoneWords.format("taskTagsAddedByYou", [`tags`]) }
@@ -8064,6 +8080,8 @@ extension PhoneWords {
         "commandCardsShowFilesWords": [],
         "commandCardsShowInfo": [],
         "commandCardsShowInfoWords": [],
+        "commandCardsShowParts": [],
+        "commandCardsShowPartsWords": [],
         "commandCardsSound": [],
         "commandCardsSoundWords": [],
         "commandCardsThread": [],
@@ -13527,6 +13545,19 @@ extension PhoneWords {
         "taskOverrideDirectionRevised": ["direction", "holds"],
         "taskOverrideDirectionTask": ["direction", "holds", "words"],
         "taskOverrideDirectionVersion": ["direction", "holds", "words"],
+        "taskPartsClosed": [],
+        "taskPartsItsParts": [],
+        "taskPartsMore": [],
+        "taskPartsNeedsYou": [],
+        "taskPartsNext": [],
+        "taskPartsNoOpenCard": [],
+        "taskPartsNoParts": [],
+        "taskPartsNothingOpen": [],
+        "taskPartsOpenRecord": ["key"],
+        "taskPartsOverview": [],
+        "taskPartsPastCards": [],
+        "taskPartsWhereItStands": [],
+        "taskPartsWorking": [],
         "taskPinPin": [],
         "taskPinUnpin": [],
         "taskPostureChangesRequested": ["who"],
@@ -13563,6 +13594,7 @@ extension PhoneWords {
         "taskTabCrewmate": [],
         "taskTabFiles": [],
         "taskTabInfo": [],
+        "taskTabParts": [],
         "taskTagsAddedByDecision": ["tags"],
         "taskTagsAddedByFirstMate": ["tags"],
         "taskTagsAddedByYou": ["tags"],

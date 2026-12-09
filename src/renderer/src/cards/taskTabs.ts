@@ -15,14 +15,16 @@ export { ACTIVITY_TAB_LABEL, CARDS_TAB_LABEL };
 /**
  * The tabs of a task's card (docs/task-card-tabs.md; INF-2261, the
  * captain's tab order, with Files after Cards on INF-9315): Info first, then
- * Cards with how many once the task showed one, Files with how many once a
- * card held a file, picture, recording or sound clip, Activity once it has a
- * line, Crewmate once a crewmate has run it, then one Browser tab per page
- * the task's browser holds, each reading Browser and the page's title. A task
- * with nothing but Info has no tabs to switch between.
+ * Parts once the task has parts, Cards with how many once the task showed
+ * one, Files with how many once a card held a file, picture, recording or
+ * sound clip, Activity once it has a line, Crewmate once a crewmate has run
+ * it, then one Browser tab per page the task's browser holds, each reading
+ * Browser and the page's title. A task with nothing but Info has no tabs to
+ * switch between.
  */
 export type TaskTab =
   | { kind: "info"; label: string }
+  | { kind: "parts"; label: string }
   | { kind: "cards"; label: string; count: number }
   | { kind: "files"; label: string; count: number }
   | { kind: "activity"; label: string }
@@ -35,13 +37,23 @@ export type { RecordView };
 
 /** Whether a tab is one of the record's own views, drawn by the record entry. */
 export const isRecordView = (kind: ShownTab): kind is RecordView =>
-  kind === "info" || kind === "cards" || kind === "files" || kind === "activity";
+  kind === "info" ||
+  kind === "parts" ||
+  kind === "cards" ||
+  kind === "files" ||
+  kind === "activity";
 
 /** Each tab's label is worded when it is read, so it follows the window's language. */
 export const INFO_TAB: TaskTab = {
   kind: "info",
   get label() {
     return m.taskTabInfo();
+  },
+};
+export const PARTS_TAB: TaskTab = {
+  kind: "parts",
+  get label() {
+    return m.taskTabParts();
   },
 };
 export const ACTIVITY_TAB: TaskTab = {
@@ -65,6 +77,8 @@ export const hasCrewmateTab = (task: Pick<TaskView, "startedAt">): boolean =>
 export type TaskTabFacts = {
   /** A crewmate has run the task (`hasCrewmateTab`). */
   crewmate: boolean;
+  /** The task has parts: its children, open or closed (`children.total`). */
+  parts: boolean;
   /** How many cards the task showed, open and past. */
   cards: number;
   /** How many items the task's Files tab lists (`taskFilesOf`). */
@@ -75,16 +89,18 @@ export type TaskTabFacts = {
 
 export const NO_TAB_FACTS: TaskTabFacts = {
   crewmate: false,
+  parts: false,
   cards: 0,
   files: 0,
   activity: false,
 };
 
 export function taskTabFactsOf(
-  detail: Pick<TaskDetail, "startedAt" | "cards" | "activityLog" | "timeline">,
+  detail: Pick<TaskDetail, "startedAt" | "cards" | "activityLog" | "timeline" | "children">,
 ): TaskTabFacts {
   return {
     crewmate: hasCrewmateTab(detail),
+    parts: detail.children.total > 0,
     cards: detail.cards.length,
     files: taskFilesOf(detail.cards).count,
     activity: detail.activityLog.length > 0 || (detail.timeline?.length ?? 0) > 0,
@@ -97,6 +113,7 @@ export function taskTabsOf(
   facts: TaskTabFacts = NO_TAB_FACTS,
 ): TaskTab[] {
   const head: TaskTab[] = [INFO_TAB];
+  if (facts.parts) head.push(PARTS_TAB);
   if (facts.cards > 0) head.push({ kind: "cards", label: m.taskTabCards(), count: facts.cards });
   if (facts.files > 0) head.push({ kind: "files", label: m.taskTabFiles(), count: facts.files });
   if (facts.activity) head.push(ACTIVITY_TAB);
@@ -263,6 +280,7 @@ export function tabFocusDone(): void {
 export type TabCommand =
   | "cards.show-info"
   | "cards.show-cards"
+  | "cards.show-parts"
   | "cards.show-files"
   | "cards.show-activity"
   | "cards.show-crewmate"
@@ -272,6 +290,7 @@ export type TabCommand =
 
 export function tabKindOf(command: TabCommand): ShownTab | null {
   if (command === "cards.show-info") return "info";
+  if (command === "cards.show-parts") return "parts";
   if (command === "cards.show-cards") return "cards";
   if (command === "cards.show-files") return "files";
   if (command === "cards.show-activity") return "activity";

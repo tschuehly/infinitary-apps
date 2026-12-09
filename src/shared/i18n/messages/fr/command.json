@@ -76,6 +76,8 @@
   "commandCardsShowFilesWords": "tâche, fiche, onglet, fichiers, images, enregistrements, téléchargements",
   "commandCardsShowInfo": "Afficher Infos",
   "commandCardsShowInfoWords": "tâche, fiche, onglet, ouvrir",
+  "commandCardsShowParts": "Afficher Parties",
+  "commandCardsShowPartsWords": "tâche, fiche, onglet, parties, aperçu, fermées",
   "commandCardsSound": "Lire ou mettre en pause le son de la carte",
   "commandCardsSoundWords": "carte, son, audio, écouter, lire, pause, narration",
   "commandCardsThread": "Afficher ou masquer le fil de la carte",

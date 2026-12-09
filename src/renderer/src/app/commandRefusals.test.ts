@@ -102,6 +102,7 @@ describe("why a window command cannot run now", () => {
       "cards.thread",
       "cards.thread-new",
       "cards.show-info",
+      "cards.show-parts",
       "cards.show-cards",
       "cards.show-files",
       "cards.show-activity",
@@ -507,6 +508,8 @@ describe("why a window command cannot run now", () => {
       expect(commandRefusal("cards.show-crewmate", record, CLEAR)).toBe(
         "This card has no such tab",
       );
+      // A task with no parts has no Parts tab.
+      expect(commandRefusal("cards.show-parts", record, CLEAR)).toBe("This card has no such tab");
       // INF-2261: so do Cards and Activity on a task with neither.
       expect(commandRefusal("cards.show-cards", record, CLEAR)).toBe("This card has no such tab");
       expect(commandRefusal("cards.show-activity", record, CLEAR)).toBe(
@@ -530,6 +533,7 @@ describe("why a window command cannot run now", () => {
       expect(commandRefusal("cards.show-browser", HOME, CLEAR)).toBeNull();
       // INF-2261: a card about a task is one of its cards and a line of its Activity.
       expect(commandRefusal("cards.show-cards", HOME, CLEAR)).toBeNull();
+      expect(commandRefusal("cards.show-parts", HOME, CLEAR)).toBeNull();
       expect(commandRefusal("cards.show-activity", HOME, CLEAR)).toBeNull();
       // INF-9315's plan: a Show Files command reaches the Files tab from a card about the task,
       // whose Files view says so when its cards carried nothing.

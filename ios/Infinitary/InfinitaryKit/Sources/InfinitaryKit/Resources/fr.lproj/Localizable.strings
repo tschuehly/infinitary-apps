@@ -1061,6 +1061,8 @@
 "commandCardsShowFilesWords" = "tâche, fiche, onglet, fichiers, images, enregistrements, téléchargements";
 "commandCardsShowInfo" = "Afficher Infos";
 "commandCardsShowInfoWords" = "tâche, fiche, onglet, ouvrir";
+"commandCardsShowParts" = "Afficher Parties";
+"commandCardsShowPartsWords" = "tâche, fiche, onglet, parties, aperçu, fermées";
 "commandCardsSound" = "Lire ou mettre en pause le son de la carte";
 "commandCardsSoundWords" = "carte, son, audio, écouter, lire, pause, narration";
 "commandCardsThread" = "Afficher ou masquer le fil de la carte";
@@ -6355,6 +6357,19 @@
 "taskOverrideDirectionRevised" = "Votre consigne d:%1$@ a une nouvelle révision : elle ne lève plus %2$@ sur cette tâche.";
 "taskOverrideDirectionTask" = "Votre consigne d:%1$@ lève %2$@ pour le reste de cette tâche, jusqu’à ce qu’elle soit révisée ou retirée : « %3$@ »";
 "taskOverrideDirectionVersion" = "Votre consigne d:%1$@ lève %2$@ pour cette version, jusqu’à ce qu’elle soit révisée ou retirée : « %3$@ »";
+"taskPartsClosed" = "Fermées";
+"taskPartsItsParts" = "Ses parties";
+"taskPartsMore" = "Plus";
+"taskPartsNeedsYou" = "Attend votre réponse";
+"taskPartsNext" = "Suivant";
+"taskPartsNoOpenCard" = "Rien n'attend votre réponse dans cette partie.";
+"taskPartsNoParts" = "Cette tâche n'a pas de parties.";
+"taskPartsNothingOpen" = "Rien n'est ouvert.";
+"taskPartsOpenRecord" = "Ouvrir %1$@";
+"taskPartsOverview" = "Aperçu";
+"taskPartsPastCards" = "Cartes passées";
+"taskPartsWhereItStands" = "Où en est-on";
+"taskPartsWorking" = "Au travail";
 "taskPinPin" = "Épingler";
 "taskPinUnpin" = "Désépingler";
 "taskPostureChangesRequested" = "Modifications demandées par %1$@";
@@ -6391,6 +6406,7 @@
 "taskTabCrewmate" = "Équipier";
 "taskTabFiles" = "Fichiers";
 "taskTabInfo" = "Infos";
+"taskTabParts" = "Parties";
 "taskTagsAddedByDecision" = "Le modèle de décision a étiqueté cette tâche %1$@.";
 "taskTagsAddedByFirstMate" = "Votre second a étiqueté cette tâche %1$@.";
 "taskTagsAddedByYou" = "Vous avez étiqueté cette tâche %1$@.";
