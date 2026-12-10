@@ -116,15 +116,16 @@ describe("what needs the captain on a parent", () => {
   const sub = part("A-2a", { parentId: "id-A-2" });
   const subparts = new Map([["id-A-2", [sub]]]);
 
-  it("lists the open card of every part, and of a part's own part, in the stack's order", () => {
+  // The core ranks by priority band, then task urgency, then age: the newer c-sub outranks the older c-1.
+  it("lists the open card of every part, and of a part's own part, in the order the core sent", () => {
     const cards = [
-      card("c-sub", "id-A-2a", 0, 30),
       card("c-3", "id-A-3", 1, 40),
-      card("c-1", "id-A-1", 0, 10),
       card("c-stranger", "id-elsewhere", 5, 1),
+      card("c-sub", "id-A-2a", 0, 30),
+      card("c-1", "id-A-1", 0, 10),
     ];
     const needs = needsYouOf(parts, subparts, cards);
-    expect(needs.map((need) => need.card.id)).toEqual(["c-3", "c-1", "c-sub"]);
+    expect(needs.map((need) => need.card.id)).toEqual(["c-3", "c-sub", "c-1"]);
     // A part's own part shows on the part's tab, and names its own key.
     const nested = needs.find((need) => need.card.id === "c-sub");
     expect(nested?.tab.key).toBe("A-2");

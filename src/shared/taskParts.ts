@@ -64,8 +64,10 @@ const awaitedBy = (card: PartCardFacts, owners: readonly { owner: TaskView; tab:
     : undefined;
 
 /**
- * Every open card of any part, in the stack's own order (priority, then
- * oldest). A card of a part's own part is shown on that part's tab.
+ * Every open card of any part, in the order it was handed: the core sends
+ * the stack's rank (priority band, task urgency, age), which the window keeps
+ * (`docs/card-threads.md`). A card of a part's own part is shown on that
+ * part's tab.
  */
 export function needsYouOf(
   parts: readonly TaskView[],
@@ -77,12 +79,10 @@ export function needsYouOf(
     owners.set(part.id, { owner: part, tab: part });
     for (const sub of subparts.get(part.id) ?? []) owners.set(sub.id, { owner: sub, tab: part });
   }
-  return [...cards]
-    .sort((a, b) => b.priority - a.priority || a.createdAt - b.createdAt)
-    .flatMap((card) => {
-      const found = card.taskId ? owners.get(card.taskId) : awaitedBy(card, [...owners.values()]);
-      return found ? [{ card, ...found }] : [];
-    });
+  return cards.flatMap((card) => {
+    const found = card.taskId ? owners.get(card.taskId) : awaitedBy(card, [...owners.values()]);
+    return found ? [{ card, ...found }] : [];
+  });
 }
 
 /**

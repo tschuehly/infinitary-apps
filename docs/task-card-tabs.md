@@ -66,7 +66,7 @@ A left list of tabs, one Tab stop with the arrows, Home and End moving focus and
 
 Overview shows, each only when it has something to say:
 
-- `Needs you`: every open card of any part, or of a part's own part, in the stack's order, with a `Next` button that steps to the next one, wrapping, and opens the part's tab at that card with focus on it.
+- `Needs you`: every open card of any part, or of a part's own part, in the order the core sends the stack (priority band, task urgency, age), with a `Next` button that steps to the next one, wrapping, and opens the part's tab at that card with focus on it.
   A row does the same.
 - `Working`: the open parts that run now.
 - `Where it stands`: one line per closed part, from its outcome (`outcomeSummary`), or its title when it reported none.
