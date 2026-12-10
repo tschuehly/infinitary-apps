@@ -102,7 +102,7 @@ try {
   // The record's tabs and head are renderer modules the scripts' project does not compile (a store behind the tabs,
   // JSX in the head), so these name only the shapes this reading takes from them.
   const { taskTabFactsOf, taskTabsOf } = await runner.import<{
-    taskTabFactsOf: (task: TaskDetail) => unknown;
+    taskTabFactsOf: (task: TaskDetail) => object;
     taskTabsOf: (browser: null, facts: unknown) => Array<{ kind: string; label: string; count?: number }>;
   }>(join(REPO_ROOT, "src/renderer/src/cards/taskTabs.ts"));
   const { taskFilesOf } = await runner.import<typeof import("../src/shared/taskFiles.ts")>(join(REPO_ROOT, "src/shared/taskFiles.ts"));
@@ -985,7 +985,8 @@ try {
       const question = end && !refusal ? dropQuestionOf(row.key, end, effects) : null;
       return { name, row, live: live ? { text: "", since: live.since } : null, bar, pillTone: recordPillToneOf(row),
         status: { mark: read.mark, word: read.word, reason }, notice: start.notice,
-        tabs: taskTabsOf(null, taskTabFactsOf(row)).map((tab) => ({ kind: tab.kind, label: tab.label, count: tab.count })),
+        // The phones draw no Parts tab yet, so their record keeps the tabs they have.
+        tabs: taskTabsOf(null, { ...taskTabFactsOf(row), parts: false }).map((tab) => ({ kind: tab.kind, label: tab.label, count: tab.count })),
         files: filesReading(row),
         crew: crewStateOf(row, live ? { taskId: row.id, text: "", since: live.since } : null),
         attention: recordAttentionOf(row, now),

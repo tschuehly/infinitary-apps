@@ -126,32 +126,18 @@ export function TaskPartsView({
     return map;
   }, [parts, details]);
 
-  const owned = useMemo(() => {
-    const ids = new Set(parts.map((part) => part.id));
-    for (const own of subparts.values()) for (const sub of own) ids.add(sub.id);
-    return ids;
-  }, [parts, subparts]);
-  const open = useMemo(
-    () =>
-      cards.filter(
-        (card) => card.taskId !== undefined && owned.has(card.taskId) && isOpenCard(card),
-      ),
-    [cards, owned],
-  );
+  const open = useMemo(() => cards.filter(isOpenCard), [cards]);
   const needs = useMemo(() => needsYouOf(parts, subparts, open), [parts, subparts, open]);
   const layout = useMemo(
     () => partsLayoutOf(parts, new Set(needs.map((need) => need.tab.id))),
     [parts, needs],
   );
 
-  const known = new Set([
-    OVERVIEW,
-    CLOSED,
-    ...layout.tabs.map((p) => p.id),
-    ...layout.more.map((p) => p.id),
-  ]);
+  // A closed part that still needs the captain, itself or through its own part, keeps a panel under Closed.
+  const known = new Set([OVERVIEW, CLOSED, ...parts.map((p) => p.id)]);
   const selected =
     known.has(picked) && !(picked === CLOSED && layout.closed.length === 0) ? picked : OVERVIEW;
+  const listed = layout.closed.some((part) => part.id === selected) ? CLOSED : selected;
   const inMore = layout.more.some((part) => part.id === selected);
   const moreShown = moreOpen || inMore;
 
@@ -177,7 +163,7 @@ export function TaskPartsView({
     node.scrollIntoView({ block: "nearest" });
     node.focus({ preventScroll: true });
     setLanding(null);
-  }, [landing, selected, open]);
+  }, [landing, selected, needs]);
 
   const onListKey = (event: KeyboardEvent) => {
     if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
@@ -208,9 +194,9 @@ export function TaskPartsView({
       type="button"
       role="tab"
       id={`parts-tab-${id}`}
-      aria-selected={selected === id}
+      aria-selected={listed === id}
       aria-controls="parts-panel"
-      tabIndex={selected === id ? 0 : -1}
+      tabIndex={listed === id ? 0 : -1}
       data-parts-tab={id}
       {...extra}
       onClick={() => pick(id)}
@@ -270,7 +256,7 @@ export function TaskPartsView({
       <div
         id="parts-panel"
         role="tabpanel"
-        aria-labelledby={`parts-tab-${selected}`}
+        aria-labelledby={`parts-tab-${listed}`}
         className="panel"
         data-parts-panel={selected}
       >
@@ -295,7 +281,10 @@ export function TaskPartsView({
             part={selectedPart}
             detail={details.get(selectedPart.id)}
             subparts={subparts.get(selectedPart.id) ?? []}
-            open={open}
+            cards={needs.flatMap(({ card, owner }) => {
+              const full = open.find((each) => each.id === card.id);
+              return full ? [{ card: full, ownerId: owner.id }] : [];
+            })}
             theme={theme}
             onPicture={onPicture}
           />
@@ -431,23 +420,23 @@ function PartPanel({
   part,
   detail,
   subparts,
-  open,
+  cards,
   theme,
   onPicture,
 }: {
   part: TaskView;
   detail: TaskDetail | undefined;
   subparts: readonly TaskView[];
-  open: Card[];
+  /** The open cards of every part, in the stack's order, each with the task it belongs to. */
+  cards: readonly { card: Card; ownerId: string }[];
   theme: Theme;
   onPicture: OnPicture;
 }) {
-  const own = open
-    .filter((card) => card.taskId === part.id)
-    .sort((a, b) => b.priority - a.priority || a.createdAt - b.createdAt);
+  const cardsOf = (id: string) =>
+    cards.filter((each) => each.ownerId === id).map((each) => each.card);
+  const own = cardsOf(part.id);
   const past = (detail?.cards ?? []).filter((card) => card.state === "closed");
-  const waiting =
-    own.length > 0 || subparts.some((sub) => open.some((card) => card.taskId === sub.id));
+  const waiting = own.length > 0 || subparts.some((sub) => cardsOf(sub.id).length > 0);
   return (
     <div data-parts-part={part.key} className="part">
       <header>
@@ -504,11 +493,9 @@ function PartPanel({
                     {m.taskPartsOpenRecord({ key: sub.key || sub.id })}
                   </button>
                 </div>
-                {open
-                  .filter((card) => card.taskId === sub.id)
-                  .map((card) => (
-                    <PartCard key={card.id} card={card} theme={theme} onPicture={onPicture} />
-                  ))}
+                {cardsOf(sub.id).map((card) => (
+                  <PartCard key={card.id} card={card} theme={theme} onPicture={onPicture} />
+                ))}
               </li>
             ))}
           </ul>

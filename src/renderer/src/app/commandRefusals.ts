@@ -181,6 +181,7 @@ function cardTabRefusal(entry: StackEntry, command: TabCommand): string {
   const task = cardTaskOf(entry);
   if (!task) return m.refuseThisCardIsNotAboutATask();
   if (wanted === "crewmate" && !hasCrewmateTab(task)) return m.refuseThisCardHasNoSuchTab();
+  if (wanted === "parts" && task.children.total === 0) return m.refuseThisCardHasNoSuchTab();
   return "";
 }
 

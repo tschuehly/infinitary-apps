@@ -161,9 +161,12 @@ function whenReady(ready: () => boolean, then: () => void, frames = 30): void {
 }
 
 function shownPart(entryId: string, selector: string): HTMLElement | null {
-  const part = document.querySelector<HTMLElement>(
-    `[data-card-layer] [data-stage-entry="shown"][data-stage-entry-id="${CSS.escape(entryId)}"] ${selector}`,
-  );
+  // A command names the shown card, never one of the part cards a parent's record draws inside it.
+  const part = Array.from(
+    document.querySelectorAll<HTMLElement>(
+      `[data-card-layer] [data-stage-entry="shown"][data-stage-entry-id="${CSS.escape(entryId)}"] ${selector}`,
+    ),
+  ).find((found) => !found.closest("[data-part-card]"));
   return part && available(part) ? part : null;
 }
 

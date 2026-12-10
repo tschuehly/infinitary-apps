@@ -31,6 +31,7 @@ import { focusOn, runFromSearch } from "./windowKeys";
  */
 
 const OPEN_PARTS = 10;
+const NOTE = "The weekend has a date";
 const OUTCOME = "The venue is booked for June.";
 const ASK = {
   menu: "Is the lunch menu final?",
@@ -78,6 +79,19 @@ function seeded(): string {
       status: "ready",
       createdAt: clock + order,
     });
+  // The plan's own note waits on nobody: a Tasks row still opens the plan on its parts.
+  cards.upsert({
+    id: "pt-note",
+    taskId: "pt-plan",
+    title: NOTE,
+    author: "crewmate",
+    priority: 50,
+    meta: "crewmate",
+    body: `<p>${NOTE}</p>`,
+    actions: [],
+    status: "ready",
+    createdAt: clock,
+  });
   card("pt-card-8", "pt-p8", ASK.invites, 1);
   card("pt-card-2", "pt-p2", ASK.menu, 2);
   card("pt-card-sub", "pt-sub", ASK.wine, 3);
@@ -107,7 +121,7 @@ test("a parent's Parts tab lists its parts, gathers what waits on you and answer
       const kinds = await recordCard(page)
         .locator("[data-task-tab]")
         .evaluateAll((all) => all.map((tab) => tab.getAttribute("data-task-tab")));
-      expect(kinds.slice(0, 3)).toEqual(["info", "parts", "activity"]);
+      expect(kinds.slice(0, 3)).toEqual(["info", "parts", "cards"]);
     });
 
     await test.step("the list: Overview, eight open parts with the waiting ones first, More, Closed counted", async () => {
@@ -143,6 +157,8 @@ test("a parent's Parts tab lists its parts, gathers what waits on you and answer
       await expect(partsView(page).getByText(ASK.menu)).toBeVisible();
       await expect(partsView(page).getByText(ASK.wine)).toBeVisible();
       await expect(partsView(page).locator("[data-parts-subpart]")).toHaveCount(1);
+      // No window command reaches a part's card, so none of its controls names a key.
+      await expect(partsView(page).locator("[data-part-card] [data-key-command]")).toHaveCount(0);
     });
 
     await test.step("a press on the card answers it here, and it leaves the tab", async () => {

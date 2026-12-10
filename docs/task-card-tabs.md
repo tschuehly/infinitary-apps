@@ -43,6 +43,7 @@ While the captain only watches, those tabs are disabled and the current page's t
 ## From a card
 
 A card about a task is another way in (INF-358): the task's key in its head opens the record in front of the card (`docs/card-authoring.md`, "Task keys"), Show Info does the same by name, and Show Cards, Show Files, Show Activity, Show Crewmate and Show Browser open the task's other tabs from the card where it has them; a card about no task refuses them with "This card is not about a task".
+Show Parts does the same for a task with parts, and refuses with "This card has no such tab" for one without.
 A card's live attachment opens the browser view the same way (`docs/task-browser.md`, "From a card").
 The entry carries the card it came from (`EntryFrom` on the record, the Crewmate tab and the browser view, `src/renderer/src/app/stack.ts`), and the task's next tab keeps it (`goToTab`), so Hide or Esc on any of its tabs returns to that card while it is still shown; once the card is gone, Hide reveals as any record does.
 A tab opened from a Tasks row, a board tile or a key in a body names no card.
@@ -75,8 +76,11 @@ A part's tab shows that part's open cards whole (`PartCard`): the stack's card w
 Then its past cards as links, each opening the card as a past card (`cards.showPast`), and, when the part has parts of its own, those one level deep with a link to each one's own record; their open cards show whole under them.
 `Closed` lists the closed parts, each opening that part's own record.
 A card put aside (`minimized`) or not yet on the stage is not an open card here, as it is not on the stack.
-A task with no parts reached through Show Parts from a card says so.
-Opening a parent from a Tasks row lands on Parts when it has an open part and no waiting card of its own (`openTask`); a link or key to the task still opens Info.
+A card of the first mate that names no task shows on the part whose waiting decision it is.
+A closed part that still needs the captain, itself or through its own part, opens its panel under `Closed`.
+A part's card counts as seen only once its body drew on the shown record with some of it in sight ("Seen", `docs/card-authoring.md`).
+Window commands name the shown card, so none acts on a part's card and its controls name no key; its buttons and field take Tab and Enter.
+Opening a parent from a Tasks row lands on Parts when it has an open part and no waiting card of its own, whatever other cards it has (`openTask`); a link or key to the task still opens Info.
 The record's sandboxed body stays mounted but drawn at no height while Parts shows, as on Files.
 
 ## The Files tab
@@ -208,7 +212,7 @@ Nine window commands in the catalog drive it, with command search and no default
 Each view lends its strip while it is mounted (`lendTaskTabs`), keyed by the tab it draws, and the commands act on the shown entry's own strip (`shownTaskTabs`).
 While the shown view's own read has not answered it has no strip yet, so they take the task's tabs from another view's strip, including one that left a moment ago, and work out the place and the way to a tab from the shown view; an outgoing view's strip never speaks for the shown one.
 They refuse in words when the shown card has no strip, no such tab, or no other tab to go to (`tabRefusal`, `src/renderer/src/app/commandRefusals.ts`).
-On a card about a task, each Show command opens that task's tab in front of the card ("From a card"); Show Crewmate refuses while no crewmate has run the task, and a card about no task refuses them all.
+On a card about a task, each Show command opens that task's tab in front of the card ("From a card"); Show Parts refuses on a task with no parts, Show Crewmate while no crewmate has run the task, and a card about no task refuses them all.
 A card does not know what the task's other cards hold, so Show Files from a card opens the record's Files view, which says when no card holds anything yet; on the task's own strip it refuses with "This card has no such tab" until a card held something.
 While the record shows a view the strip has no tab for, no tab reads as selected, the first tab holds the strip's Tab stop, and every tab, Info included, shows its view.
 Inside the Parts tab the list is one Tab stop and its panel's Next, rows, links, and each card's own fields and buttons are Tab stops, as on the stack.

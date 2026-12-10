@@ -13,7 +13,10 @@ import type { TaskView } from "./tasks";
 export const PARTS_TABS_SHOWN = 8;
 
 /** The card facts the Parts tab reads: what the stack's own order reads. */
-export type PartCardFacts = Pick<Card, "id" | "title" | "taskId" | "priority" | "createdAt">;
+export type PartCardFacts = Pick<
+  Card,
+  "id" | "title" | "taskId" | "priority" | "createdAt" | "author" | "actions"
+>;
 
 export const isClosedPart = (part: Pick<TaskView, "status">): boolean =>
   part.status === "done" || part.status === "dropped";
@@ -54,6 +57,12 @@ export type PartNeed = {
   tab: TaskView;
 };
 
+/** A first mate decision names no task: it belongs to the one whose waiting decision it is (`cardTaskOf`). */
+const awaitedBy = (card: PartCardFacts, owners: readonly { owner: TaskView; tab: TaskView }[]) =>
+  card.author === "firstmate" && card.actions.length > 0
+    ? owners.find(({ owner }) => owner.waitingCardId === card.id)
+    : undefined;
+
 /**
  * Every open card of any part, in the stack's own order (priority, then
  * oldest). A card of a part's own part is shown on that part's tab.
@@ -68,13 +77,12 @@ export function needsYouOf(
     owners.set(part.id, { owner: part, tab: part });
     for (const sub of subparts.get(part.id) ?? []) owners.set(sub.id, { owner: sub, tab: part });
   }
-  return cards
-    .filter((card) => card.taskId !== undefined && owners.has(card.taskId))
+  return [...cards]
     .sort((a, b) => b.priority - a.priority || a.createdAt - b.createdAt)
-    .map((card) => ({
-      card,
-      ...(owners.get(card.taskId as string) as { owner: TaskView; tab: TaskView }),
-    }));
+    .flatMap((card) => {
+      const found = card.taskId ? owners.get(card.taskId) : awaitedBy(card, [...owners.values()]);
+      return found ? [{ card, ...found }] : [];
+    });
 }
 
 /**

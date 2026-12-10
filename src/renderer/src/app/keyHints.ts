@@ -8,7 +8,7 @@ import {
 import type { KeymapSnapshot } from "@shared/keymap";
 import type { PanelCommandKeys, PanelKeys } from "@shared/personal/contracts";
 import type { KeySystem } from "@shared/platform";
-import { useMemo } from "react";
+import { createContext, useContext, useMemo } from "react";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
 import { KEY_COMMAND_ATTRIBUTE } from "./keyClick";
@@ -40,9 +40,13 @@ export function commandKeys(
   };
 }
 
+/** Set around a card no window command reaches, so none of its controls names a key. */
+export const NoCommandKeys = createContext(false);
+
 export function useCommandKeys(id: AnyCommandId | null): CommandKeys {
   const { bindings } = useInstalledKeymap();
-  return id === null
+  const off = useContext(NoCommandKeys);
+  return id === null || off
     ? { keys: undefined, "aria-keyshortcuts": undefined }
     : commandKeys(id, bindings, thisDesktop().keys);
 }

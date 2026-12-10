@@ -48,7 +48,15 @@ const closed = (key: string, outcome: string | null) =>
   part(key, { status: "done", closedReason: "merged", outcomeSummary: outcome, activity: null });
 
 function card(id: string, task: string, priority = 0, createdAt = 0): PartCardFacts {
-  return { id, title: `Card ${id}`, taskId: task, priority, createdAt };
+  return {
+    id,
+    title: `Card ${id}`,
+    taskId: task,
+    priority,
+    createdAt,
+    author: "crewmate",
+    actions: [],
+  };
 }
 
 describe("a parent's parts as the Parts tab lists them", () => {
@@ -120,6 +128,35 @@ describe("what needs the captain on a parent", () => {
     const nested = needs.find((need) => need.card.id === "c-sub");
     expect(nested?.tab.key).toBe("A-2");
     expect(nested?.owner.key).toBe("A-2a");
+  });
+
+  // A first mate decision names no task; the task waiting on it is its owner (docs/task-record.md).
+  it("counts a first mate decision for the part that waits on it, a part's own part too", () => {
+    const decision = (id: string): PartCardFacts => ({
+      id,
+      title: `Card ${id}`,
+      priority: 0,
+      createdAt: 0,
+      author: "firstmate",
+      actions: [{ id: "yes", label: "Yes" }],
+    });
+    const waitingSub = new Map([["id-A-2", [{ ...sub, waitingCardId: "d-sub" }]]]);
+    const needs = needsYouOf([waiting("A-1"), parts[1] as TaskView], waitingSub, [
+      decision("card-A-1"),
+      decision("d-sub"),
+      decision("about-no-task"),
+    ]);
+    expect(needs.map((need) => [need.card.id, need.owner.key, need.tab.key])).toEqual([
+      ["card-A-1", "A-1", "A-1"],
+      ["d-sub", "A-2a", "A-2"],
+    ]);
+  });
+
+  it("keeps the card of a closed part's own part in reach, with the part still listed closed", () => {
+    const done = closed("A-2", "Picked the venue");
+    const needs = needsYouOf([done], subparts, [card("c-sub", "id-A-2a")]);
+    expect(needs.map((need) => need.tab.key)).toEqual(["A-2"]);
+    expect(partsLayoutOf([done], new Set([done.id])).closed.map((p) => p.key)).toEqual(["A-2"]);
   });
 
   it("steps to the next card, wrapping past the last, and starts over for one that left", () => {

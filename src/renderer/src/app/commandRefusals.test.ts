@@ -526,14 +526,23 @@ describe("why a window command cannot run now", () => {
   });
 
   it("opens a task's tabs from a card about it, and refuses on a card about no task (INF-358)", () => {
-    cardTasks.set("a", { id: "t1", key: "SCR-1", startedAt: null });
-    cardTasks.set("b", { id: "t2", key: "SCR-2", startedAt: 5 });
+    cardTasks.set("a", {
+      id: "t1",
+      key: "SCR-1",
+      startedAt: null,
+      children: { total: 2, closed: 0 },
+    });
+    cardTasks.set("b", { id: "t2", key: "SCR-2", startedAt: 5, children: { total: 0, closed: 0 } });
     try {
       expect(commandRefusal("cards.show-info", HOME, CLEAR)).toBeNull();
       expect(commandRefusal("cards.show-browser", HOME, CLEAR)).toBeNull();
       // INF-2261: a card about a task is one of its cards and a line of its Activity.
       expect(commandRefusal("cards.show-cards", HOME, CLEAR)).toBeNull();
       expect(commandRefusal("cards.show-parts", HOME, CLEAR)).toBeNull();
+      // MASP-2's plan: only a task with parts has the tab, from a card as on the strip.
+      expect(commandRefusal("cards.show-parts", { ...HOME, cardIndex: 1 }, CLEAR)).toBe(
+        "This card has no such tab",
+      );
       expect(commandRefusal("cards.show-activity", HOME, CLEAR)).toBeNull();
       // INF-9315's plan: a Show Files command reaches the Files tab from a card about the task,
       // whose Files view says so when its cards carried nothing.

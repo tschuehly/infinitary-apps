@@ -90,7 +90,10 @@ export async function openTask(value: OpenTaskValue, since = pressesSoFar()): Pr
   openTaskOn(
     {
       taskId: value.taskId,
-      cardId: waitingCardId ?? newestTaskCard(detail, front.cards)?.id,
+      // A parent with open parts shows its own non-waiting cards through its record, not instead of it.
+      cardId:
+        waitingCardId ??
+        (opensOnParts(detail) ? undefined : newestTaskCard(detail, front.cards)?.id),
     },
     {
       focusCard: front.focusCard,

@@ -64,7 +64,7 @@ export function shownBodyFrame(): HTMLIFrameElement | null {
   // tab, sits in an inert part and is no body on screen.
   const body = Array.from(
     entry.querySelectorAll<HTMLIFrameElement>("[data-card-body] iframe"),
-  ).find((frame) => !frame.closest("[inert]"));
+  ).find((frame) => !frame.closest("[inert], [data-part-card]"));
   return body && controllerOf(body) ? body : null;
 }
 

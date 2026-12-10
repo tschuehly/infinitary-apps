@@ -4948,16 +4948,7 @@
         "reason": "Its 3 parts do the work"
       },
       "notice": null,
-      "tabs": [
-        {
-          "kind": "info",
-          "label": "Info"
-        },
-        {
-          "kind": "parts",
-          "label": "Parts"
-        }
-      ],
+      "tabs": [],
       "files": {
         "files": [],
         "pictures": [],
@@ -5069,16 +5060,7 @@
         "reason": "Its 2 parts do the work"
       },
       "notice": null,
-      "tabs": [
-        {
-          "kind": "info",
-          "label": "Info"
-        },
-        {
-          "kind": "parts",
-          "label": "Parts"
-        }
-      ],
+      "tabs": [],
       "files": {
         "files": [],
         "pictures": [],
@@ -5342,16 +5324,7 @@
         "reason": ""
       },
       "notice": null,
-      "tabs": [
-        {
-          "kind": "info",
-          "label": "Info"
-        },
-        {
-          "kind": "parts",
-          "label": "Parts"
-        }
-      ],
+      "tabs": [],
       "files": {
         "files": [],
         "pictures": [],
@@ -5619,16 +5592,7 @@
         "reason": ""
       },
       "notice": null,
-      "tabs": [
-        {
-          "kind": "info",
-          "label": "Info"
-        },
-        {
-          "kind": "parts",
-          "label": "Parts"
-        }
-      ],
+      "tabs": [],
       "files": {
         "files": [],
         "pictures": [],
@@ -5896,16 +5860,7 @@
         "reason": ""
       },
       "notice": null,
-      "tabs": [
-        {
-          "kind": "info",
-          "label": "Info"
-        },
-        {
-          "kind": "parts",
-          "label": "Parts"
-        }
-      ],
+      "tabs": [],
       "files": {
         "files": [],
         "pictures": [],
@@ -6169,16 +6124,7 @@
         "reason": ""
       },
       "notice": null,
-      "tabs": [
-        {
-          "kind": "info",
-          "label": "Info"
-        },
-        {
-          "kind": "parts",
-          "label": "Parts"
-        }
-      ],
+      "tabs": [],
       "files": {
         "files": [],
         "pictures": [],
@@ -6501,16 +6447,7 @@
         "reason": ""
       },
       "notice": null,
-      "tabs": [
-        {
-          "kind": "info",
-          "label": "Info"
-        },
-        {
-          "kind": "parts",
-          "label": "Parts"
-        }
-      ],
+      "tabs": [],
       "files": {
         "files": [],
         "pictures": [],
@@ -6774,16 +6711,7 @@
         "reason": "Its 3 parts do the work"
       },
       "notice": null,
-      "tabs": [
-        {
-          "kind": "info",
-          "label": "Info"
-        },
-        {
-          "kind": "parts",
-          "label": "Parts"
-        }
-      ],
+      "tabs": [],
       "files": {
         "files": [],
         "pictures": [],
@@ -7046,16 +6974,7 @@
         "reason": "Its 3 parts do the work"
       },
       "notice": null,
-      "tabs": [
-        {
-          "kind": "info",
-          "label": "Info"
-        },
-        {
-          "kind": "parts",
-          "label": "Parts"
-        }
-      ],
+      "tabs": [],
       "files": {
         "files": [],
         "pictures": [],
