@@ -17,6 +17,12 @@ export const useStageRole = () => useContext(StageRoleContext);
 /** Whether the entry can take focus now: shown and ready, so not inert. */
 const StageFocusableContext = createContext(true);
 export const useStageFocusable = () => useContext(StageFocusableContext);
+/**
+ * Whether the entry is the card in sight. Not focusability: a successor takes
+ * the keyboard while the drawing it replaces still covers it.
+ */
+const StageRevealedContext = createContext(true);
+export const useStageRevealed = () => useContext(StageRevealedContext);
 let initialSurfacePainted = false;
 const BodyEntranceContext = createContext({ reveal: false, onDrawn: () => {} });
 
@@ -43,6 +49,7 @@ export function StageEntry({
   entryId,
   role,
   ready = true,
+  revealed = true,
   enabled,
   initial,
   style,
@@ -52,6 +59,8 @@ export function StageEntry({
   role: StageRole;
   /** An unready shown document draws, but cannot receive a choice or focus. */
   ready?: boolean;
+  /** The stage still holds a shown entry transparent until this. */
+  revealed?: boolean;
   /** Entrances are allowed for an entry born now (boot read, nothing on screen). */
   enabled: boolean;
   initial: boolean;
@@ -90,7 +99,9 @@ export function StageEntry({
             style={{ isolation: "isolate", ...style }}
           >
             <StageFocusableContext.Provider value={role === "shown" && ready}>
-              {children}
+              <StageRevealedContext.Provider value={role === "shown" && revealed}>
+                {children}
+              </StageRevealedContext.Provider>
             </StageFocusableContext.Provider>
           </div>
         </BodyEntranceContext.Provider>

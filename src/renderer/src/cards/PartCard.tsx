@@ -9,7 +9,7 @@ import { useShellStore } from "../app/store";
 import { useCardKind } from "../plugins/host";
 import { CardThread, ReplyRow } from "./CardThread";
 import type { CollectAnswers } from "./PrototypeBody";
-import { useStageFocusable, useStageRole } from "./SurfaceReveal";
+import { useStageRevealed } from "./SurfaceReveal";
 import { useSeenReport } from "./useSeenReport";
 
 /**
@@ -19,8 +19,8 @@ import { useSeenReport } from "./useSeenReport";
  * anyone has written. It is the same card the stack holds, answered through
  * the same store action, so a press here answers it everywhere and a reply
  * lands in the one thread. It is seen as a stage card is (docs/card-authoring.md,
- * "Seen"): only once its body drew, on a record that is the shown one, with
- * some of the card in sight. Window commands name the shown card, so none acts
+ * "Seen"): its scripts wait until some of it is in sight on a revealed record,
+ * and it is seen only once its body then drew. Window commands name the shown card, so none acts
  * on this one and none of its controls names a key.
  */
 export function PartCard({
@@ -32,10 +32,8 @@ export function PartCard({
   theme: Theme;
   onPicture: StackedCardProps["onPicture"];
 }) {
-  const shown = useStageRole() === "shown";
-  const ready = useStageFocusable();
+  const revealed = useStageRevealed();
   const resting = useShellStore((s) => listRests(s));
-  const active = shown && ready;
   // The body that drew: a revision is unseen until its own body draws.
   const [drawnBody, setDrawnBody] = useState<string | null>(null);
   const bodyNow = useRef(card.body);
@@ -53,7 +51,9 @@ export function PartCard({
     watch.observe(element);
     return () => watch.disconnect();
   }, []);
-  useSeenReport(card, active && !resting && inSight && drawnBody === card.body);
+  // Admits the body's scripts and its drafts, so nothing of it plays or is read unseen.
+  const active = revealed && !resting && inSight;
+  useSeenReport(card, active && drawnBody === card.body);
   const kind = useCardKind(cardPresentation(card));
   const actOnCard = useShellStore((s) => s.actOnCard);
   const loadThread = useShellStore((s) => s.loadThread);

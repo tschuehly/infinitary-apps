@@ -78,7 +78,7 @@ Then its past cards as links, each opening the card as a past card (`cards.showP
 A card put aside (`minimized`) or not yet on the stage is not an open card here, as it is not on the stack.
 A card of the first mate that names no task shows on the part whose waiting decision it is.
 A closed part that still needs the captain, itself or through its own part, opens its panel under `Closed`.
-A part's card counts as seen only once its body drew on the shown record with some of it in sight ("Seen", `docs/card-authoring.md`).
+A part's card runs its scripts only once some of it is in sight on a revealed record, and counts as seen only once its body then drew ("Seen", `docs/card-authoring.md`).
 Window commands name the shown card, so none acts on a part's card and its controls name no key; its buttons and field take Tab and Enter.
 Opening a parent from a Tasks row lands on Parts when it has an open part and no waiting card of its own, whatever other cards it has (`openTask`); a link or key to the task still opens Info.
 The record's sandboxed body stays mounted but drawn at no height while Parts shows, as on Files.

@@ -1609,6 +1609,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
                   entryId={entry.id}
                   role={role}
                   ready={stage.revealed || (stage.outgoing !== null && !departed)}
+                  revealed={stage.revealed}
                   enabled={entrancesReady && stage.outgoing === null}
                   initial={id === bootCardId}
                   style={style}
