@@ -74,7 +74,7 @@ Overview shows, each only when it has something to say:
 
 A part's tab shows that part's open cards whole (`PartCard`): the stack's card with its body, buttons and one reply field, answered through the store's own `actOnCard`, and its thread under it once anyone has written there.
 Then its past cards as links, each opening the card as a past card (`cards.showPast`), and, when the part has parts of its own, those one level deep with a link to each one's own record; their open cards show whole under them.
-`Closed` lists the closed parts, each opening that part's own record.
+`Closed` lists the closed parts, each opening that part's own record, with what it reported under it when it reported something.
 A card put aside (`minimized`) or not yet on the stage is not an open card here, as it is not on the stack.
 A card of the first mate that names no task shows on the part whose waiting decision it is.
 A closed part that still needs the captain, itself or through its own part, opens its panel under `Closed`.

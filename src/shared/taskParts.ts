@@ -99,8 +99,10 @@ export function nextNeed(needs: readonly PartNeed[], after: string | null): Part
 export const workingPartsOf = (tabs: readonly TaskView[], more: readonly TaskView[]): TaskView[] =>
   [...tabs, ...more].filter((part) => nowGroupOf(part) === "working");
 
-/** One closed part's line under Where it stands: what it reported, else its title. */
-export function standsLineOf(part: Pick<TaskView, "outcomeSummary" | "title">): string {
-  const outcome = part.outcomeSummary?.trim();
-  return outcome ? outcome : part.title;
-}
+/** What a closed part reported, or null: a list that names the part draws no line without it. */
+export const reportedOf = (part: Pick<TaskView, "outcomeSummary">): string | null =>
+  part.outcomeSummary?.trim() || null;
+
+/** One closed part's line under Where it stands, which names it by key alone. */
+export const standsLineOf = (part: Pick<TaskView, "outcomeSummary" | "title">): string =>
+  reportedOf(part) ?? part.title;

@@ -5,6 +5,7 @@ import {
   PARTS_TABS_SHOWN,
   type PartCardFacts,
   partsLayoutOf,
+  reportedOf,
   standsLineOf,
   workingPartsOf,
 } from "./taskParts";
@@ -181,5 +182,14 @@ describe("Overview's Working and Where it stands", () => {
     );
     expect(standsLineOf(closed("A-2", null))).toBe("Part A-2");
     expect(standsLineOf(closed("A-3", "   "))).toBe("Part A-3");
+  });
+
+  // The Closed list shows each title, so a title repeated under itself says nothing.
+  it("has no line of its own for a closed part that reported nothing", () => {
+    expect(reportedOf(closed("A-1", "  Merged the sleep player.  "))).toBe(
+      "Merged the sleep player.",
+    );
+    expect(reportedOf(closed("A-2", null))).toBeNull();
+    expect(reportedOf(closed("A-3", "   "))).toBeNull();
   });
 });

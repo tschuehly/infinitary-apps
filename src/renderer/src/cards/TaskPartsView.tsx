@@ -8,6 +8,7 @@ import {
   nextNeed,
   type PartNeed,
   partsLayoutOf,
+  reportedOf,
   standsLineOf,
   workingPartsOf,
 } from "@shared/taskParts";
@@ -408,7 +409,7 @@ function ClosedParts({ closed }: { closed: TaskView[] }) {
           >
             <PartLine part={part} />
           </button>
-          <p className="said">{standsLineOf(part)}</p>
+          {reportedOf(part) !== null && <p className="said">{reportedOf(part)}</p>}
         </li>
       ))}
     </ul>
